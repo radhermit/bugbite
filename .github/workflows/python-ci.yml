@@ -71,7 +71,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup uv and Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -135,7 +135,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup uv and Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
@@ -164,7 +164,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup uv and Python ${{ needs.python-versions.outputs.latest }}
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ needs.python-versions.outputs.latest }}
           enable-cache: true
