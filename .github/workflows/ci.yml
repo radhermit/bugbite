@@ -79,13 +79,13 @@ jobs:
         components: llvm-tools-preview
 
     - name: Install cargo-nextest
-      uses: taiki-e/install-action@v2.90.14
+      uses: taiki-e/install-action@v2.90.15
       with:
         tool: nextest
 
     - name: Install grcov
       if: ${{ matrix.rust == 'stable' && runner.os == 'Linux' }}
-      uses: taiki-e/install-action@v2.90.14
+      uses: taiki-e/install-action@v2.90.15
       with:
         tool: grcov
 

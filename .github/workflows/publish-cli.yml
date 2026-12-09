@@ -88,7 +88,7 @@ jobs:
         toolchain: stable
 
     - name: Install cargo tools
-      uses: taiki-e/install-action@v2.90.14
+      uses: taiki-e/install-action@v2.90.15
       with:
         tool: |
           cargo-vendor-filterer
