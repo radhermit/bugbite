@@ -132,10 +132,12 @@ pub(crate) fn expand_methods(sync_ident: Path, async_impl: ItemImpl) -> syn::Res
     *sync_impl.self_ty = syn::parse_quote!(#sync_ident);
 
     for item in &mut sync_impl.items {
-        if let ImplItem::Fn(method) = item
-            && returns_py_bound(method)
-        {
-            transform_async_method(method)?;
+        if let ImplItem::Fn(method) = item {
+            if returns_py_bound(method) {
+                transform_async_method(method)?;
+            } else {
+                transform_subclient_factory(method);
+            }
         }
     }
 
@@ -204,4 +206,48 @@ fn transform_async_method(method: &mut ImplItemFn) -> syn::Result<()> {
     });
 
     Ok(())
+}
+
+/// If a synchronous method returns a `*Client` sub-client (e.g. `CommentClient`),
+/// rewrite its return type to `*ClientSync` and construct `#sync_type(self.0.clone())`.
+fn transform_subclient_factory(method: &mut syn::ImplItemFn) {
+    let syn::ReturnType::Type(_, ty) = &mut method.sig.output else {
+        return;
+    };
+    let syn::Type::Path(type_path) = ty.as_mut() else {
+        return;
+    };
+    let Some(last_seg) = type_path.path.segments.last_mut() else {
+        return;
+    };
+
+    let name = last_seg.ident.to_string();
+    if name.ends_with("Client") {
+        last_seg.ident = syn::Ident::new(&format!("{name}Sync"), last_seg.ident.span());
+        let sync_type = type_path.clone();
+        method.block = syn::parse_quote!({
+            #sync_type(self.0.clone())
+        });
+    }
+}
+
+/// Generate a synchronous PyO3 subclient wrapper struct.
+pub(crate) fn expand_subclient(
+    sync_ident: Ident,
+    async_struct: ItemStruct,
+) -> syn::Result<TokenStream> {
+    let mut sync_struct = async_struct.clone();
+    sync_struct.ident = sync_ident;
+    sync_struct
+        .attrs
+        .retain(|attr| !attr.path().is_ident("doc"));
+
+    let sync_doc = format!("Synchronous sub-client for `{}`.", async_struct.ident);
+
+    Ok(quote! {
+        #async_struct
+
+        #[doc = #sync_doc]
+        #sync_struct
+    })
 }

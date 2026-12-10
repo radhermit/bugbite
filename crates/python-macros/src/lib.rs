@@ -30,6 +30,29 @@ pub fn sync_client(attr: TokenStream, item: TokenStream) -> TokenStream {
         .into()
 }
 
+/// Generates a synchronous counterpart `#[pyclass]` struct for a sub-client wrapper.
+///
+/// Place this attribute **above** `#[pyclass(...)]` on the async sub-client struct.
+/// It clones the struct definition and `#[pyclass]` attributes onto the given sync
+/// identifier while replacing any doc comments with a synchronous wrapper docstring.
+///
+/// # Example
+///
+/// ```ignore
+/// /// Sub-client for Bugzilla comments.
+/// #[sync_subclient(CommentClientSync)]
+/// #[pyclass(module = "bugbite.bugzilla", frozen)]
+/// pub(crate) struct CommentClient(bugzilla::comment::Client);
+/// ```
+#[proc_macro_attribute]
+pub fn sync_subclient(attr: TokenStream, item: TokenStream) -> TokenStream {
+    let sync_ident = parse_macro_input!(attr as Ident);
+    let async_struct = parse_macro_input!(item as ItemStruct);
+    sync::expand_subclient(sync_ident, async_struct)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
 /// Generates a synchronous `#[pymethods]` twin for an async PyO3 client `impl` block.
 ///
 /// Place this attribute **above** `#[pymethods]`:

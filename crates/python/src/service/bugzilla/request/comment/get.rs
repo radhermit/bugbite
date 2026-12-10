@@ -3,34 +3,29 @@ use bugbite_python_macros::sync_methods;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, Variadic};
+use crate::args::Variadic;
 use crate::service::bugzilla::Comment;
-use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
-#[sync_methods(BugzillaSync)]
+#[sync_methods(super::CommentClientSync)]
 #[pymethods]
-impl Bugzilla {
-    /// Retrieve comments for one or more bugs.
+impl super::CommentClient {
+    /// Retrieve comments for one or more IDs.
     ///
     /// Args:
-    ///     *ids (int | str | list[int | str]): Bug ID(s) or alias(es) whose comments to retrieve.
+    ///     *ids (int | list[int]): ID(s) of comment(s) to retrieve.
     ///
     /// Returns:
-    ///     list[list[Comment]]: Lists of comments corresponding to each requested bug.
+    ///     list[Comment]: List of comments corresponding to each requested ID.
     #[pyo3(signature = (*ids))]
-    fn comment_get<'py>(
-        &self,
-        py: Python<'py>,
-        ids: Variadic<ItemId>,
-    ) -> PyResult<Bound<'py, PyAny>> {
-        let request = self.0.comment().get_item(ids);
+    fn get<'py>(&self, py: Python<'py>, ids: Variadic<u64>) -> PyResult<Bound<'py, PyAny>> {
+        let request = self.0.comment().get(ids);
 
         future_into_py(py, async move {
             let comments = request.send().await?;
             Ok(comments
                 .into_iter()
-                .map(|x| x.into_iter().map(Into::into).collect())
-                .collect::<Vec<Vec<Comment>>>())
+                .map(Into::into)
+                .collect::<Vec<Comment>>())
         })
     }
 }
