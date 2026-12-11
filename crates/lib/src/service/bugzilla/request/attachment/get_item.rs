@@ -81,8 +81,6 @@ impl Request {
 #[derive(Deserialize, Debug)]
 struct Response {
     bugs: IndexMap<u64, Vec<Attachment>>,
-    #[serde(rename = "attachments")]
-    _attachments: IndexMap<u64, Attachment>,
 }
 
 impl RequestSend for Request {

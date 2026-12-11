@@ -69,8 +69,6 @@ impl Request {
 /// https://bugzilla.readthedocs.io/en/latest/api/core/v1/attachment.html#get-attachment
 #[derive(Deserialize, Debug)]
 struct Response {
-    #[serde(rename = "bugs")]
-    _bugs: IndexMap<u64, Vec<Attachment>>,
     attachments: IndexMap<u64, Attachment>,
 }
 
