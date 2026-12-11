@@ -1,15 +1,18 @@
+use std::collections::BTreeMap;
+
 use camino::Utf8Path;
-use indexmap::IndexMap;
+use include_dir::{Dir, include_dir};
 use serde::{Deserialize, Serialize};
 use url::Url;
+use walkdir::WalkDir;
 
 use crate::Error;
 use crate::service::{self, ClientParameters, ServiceKind};
-use crate::traits::{Merge, WebClient};
+use crate::traits::Merge;
 use crate::utils::config_dir;
 
 /// Bundled service data.
-static SERVICES_DATA: &str = include_str!(concat!(env!("OUT_DIR"), "/services.toml"));
+static BUNDLED_SERVICES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/services");
 
 /// Bugbite config support.
 #[derive(Deserialize, Serialize, Debug, Default)]
@@ -25,21 +28,19 @@ pub struct Config {
 
     /// Registered service connections.
     #[serde(skip)]
-    pub services: IndexMap<String, service::Config>,
+    pub services: BTreeMap<String, service::Config>,
 }
 
 impl Config {
     /// Create a new Config.
     pub fn new() -> crate::Result<Self> {
         let mut builder = config::Config::builder();
-
         let config_dir = config_dir()?;
-        let load_config = config_dir != "false";
 
         // load user config if it exists
-        let path = config_dir.join("bugbite.toml");
-        if load_config {
-            builder = builder.add_source(config::File::from(path.as_ref()).required(false));
+        if let Some(dir) = &config_dir {
+            let path = dir.join("bugbite.toml");
+            builder = builder.add_source(config::File::from(path.as_std_path()).required(false));
         }
 
         // load settings from environment
@@ -52,14 +53,39 @@ impl Config {
             .map_err(|e| Error::Config(format!("failed loading bugbite config: {e}")))?;
 
         // load bundled services
-        config.services = toml::from_str(SERVICES_DATA)
-            .unwrap_or_else(|e| panic!("failed loading bundled service data: {e}"));
+        let mut bundled: Vec<_> = BUNDLED_SERVICES
+            .files()
+            .filter(|f| f.path().extension().and_then(|s| s.to_str()) == Some("toml"))
+            .collect();
+        bundled.sort_by_key(|f| f.path());
+        let services = bundled.into_iter().fold(config::Config::builder(), |b, f| {
+            let src = f
+                .contents_utf8()
+                .expect("bundled service TOML must be UTF-8");
+            b.add_source(config::File::from_str(src, config::FileFormat::Toml))
+        });
+        config.services = services
+            .build()
+            .and_then(|c| c.try_deserialize())
+            .map_err(|e| Error::Config(format!("failed loading services: {e}")))?;
 
-        // load custom user services
-        if load_config {
-            let services_dir = config_dir.join("services");
+        // layer user services on top
+        if let Some(dir) = &config_dir {
+            let services_dir = dir.join("services");
             if services_dir.exists() {
-                config.load(services_dir)?;
+                for entry in WalkDir::new(&services_dir)
+                    .follow_links(true)
+                    .sort_by_file_name()
+                {
+                    let entry = entry.map_err(|e| Error::Config(format!("{services_dir}: {e}")))?;
+                    let path = entry.path();
+                    if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("toml") {
+                        let path = Utf8Path::from_path(path).ok_or_else(|| {
+                            Error::Config(format!("non-UTF-8 path: {}", path.display()))
+                        })?;
+                        config.add_config(path)?;
+                    }
+                }
             }
         }
 
@@ -71,36 +97,29 @@ impl Config {
     /// If a connection with the same name is already registered, the file's settings are
     /// layered on top of it so only the differing fields need to be specified.
     fn add_config(&mut self, path: &Utf8Path) -> crate::Result<()> {
-        let file = config::Config::builder()
-            .add_source(config::File::from(path.as_ref()).required(true))
-            .build()
-            .map_err(|e| Error::Config(format!("{path}: {e}")))?;
-
-        let connection_name = file
-            .get_string("name")
-            .map_err(|e| Error::Config(format!("{path}: {e}")))?
-            .trim()
-            .to_string();
-        if connection_name.is_empty() {
-            return Err(Error::InvalidValue(format!(
-                "invalid connection name: {path}"
-            )));
-        }
-
-        // layer the file over an existing connection with the same name
-        let mut builder = config::Config::builder();
-        if let Some(existing) = self.services.get(&connection_name) {
-            builder = builder.add_source(
-                config::Config::try_from(existing).map_err(|e| Error::Config(e.to_string()))?,
-            );
-        }
-        let config: service::Config = builder
-            .add_source(file)
+        let tables: BTreeMap<String, toml::Table> = config::Config::builder()
+            .add_source(config::File::from(path.as_std_path()).required(true))
             .build()
             .and_then(|c| c.try_deserialize())
             .map_err(|e| Error::Config(format!("{path}: {e}")))?;
 
-        self.services.insert(connection_name, config);
+        for (name, overlay) in tables {
+            service::validate_connection_name(&name)?;
+            let err = |e| Error::Config(format!("{path} [{name}]: {e}"));
+
+            let mut builder = config::Config::builder();
+            if let Some(existing) = self.services.get(&name) {
+                builder = builder.add_source(config::Config::try_from(existing).map_err(err)?);
+            }
+
+            let config: service::Config = builder
+                .add_source(config::Config::try_from(&overlay).map_err(err)?)
+                .build()
+                .and_then(|c| c.try_deserialize())
+                .map_err(err)?;
+
+            self.services.insert(name, config);
+        }
 
         Ok(())
     }
@@ -117,9 +136,6 @@ impl Config {
         } else {
             self.add_config(path)?;
         }
-
-        // re-sort by connection name
-        self.services.sort_keys();
 
         Ok(())
     }
@@ -230,26 +246,26 @@ mod tests {
 
         // create service files
         let service1 = indoc::indoc! {r#"
+            [new1]
             type = "bugzilla"
-            name = "new1"
             base = "https://random.bugzilla.site/"
         "#};
         fs::write("1.toml", service1).unwrap();
         let service2 = indoc::indoc! {r#"
+            [new2]
             type = "redmine"
-            name = "new2"
             base = "https://random.redmine.site/"
         "#};
         fs::write("2.toml", service2).unwrap();
         let gentoo = indoc::indoc! {r#"
+            [gentoo]
             type = "bugzilla"
-            name = "gentoo"
             base = "https://bugs.gentoo.org/"
             user = "user@email.com"
         "#};
         fs::write("gentoo.toml", gentoo).unwrap();
         let gcc = indoc::indoc! {r#"
-            name = "gcc"
+            [gcc]
             user = "user@email.com"
         "#};
         fs::write("gcc.toml", gcc).unwrap();
@@ -281,9 +297,6 @@ mod tests {
             service.config().auth.user.as_deref().unwrap(),
             "user@email.com"
         );
-        assert_eq!(
-            service.config().base_url().as_str(),
-            "https://gcc.gnu.org/bugzilla/"
-        );
+        assert_eq!(service.base_url().as_str(), "https://gcc.gnu.org/bugzilla/");
     }
 }

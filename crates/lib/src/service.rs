@@ -9,7 +9,7 @@ use strum::{AsRefStr, Display, EnumIter, EnumString, VariantNames};
 use url::Url;
 
 use crate::Error;
-use crate::traits::{Merge, WebClient};
+use crate::traits::Merge;
 
 pub mod bugzilla;
 pub mod github;
@@ -74,6 +74,26 @@ impl fmt::Display for ServiceError {
     }
 }
 
+/// Validate a connection name, returning an error if invalid.
+///
+/// Valid names are non-empty, consist only of ASCII alphanumerics, `-`, `_`,
+/// or `.`, and are not `.` or `..`.
+pub(crate) fn validate_connection_name(s: &str) -> crate::Result<()> {
+    let valid = !s.is_empty()
+        && s != "."
+        && s != ".."
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
+
+    if valid {
+        Ok(())
+    } else {
+        Err(Error::InvalidValue(format!(
+            "invalid connection name: {s:?}"
+        )))
+    }
+}
+
 #[derive(EnumAsInner, Deserialize, Serialize, Debug, Clone)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 pub enum Config {
@@ -102,30 +122,20 @@ impl Config {
 
         Ok(service)
     }
-}
 
-impl WebClient for Config {
-    fn base_url(&self) -> &Url {
+    pub fn base_url(&self) -> &Url {
         match self {
-            Self::Bugzilla(config) => config.base_url(),
-            Self::Github(config) => config.base_url(),
-            Self::Redmine(config) => config.base_url(),
+            Self::Bugzilla(config) => &config.base,
+            Self::Github(config) => &config.base,
+            Self::Redmine(config) => &config.base,
         }
     }
 
-    fn kind(&self) -> ServiceKind {
+    pub fn kind(&self) -> ServiceKind {
         match self {
-            Self::Bugzilla(config) => config.kind(),
-            Self::Github(config) => config.kind(),
-            Self::Redmine(config) => config.kind(),
-        }
-    }
-
-    fn name(&self) -> &str {
-        match self {
-            Self::Bugzilla(config) => config.name(),
-            Self::Github(config) => config.name(),
-            Self::Redmine(config) => config.name(),
+            Self::Bugzilla(_) => ServiceKind::Bugzilla,
+            Self::Github(_) => ServiceKind::Github,
+            Self::Redmine(_) => ServiceKind::Redmine,
         }
     }
 }
@@ -203,13 +213,13 @@ impl Authentication {
     }
 
     /// Populate unset fields from `BUGBITE_<NAME>_*` and `BUGBITE_<SERVICE>_*` env vars.
-    pub fn merge_env(&mut self, service: ServiceKind, name: &str) -> crate::Result<()> {
-        if !name.is_empty() {
-            let conn = name.to_uppercase().replace('-', "_");
+    pub fn merge_env(&mut self, service: ServiceKind, name: Option<&str>) -> crate::Result<()> {
+        if let Some(value) = name {
+            let conn = value.to_ascii_uppercase().replace(['-', '.'], "_");
             self.merge(Self::from_env(&format!("BUGBITE_{conn}"))?);
         }
 
-        let service = service.as_ref().to_uppercase().replace('-', "_");
+        let service = service.as_ref().to_ascii_uppercase().replace('-', "_");
         self.merge(Self::from_env(&format!("BUGBITE_{service}"))?);
 
         Ok(())

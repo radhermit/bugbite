@@ -1,5 +1,4 @@
 use bugbite::service;
-use bugbite::traits::WebClient;
 use pyo3::prelude::*;
 
 pub(crate) mod bugzilla;
@@ -17,12 +16,12 @@ impl TryFrom<Config> for Service {
     fn try_from(config: Config) -> Result<Self, Self::Error> {
         use service::ServiceKind::*;
         let url = config.base_url();
-        let name = config.name();
+        let name = None;
 
         match config.kind() {
-            Bugzilla => bugzilla::Bugzilla::from_env(url, Some(name)).map(Self::Bugzilla),
+            Bugzilla => bugzilla::Bugzilla::from_env(url, name).map(Self::Bugzilla),
             Github => todo!(),
-            Redmine => redmine::Redmine::from_env(url, Some(name)).map(Self::Redmine),
+            Redmine => redmine::Redmine::from_env(url, name).map(Self::Redmine),
         }
     }
 }
@@ -46,11 +45,6 @@ impl Config {
     #[getter]
     fn kind(&self) -> service::ServiceKind {
         self.0.kind()
-    }
-
-    #[getter]
-    fn name(&self) -> &str {
-        self.0.name()
     }
 }
 

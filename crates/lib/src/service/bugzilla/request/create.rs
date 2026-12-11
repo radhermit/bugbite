@@ -52,11 +52,10 @@ impl RequestSend for Request {
 
 impl RequestTemplate for Request {
     type Params = Parameters;
-    type Service = Bugzilla;
     const TYPE: &'static str = "create";
 
-    fn service(&self) -> &Self::Service {
-        &self.service
+    fn connection_name(&self) -> Option<&str> {
+        self.service.name()
     }
 
     fn params(&mut self) -> &mut Self::Params {

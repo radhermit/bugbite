@@ -12,7 +12,7 @@ use strum::{Display, EnumIter, EnumString, IntoEnumIterator, VariantNames};
 use url::Url;
 
 use crate::Error;
-use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebClient, WebService};
+use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
 
 pub use super::Authentication;
 use super::{ClientParameters, ServiceKind};
@@ -37,8 +37,7 @@ pub(crate) static UNSET_VALUES: LazyLock<HashSet<&'static str>> = LazyLock::new(
 /// Bugzilla service config.
 #[derive(Deserialize, Serialize, Debug, Clone, PartialEq)]
 pub struct Config {
-    base: Url,
-    pub name: String,
+    pub base: Url,
     #[serde(flatten)]
     pub auth: Authentication,
     #[serde(flatten)]
@@ -65,7 +64,6 @@ impl Config {
 
         Ok(Self {
             base,
-            name: Default::default(),
             auth: Default::default(),
             client: Default::default(),
             max_search_results: default_max_search_results(),
@@ -73,36 +71,24 @@ impl Config {
     }
 }
 
-impl WebClient for Config {
-    fn base_url(&self) -> &Url {
-        &self.base
-    }
-
-    fn kind(&self) -> ServiceKind {
-        ServiceKind::Bugzilla
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
-}
-
 #[derive(Debug)]
 struct Service {
-    client: reqwest::Client,
+    name: Option<String>,
     config: Config,
+    client: reqwest::Client,
     _cache: ServiceCache,
 }
 
 #[derive(Debug)]
 pub struct ServiceBuilder {
+    name: Option<String>,
     config: Config,
 }
 
 impl ServiceBuilder {
-    /// Create a new Bugzilla service builder.
-    pub fn name(mut self, value: &str) -> Self {
-        self.config.name = value.to_string();
+    /// Set the connection name for the service.
+    pub fn name(mut self, name: &str) -> Self {
+        self.name = Some(name.to_string());
         self
     }
 
@@ -134,17 +120,23 @@ impl ServiceBuilder {
     pub fn from_env(mut self) -> crate::Result<Self> {
         self.config
             .auth
-            .merge_env(self.config.kind(), &self.config.name)?;
+            .merge_env(ServiceKind::Bugzilla, self.name.as_deref())?;
         Ok(self)
     }
 
     /// Create a new service.
     pub fn build(self) -> crate::Result<Bugzilla> {
+        self.name
+            .as_deref()
+            .map(super::validate_connection_name)
+            .transpose()?;
         let client = self.config.client.build()?;
+
         Ok(Bugzilla(Arc::new(Service {
+            name: self.name,
             config: self.config,
-            _cache: Default::default(),
             client,
+            _cache: Default::default(),
         })))
     }
 }
@@ -173,6 +165,7 @@ impl Bugzilla {
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
+            name: None,
             config: Config::new(base)?,
         })
     }
@@ -186,7 +179,10 @@ impl Bugzilla {
             .get_kind(ServiceKind::Bugzilla, name)?
             .into_bugzilla()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder {
+            name: name.map(Into::into),
+            config,
+        })
     }
 
     /// Return the service config.
@@ -269,17 +265,20 @@ impl WebService for Bugzilla {
     }
 }
 
-impl WebClient for Bugzilla {
-    fn base_url(&self) -> &Url {
-        self.config().base_url()
+impl Bugzilla {
+    /// Return the base URL for the service.
+    pub fn base_url(&self) -> &Url {
+        &self.0.config.base
     }
 
-    fn kind(&self) -> ServiceKind {
-        self.config().kind()
+    /// Return the service variant.
+    pub fn kind(&self) -> ServiceKind {
+        ServiceKind::Bugzilla
     }
 
-    fn name(&self) -> &str {
-        self.config().name()
+    /// Return the name of the connection if it exists.
+    pub fn name(&self) -> Option<&str> {
+        self.0.name.as_deref()
     }
 }
 

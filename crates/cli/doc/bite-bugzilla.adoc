@@ -56,8 +56,8 @@ with descriptions of the custom service fields in comments:
 
 .Config example
 ....
+[gentoo]
 type = "bugzilla"
-name = "gentoo"
 base = "https://bugs.gentoo.org/"
 
 # username for authentication

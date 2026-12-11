@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use url::Url;
 
 use crate::Error;
-use crate::traits::{JsonResponse, Merge, ParseResponse, WebClient, WebService};
+use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 
 use super::{ClientParameters, ServiceKind};
 
@@ -26,8 +26,7 @@ pub struct Authentication {
 
 #[derive(Deserialize, Serialize, Debug, Clone, PartialEq)]
 pub struct Config {
-    base: Url,
-    pub name: String,
+    pub base: Url,
     #[serde(flatten)]
     pub auth: Authentication,
     #[serde(flatten)]
@@ -42,40 +41,33 @@ impl Config {
 
         Ok(Self {
             base,
-            name: Default::default(),
             auth: Default::default(),
             client: Default::default(),
         })
     }
 }
 
-impl WebClient for Config {
-    fn base_url(&self) -> &Url {
-        &self.base
-    }
-
-    fn kind(&self) -> ServiceKind {
-        ServiceKind::Github
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
-}
-
 #[derive(Debug)]
 struct Service {
-    client: reqwest::Client,
+    name: Option<String>,
     config: Config,
+    client: reqwest::Client,
     _cache: ServiceCache,
 }
 
 #[derive(Debug)]
 pub struct ServiceBuilder {
+    name: Option<String>,
     config: Config,
 }
 
 impl ServiceBuilder {
+    /// Set the connection name for the service.
+    pub fn name(mut self, name: &str) -> Self {
+        self.name = Some(name.to_string());
+        self
+    }
+
     pub fn client(mut self, value: ClientParameters) -> Self {
         self.config.client.merge(value);
         self
@@ -83,11 +75,17 @@ impl ServiceBuilder {
 
     /// Create a new service.
     pub fn build(self) -> crate::Result<Github> {
+        self.name
+            .as_deref()
+            .map(super::validate_connection_name)
+            .transpose()?;
         let client = self.config.client.build()?;
+
         Ok(Github(Arc::new(Service {
+            name: self.name,
             config: self.config,
-            _cache: Default::default(),
             client,
+            _cache: Default::default(),
         })))
     }
 }
@@ -116,6 +114,7 @@ impl Github {
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
+            name: None,
             config: Config::new(base)?,
         })
     }
@@ -129,7 +128,10 @@ impl Github {
             .get_kind(ServiceKind::Github, name)?
             .into_github()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder {
+            name: name.map(Into::into),
+            config,
+        })
     }
 
     pub fn config(&self) -> &Config {
@@ -191,17 +193,20 @@ impl WebService for Github {
     }
 }
 
-impl WebClient for Github {
-    fn base_url(&self) -> &Url {
-        self.config().base_url()
+impl Github {
+    /// Return the base URL for the service.
+    pub fn base_url(&self) -> &Url {
+        &self.0.config.base
     }
 
-    fn kind(&self) -> ServiceKind {
-        self.config().kind()
+    /// Return the service variant.
+    pub fn kind(&self) -> ServiceKind {
+        ServiceKind::Github
     }
 
-    fn name(&self) -> &str {
-        self.config().name()
+    /// Return the name of the connection if it exists.
+    pub fn name(&self) -> Option<&str> {
+        self.0.name.as_deref()
     }
 }
 

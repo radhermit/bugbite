@@ -75,7 +75,6 @@ pub(crate) fn expand_client(
             }
 
             pub fn __repr__(&self) -> String {
-                use ::bugbite::traits::WebClient as _; // adjust path if needed
                 format!("<{}('{}')>", stringify!(#async_ident), self.0.base_url())
             }
 
@@ -115,7 +114,6 @@ pub(crate) fn expand_client(
             }
 
             pub fn __repr__(&self) -> String {
-                use ::bugbite::traits::WebClient as _; // adjust path if needed
                 format!("<{}('{}')>", stringify!(#sync_ident), self.0.base_url())
             }
 

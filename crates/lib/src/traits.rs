@@ -9,12 +9,10 @@ use reqwest::RequestBuilder;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use tracing::{Level, debug, enabled, trace};
-use url::Url;
 use winnow::error::{ContextError, ParseError};
 use winnow::prelude::*;
 
 use crate::Error;
-use crate::service::ServiceKind;
 use crate::utils::config_dir;
 
 /// Return true if a type contains a given object, otherwise false.
@@ -126,20 +124,25 @@ pub(crate) trait RequestPagedStream: Clone {
 
 pub trait RequestTemplate: Serialize {
     type Params: for<'a> Deserialize<'a> + Merge;
-    type Service: WebClient;
     const TYPE: &'static str;
 
-    fn service(&self) -> &Self::Service;
+    /// Name of the service connection if it exists.
+    fn connection_name(&self) -> Option<&str>;
+
+    /// Parameters for the related request.
     fn params(&mut self) -> &mut Self::Params;
 
     /// Return the config path for a template file.
     fn config_path(&self, value: &str) -> crate::Result<Utf8PathBuf> {
-        let service_name = self.service().name();
-        if service_name.trim().is_empty() || value.contains(std::path::is_separator) {
-            Ok(Utf8PathBuf::from(value))
-        } else {
-            let path = format!("templates/{service_name}/{}/{value}", Self::TYPE);
-            config_dir().map(|x| x.join(path))
+        if value.contains(std::path::is_separator) {
+            return Ok(Utf8PathBuf::from(value));
+        }
+
+        match (self.connection_name(), config_dir()?) {
+            (Some(name), Some(dir)) => {
+                Ok(dir.join(format!("templates/{name}/{}/{value}", Self::TYPE)))
+            }
+            _ => Ok(Utf8PathBuf::from(value)),
         }
     }
 
@@ -278,15 +281,6 @@ pub(crate) trait WebService: ParseResponse + fmt::Display {
     /// Inject authentication into a request before it's sent.
     fn inject_auth(&self, request: RequestBuilder, required: bool)
     -> crate::Result<RequestBuilder>;
-}
-
-pub trait WebClient {
-    /// Return the base URL for a service.
-    fn base_url(&self) -> &Url;
-    /// Return the service variant.
-    fn kind(&self) -> ServiceKind;
-    /// Return the connection name.
-    fn name(&self) -> &str;
 }
 
 #[cfg(test)]

@@ -5,18 +5,26 @@ use camino::{Utf8Path, Utf8PathBuf};
 
 use crate::Error;
 
-/// Get the user config directory for bugbite.
-pub fn config_dir() -> crate::Result<Utf8PathBuf> {
-    if let Ok(value) = env::var("BUGBITE_CONFIG_DIR") {
-        Ok(value.into())
-    } else {
-        let config_dir = dirs::config_dir()
-            .ok_or_else(|| Error::InvalidValue("failed getting config directory".to_string()))?;
-        let config_dir = Utf8PathBuf::from_path_buf(config_dir)
-            .map_err(|e| Error::InvalidValue(format!("invalid bugbite config directory: {e:?}")))?;
-
-        Ok(config_dir.join("bugbite"))
+/// Return the user config directory, or `None` when disabled.
+///
+/// Uses `BUGBITE_CONFIG_DIR` if set; an empty value or `"false"` (case-insensitive)
+/// disables user config loading. Otherwise appends `bugbite` to the platform config
+/// directory (`XDG_CONFIG_HOME` or `$HOME/.config` on Linux, `Application Support` on
+/// macOS, Roaming `AppData` on Windows).
+pub fn config_dir() -> crate::Result<Option<Utf8PathBuf>> {
+    if let Ok(val) = env::var("BUGBITE_CONFIG_DIR") {
+        if val.is_empty() || val.eq_ignore_ascii_case("false") {
+            return Ok(None);
+        }
+        return Ok(Some(Utf8PathBuf::from(val)));
     }
+
+    let config_dir = dirs::config_dir()
+        .ok_or_else(|| Error::InvalidValue("failed getting config directory".to_string()))?;
+    let config_dir = Utf8PathBuf::from_path_buf(config_dir)
+        .map_err(|e| Error::InvalidValue(format!("invalid bugbite config directory: {e:?}")))?;
+
+    Ok(Some(config_dir.join("bugbite")))
 }
 
 /// Get the current working directory as an absolute [`Utf8PathBuf`].

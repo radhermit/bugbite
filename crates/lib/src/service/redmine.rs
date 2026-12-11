@@ -9,7 +9,7 @@ use strum::{Display, EnumString, VariantNames};
 use url::Url;
 
 use crate::Error;
-use crate::traits::{JsonResponse, Merge, ParseResponse, WebClient, WebService};
+use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 
 pub use super::Authentication;
 use super::{ClientParameters, ServiceKind};
@@ -23,8 +23,7 @@ pub use request::{get, search};
 
 #[derive(Deserialize, Serialize, Debug, Clone, PartialEq)]
 pub struct Config {
-    base: Url,
-    pub name: String,
+    pub base: Url,
     #[serde(skip)]
     web_base_url: OnceLock<Option<Url>>,
     #[serde(flatten)]
@@ -53,7 +52,6 @@ impl Config {
         Ok(Self {
             base,
             web_base_url: Default::default(),
-            name: Default::default(),
             auth: Default::default(),
             client: Default::default(),
             max_search_results: default_max_search_results(),
@@ -76,37 +74,25 @@ impl Config {
     }
 }
 
-impl WebClient for Config {
-    fn base_url(&self) -> &Url {
-        &self.base
-    }
-
-    fn kind(&self) -> ServiceKind {
-        ServiceKind::Redmine
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
-}
-
 // TODO: remove this once authentication support is added
 #[derive(Debug)]
 struct Service {
-    client: reqwest::Client,
+    name: Option<String>,
     config: Config,
+    client: reqwest::Client,
     _cache: ServiceCache,
 }
 
 #[derive(Debug)]
 pub struct ServiceBuilder {
+    name: Option<String>,
     config: Config,
 }
 
 impl ServiceBuilder {
-    /// Create a new Redmine service builder.
-    pub fn name(mut self, value: &str) -> Self {
-        self.config.name = value.to_string();
+    /// Set the connection name for the service.
+    pub fn name(mut self, name: &str) -> Self {
+        self.name = Some(name.to_string());
         self
     }
 
@@ -138,15 +124,22 @@ impl ServiceBuilder {
     pub fn from_env(mut self) -> crate::Result<Self> {
         self.config
             .auth
-            .merge_env(self.config.kind(), &self.config.name)?;
+            .merge_env(ServiceKind::Redmine, self.name.as_deref())?;
         Ok(self)
     }
 
     /// Create a new service.
     pub fn build(self) -> crate::Result<Redmine> {
+        self.name
+            .as_deref()
+            .map(super::validate_connection_name)
+            .transpose()?;
+        let client = self.config.client.build()?;
+
         Ok(Redmine(Arc::new(Service {
-            client: self.config.client.build()?,
+            name: self.name,
             config: self.config,
+            client,
             _cache: Default::default(),
         })))
     }
@@ -176,6 +169,7 @@ impl Redmine {
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
+            name: None,
             config: Config::new(base)?,
         })
     }
@@ -189,7 +183,10 @@ impl Redmine {
             .get_kind(ServiceKind::Redmine, name)?
             .into_redmine()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder {
+            name: name.map(Into::into),
+            config,
+        })
     }
 
     pub fn config(&self) -> &Config {
@@ -268,17 +265,20 @@ impl WebService for Redmine {
     }
 }
 
-impl WebClient for Redmine {
-    fn base_url(&self) -> &Url {
-        self.config().base_url()
+impl Redmine {
+    /// Return the base URL for the service.
+    pub fn base_url(&self) -> &Url {
+        &self.0.config.base
     }
 
-    fn kind(&self) -> ServiceKind {
-        self.config().kind()
+    /// Return the service variant.
+    pub fn kind(&self) -> ServiceKind {
+        ServiceKind::Redmine
     }
 
-    fn name(&self) -> &str {
-        self.config().name()
+    /// Return the name of the connection if it exists.
+    pub fn name(&self) -> Option<&str> {
+        self.0.name.as_deref()
     }
 }
 

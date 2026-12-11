@@ -1,5 +1,4 @@
 use bugbite::service::{ServiceKind, redmine};
-use bugbite::traits::WebClient;
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 

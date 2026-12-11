@@ -41,6 +41,7 @@ const_format = "0.2.37"
 dirs = "7.0.0"
 enum-as-inner = "0.7.0"
 futures-util = "0.3.34"
+include_dir = "0.7.4"
 infer = "0.22.0"
 indexmap = { version = "2.14.2", features = ["serde"] }
 itertools = "0.15.0"
@@ -59,6 +60,7 @@ tokio = { version = "1.54.1", features = ["full"] }
 toml = "1.2.3"
 tracing = "0.1.44"
 url = { version = "2.5.9", features = ["serde"] }
+walkdir = "3.1.0"
 winnow = "1.0.5"
 
 # used for output support

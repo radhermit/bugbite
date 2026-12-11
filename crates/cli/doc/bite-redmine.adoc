@@ -35,8 +35,8 @@ with descriptions of the custom service fields in comments:
 
 .Config example
 ....
+[ruby]
 type = "redmine"
-name = "ruby"
 base = "https://bugs.ruby-lang.org/"
 
 # username for authentication

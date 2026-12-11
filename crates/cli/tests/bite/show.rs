@@ -51,8 +51,8 @@ fn custom_config() {
     fs::create_dir_all(&services_dir).unwrap();
     let file_path = services_dir.join("config.toml");
     let config = indoc::indoc! {r#"
+        ["bugzilla-test"]
         type = "bugzilla"
-        name = "bugzilla-test"
         base = "http://127.0.0.1:8080/"
     "#};
     fs::write(file_path, config).unwrap();
