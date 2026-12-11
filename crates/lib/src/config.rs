@@ -94,8 +94,11 @@ impl Config {
 
     /// Add a connection config from a given path.
     ///
-    /// If a connection with the same name is already registered, the file's settings are
-    /// layered on top of it so only the differing fields need to be specified.
+    /// If a connection with the same name is already registered with the same service type,
+    /// the file's settings are layered on top of it so only the differing fields need to be
+    /// specified.
+    ///
+    /// Changing service `type` replaces the existing entry instead.
     fn add_config(&mut self, path: &Utf8Path) -> crate::Result<()> {
         let tables: BTreeMap<String, toml::Table> = config::Config::builder()
             .add_source(config::File::from(path.as_std_path()).required(true))
@@ -107,8 +110,16 @@ impl Config {
             service::validate_connection_name(&name)?;
             let err = |e| Error::Config(format!("{path} [{name}]: {e}"));
 
+            let existing = self.services.get(&name);
+            let switching_type = existing.is_some_and(|e| {
+                overlay
+                    .get("type")
+                    .and_then(|v| v.as_str())
+                    .is_some_and(|t| t != e.kind().as_ref())
+            });
+
             let mut builder = config::Config::builder();
-            if let Some(existing) = self.services.get(&name) {
+            if let Some(existing) = existing.filter(|_| !switching_type) {
                 builder = builder.add_source(config::Config::try_from(existing).map_err(err)?);
             }
 
@@ -222,6 +233,7 @@ mod tests {
     use camino_tempfile::tempdir;
 
     use crate::service::bugzilla::Bugzilla;
+    use crate::service::redmine::Redmine;
 
     use super::*;
 
@@ -298,5 +310,66 @@ mod tests {
             "user@email.com"
         );
         assert_eq!(service.base_url().as_str(), "https://gcc.gnu.org/bugzilla/");
+    }
+
+    #[test]
+    fn add_config_layering() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("services.toml");
+
+        let mut config = Config::default();
+
+        // Initial connection with non-default settings
+        fs::write(
+            &path,
+            indoc::indoc! {r#"
+                [tracker]
+                type = "bugzilla"
+                base = "https://example.com"
+            "#},
+        )
+        .unwrap();
+        config.add_config(&path).unwrap();
+
+        // Same type (omitted): keeps `type`, `base`, and updates only what's specified
+        fs::write(
+            &path,
+            indoc::indoc! {r#"
+                [tracker]
+                user = "user@email.com"
+            "#},
+        )
+        .unwrap();
+        config.add_config(&path).unwrap();
+
+        let bz = Bugzilla::config_builder(&config, Some("tracker"))
+            .unwrap()
+            .build()
+            .unwrap();
+        assert_eq!(bz.name(), Some("tracker"));
+        assert_eq!(bz.base_url().as_str(), "https://example.com/");
+        assert_eq!(bz.config().auth.user.as_deref().unwrap(), "user@email.com");
+
+        // Different type: replaces entry instead of inheriting old backend fields
+        fs::write(
+            &path,
+            indoc::indoc! {r#"
+                [tracker]
+                type = "redmine"
+                base = "https://example.com"
+            "#},
+        )
+        .unwrap();
+        config.add_config(&path).unwrap();
+
+        assert!(Bugzilla::config_builder(&config, Some("tracker")).is_err());
+
+        let rm = Redmine::config_builder(&config, Some("tracker"))
+            .unwrap()
+            .build()
+            .unwrap();
+        assert_eq!(rm.name(), Some("tracker"));
+        assert_eq!(rm.kind(), ServiceKind::Redmine);
+        assert_eq!(rm.base_url().as_str(), "https://example.com/");
     }
 }
