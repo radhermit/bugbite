@@ -67,27 +67,46 @@ impl Config {
     }
 
     /// Add a connection config from a given path.
+    ///
+    /// If a connection with the same name is already registered, the file's settings are
+    /// layered on top of it so only the differing fields need to be specified.
     fn add_config(&mut self, path: &Utf8Path) -> crate::Result<()> {
-        // load service config to determine connection name
-        let config: service::Config = config::Config::builder()
+        let file = config::Config::builder()
             .add_source(config::File::from(path.as_ref()).required(true))
             .build()
-            .and_then(|c| c.try_deserialize())
-            .map_err(|e| Error::Config(e.to_string()))?;
+            .map_err(|e| Error::Config(format!("{path}: {e}")))?;
 
-        let connection_name = config.name().trim().to_string();
+        let connection_name = file
+            .get_string("name")
+            .map_err(|e| Error::Config(format!("{path}: {e}")))?
+            .trim()
+            .to_string();
         if connection_name.is_empty() {
             return Err(Error::InvalidValue(format!(
                 "invalid connection name: {path}"
             )));
         }
 
+        // layer the file over an existing connection with the same name
+        let mut builder = config::Config::builder();
+        if let Some(existing) = self.services.get(&connection_name) {
+            builder = builder.add_source(
+                config::Config::try_from(existing).map_err(|e| Error::Config(e.to_string()))?,
+            );
+        }
+        let config: service::Config = builder
+            .add_source(file)
+            .build()
+            .and_then(|c| c.try_deserialize())
+            .map_err(|e| Error::Config(format!("{path}: {e}")))?;
+
         self.services.insert(connection_name, config);
 
         Ok(())
     }
 
-    /// Load connections from a given path, overriding any bundled matches.
+    /// Load connections from a given path, merging each over any existing connection of the
+    /// same name.
     pub fn load<P: AsRef<Utf8Path>>(&mut self, path: P) -> crate::Result<()> {
         let path = path.as_ref();
         if path.is_dir() {
@@ -229,6 +248,11 @@ mod tests {
             user = "user@email.com"
         "#};
         fs::write("gentoo.toml", gentoo).unwrap();
+        let gcc = indoc::indoc! {r#"
+            name = "gcc"
+            user = "user@email.com"
+        "#};
+        fs::write("gcc.toml", gcc).unwrap();
 
         // add new service from file
         config.load("1.toml").unwrap();
@@ -246,6 +270,20 @@ mod tests {
         assert_eq!(
             service.config().auth.user.as_deref().unwrap(),
             "user@email.com"
+        );
+
+        // verify gcc connection overrides only the given fields
+        let service = Bugzilla::config_builder(&config, Some("gcc"))
+            .unwrap()
+            .build()
+            .unwrap();
+        assert_eq!(
+            service.config().auth.user.as_deref().unwrap(),
+            "user@email.com"
+        );
+        assert_eq!(
+            service.config().base_url().as_str(),
+            "https://gcc.gnu.org/bugzilla/"
         );
     }
 }
