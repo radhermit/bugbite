@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::fs;
 
 use camino::Utf8Path;
 use include_dir::{Dir, include_dir};
@@ -104,7 +105,21 @@ impl Config {
             .add_source(config::File::from(path.as_std_path()).required(true))
             .build()
             .and_then(|c| c.try_deserialize())
-            .map_err(|e| Error::Config(format!("{path}: {e}")))?;
+            .map_err(|e| {
+                // TODO: drop this error handling at some point
+                let legacy = fs::read_to_string(path)
+                    .ok()
+                    .and_then(|s| toml::from_str::<toml::Table>(&s).ok())
+                    .is_some_and(|t| t.values().any(|v| !v.is_table()));
+
+                if legacy {
+                    Error::Config(format!(
+                        "{path}: legacy flat service config; wrap entries in a [<connection>] table"
+                    ))
+                } else {
+                    Error::Config(format!("{path}: {e}"))
+                }
+            })?;
 
         for (name, overlay) in tables {
             service::validate_connection_name(&name)?;
@@ -228,7 +243,7 @@ impl Config {
 
 #[cfg(test)]
 mod tests {
-    use std::{env, fs};
+    use std::env;
 
     use camino_tempfile::tempdir;
 
@@ -371,5 +386,27 @@ mod tests {
         assert_eq!(rm.name(), Some("tracker"));
         assert_eq!(rm.kind(), ServiceKind::Redmine);
         assert_eq!(rm.base_url().as_str(), "https://example.com/");
+    }
+
+    #[test]
+    fn add_config_legacy_flat_file() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("legacy.toml");
+
+        fs::write(
+            &path,
+            indoc::indoc! {r#"
+                name = "gcc"
+                type = "bugzilla"
+                base = "https://example.com"
+            "#},
+        )
+        .unwrap();
+
+        let mut config = Config::default();
+        let err = config.add_config(&path).unwrap_err();
+
+        assert!(matches!(err, Error::Config(_)));
+        assert!(err.to_string().contains("legacy flat service config"));
     }
 }
