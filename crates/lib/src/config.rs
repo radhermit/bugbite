@@ -393,6 +393,7 @@ mod tests {
         let dir = tempdir().unwrap();
         let path = dir.path().join("legacy.toml");
 
+        // flat layout
         fs::write(
             &path,
             indoc::indoc! {r#"
@@ -408,5 +409,17 @@ mod tests {
 
         assert!(matches!(err, Error::Config(_)));
         assert!(err.to_string().contains("legacy flat service config"));
+
+        // table layout
+        fs::write(
+            &path,
+            indoc::indoc! {r#"
+                [gcc]
+                type = "bugzilla"
+                base = "https://example.com"
+            "#},
+        )
+        .unwrap();
+        assert!(config.add_config(&path).is_ok());
     }
 }
