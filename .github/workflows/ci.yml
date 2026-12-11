@@ -12,6 +12,7 @@ on:
       - "!crates/python*/**"  # ignore python-related crates
       - "docker/*"
       - ".github/workflows/ci.yml"
+      - '.github/workflows/actions.lock'
   pull_request:
     branches: [main]
     paths:

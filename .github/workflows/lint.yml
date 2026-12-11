@@ -6,6 +6,7 @@ on:
     paths:
       - "**/*.rs"
       - ".github/workflows/lint.yml"
+      - '.github/workflows/actions.lock'
   pull_request:
     branches: [main]
     paths: "**/*.rs"
