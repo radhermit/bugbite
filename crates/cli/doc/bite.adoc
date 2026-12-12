@@ -76,15 +76,16 @@ The main configuration file is `_<config-dir>_/bugbite.toml` (by default,
 
 ==== Services
 
-Define service connections in TOML files. Pre-configured services (found at
-`services/*` in the repo) are bundled into the `bite` binary, enabling
-read-only access with no local configuration.
+Service connections are defined using TOML files. Pre-configured services
+(found at `services/*` in the repo) are bundled into the `bite` binary,
+enabling read-only access with no local configuration for services that support
+unauthenticated access.
 
-To add a connection or override a bundled one (for example, setting
-credentials), define an entry with the same connection name in any `*.toml`
-file under `_<config-dir>_/services/`. Fields defined locally override the
-matching fields in the bundled entry rather than replacing the whole
-connection.
+To add a connection or override a bundled one (for example, adding
+authentication information), define an entry with the same connection name in a
+`*.toml` file under `_<config-dir>_/services/`. Custom settings override
+matching fields in existing bundled entries rather than replacing entire
+connections.
 
 List configured connections with:
 
