@@ -70,7 +70,7 @@ impl ConfigBuilder {
         config.use_env = self.env;
 
         if self.bundled {
-            config.load_bundled()?;
+            config.load_bundled();
         }
 
         if let Some(dir) = &self.dir {
@@ -129,28 +129,17 @@ impl Config {
         builder.build()
     }
 
-    /// Layer bundled `services/*` definitions into `self`.
-    pub fn load_bundled(&mut self) -> crate::Result<&mut Self> {
-        let mut bundled: Vec<_> = BUNDLED_SERVICES
-            .files()
-            .filter(|f| f.path().extension().and_then(|s| s.to_str()) == Some("toml"))
-            .collect();
-        bundled.sort_by_key(|f| f.path());
-
-        let services: BTreeMap<String, service::Config> = bundled
-            .into_iter()
-            .fold(config::Config::builder(), |b, f| {
-                let src = f
-                    .contents_utf8()
-                    .expect("bundled service TOML must be UTF-8");
-                b.add_source(config::File::from_str(src, config::FileFormat::Toml))
-            })
-            .build()
-            .and_then(|c| c.try_deserialize())
-            .map_err(|e| Error::Config(format!("failed loading services: {e}")))?;
-
-        self.services.extend(services);
-        Ok(self)
+    /// Load the bundled service definitions into this configuration.
+    fn load_bundled(&mut self) -> &mut Self {
+        for f in BUNDLED_SERVICES.files() {
+            let mut config = toml::from_str(
+                f.contents_utf8()
+                    .expect("bundled service TOML must be UTF-8"),
+            )
+            .expect("bundled service TOML must be valid");
+            self.services.append(&mut config);
+        }
+        self
     }
 
     /// Build an environment source for `prefix` using `_` after the prefix and `__` for nesting.
