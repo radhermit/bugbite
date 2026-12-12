@@ -113,44 +113,45 @@ mod tests {
 
     use super::*;
 
-    #[tokio::test]
-    async fn doc() {
-        unsafe {
-            // wipe bugbite-related environment variables
-            for (key, _value) in env::vars() {
-                if key.starts_with("BUGBITE_") {
-                    env::remove_var(key);
-                }
+    macro_rules! doc_test {
+        ($name:ident, $stem:literal) => {
+            #[test]
+            fn $name() {
+                run_doc_test($stem);
             }
+        };
+    }
 
-            env::set_var("BUGBITE_CONNECTION", "doc-test");
-        }
+    include!(concat!(env!("OUT_DIR"), "/doc_tests.rs"));
 
-        let doc_dir = build_path!(env!("CARGO_MANIFEST_DIR"), "doc");
-        for entry in doc_dir.read_dir_utf8().unwrap() {
-            let entry = entry.unwrap();
-            let path = entry.path();
-            if path.extension().map(|x| x == "adoc").unwrap_or_default() {
-                let name = entry.file_name();
-                let doc = fs::read_to_string(path).unwrap();
-                for (lineno, line) in doc.lines().enumerate().filter(|(_, x)| x.starts_with(' ')) {
-                    for cmd in line.trim().split(" | ").filter(|x| x.starts_with("bite ")) {
-                        let args = shlex::split(cmd).unwrap();
-                        match Command::try_parse_from(args) {
-                            Err(e) => {
-                                panic!(
-                                    "failed parsing: {cmd}\nfile: {name}, line {}\n{e}",
-                                    lineno + 1
-                                );
-                            }
-                            Ok(cmd) => {
-                                // verify Debug is derived for all commands
-                                let _ = format!("{cmd:?}");
-                            }
-                        }
-                        reset_stdin();
+    fn run_doc_test(stem: &str) {
+        let path = build_path!(env!("CARGO_MANIFEST_DIR"), "doc", format!("{stem}.adoc"));
+        let cmd_str = stem.replace('-', " ");
+        let doc = fs::read_to_string(&path).unwrap();
+        let name = path.file_name().unwrap();
+
+        // determine if a string matches the target command
+        let matches_cmd = |s: &str| {
+            s.strip_prefix(&cmd_str)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))
+        };
+
+        for (lineno, line) in doc.lines().enumerate().filter(|(_, x)| x.starts_with(' ')) {
+            for cmd in line.trim().split(" | ").filter(|x| matches_cmd(x)) {
+                let args = shlex::split(cmd).unwrap();
+                match Command::try_parse_from(args) {
+                    Err(e) => {
+                        panic!(
+                            "failed parsing: {cmd}\nfile: {name}, line {}\n{e}",
+                            lineno + 1
+                        );
+                    }
+                    Ok(cmd) => {
+                        // verify Debug is derived for all commands
+                        let _ = format!("{cmd:?}");
                     }
                 }
+                reset_stdin();
             }
         }
     }
