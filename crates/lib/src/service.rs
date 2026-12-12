@@ -1,3 +1,5 @@
+use std::convert::Infallible;
+use std::str::FromStr;
 use std::time::Duration;
 use std::{fmt, fs};
 
@@ -163,12 +165,79 @@ impl Config {
     }
 }
 
+/// Proxy configuration for an HTTP client.
+///
+/// Deserializes case-insensitively from `"system"` or `"none"`, treating any
+/// other string as a proxy URL validated when the client is built.
+#[derive(Deserialize, Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(from = "String", into = "String")]
+pub enum Proxy {
+    /// Inherit proxy settings from environment variables and the OS.
+    System,
+
+    /// Disable all proxies, ignoring environment variables and OS settings.
+    None,
+
+    /// Route all HTTP and HTTPS traffic through the given proxy URL.
+    Url(String),
+}
+
+impl From<String> for Proxy {
+    fn from(s: String) -> Self {
+        let trimmed = s.trim();
+        if trimmed.eq_ignore_ascii_case("system") {
+            Self::System
+        } else if trimmed.eq_ignore_ascii_case("none") {
+            Self::None
+        } else {
+            Self::Url(s)
+        }
+    }
+}
+
+impl From<&str> for Proxy {
+    fn from(s: &str) -> Self {
+        s.to_owned().into()
+    }
+}
+
+impl FromStr for Proxy {
+    type Err = Infallible;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(Self::from(s))
+    }
+}
+
+impl From<Proxy> for String {
+    fn from(proxy: Proxy) -> Self {
+        match proxy {
+            Proxy::System => "system".to_owned(),
+            Proxy::None => "none".to_owned(),
+            Proxy::Url(url) => url,
+        }
+    }
+}
+
+/// Configuration parameters for building an HTTP client.
+///
+/// `None` fields stay unset so layered configs can merge cleanly, falling back
+/// to client defaults when still unset.
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct ClientParameters {
+    /// Path to an additional root CA certificate.
     pub certificate: Option<Utf8PathBuf>,
+
+    /// Maximum idle connections kept per host (defaults to `3`).
     pub concurrent: Option<usize>,
+
+    /// Skip TLS certificate verification when `true` (defaults to `false`).
     pub insecure: Option<bool>,
-    pub proxy: Option<String>,
+
+    /// Proxy override; falls back to system and environment settings when unset.
+    pub proxy: Option<Proxy>,
+
+    /// Request timeout in seconds (defaults to `30.0`).
     pub timeout: Option<f64>,
 }
 
@@ -195,10 +264,16 @@ impl ClientParameters {
             .timeout(Duration::from_secs_f64(self.timeout.unwrap_or(30.0)))
             .user_agent(USER_AGENT);
 
-        if let Some(proxy) = &self.proxy {
-            let proxy = reqwest::Proxy::all(proxy)
-                .map_err(|_| Error::InvalidValue(format!("invalid proxy URL: {proxy}")))?;
-            builder = builder.proxy(proxy);
+        match &self.proxy {
+            None | Some(Proxy::System) => {}
+            Some(Proxy::None) => {
+                builder = builder.no_proxy();
+            }
+            Some(Proxy::Url(proxy)) => {
+                let proxy = reqwest::Proxy::all(proxy)
+                    .map_err(|_| Error::InvalidValue(format!("invalid proxy URL: {proxy}")))?;
+                builder = builder.proxy(proxy);
+            }
         }
 
         if let Some(path) = &self.certificate {

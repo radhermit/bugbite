@@ -1,4 +1,4 @@
-use bugbite::service::ClientParameters;
+use bugbite::service::{ClientParameters, Proxy};
 use camino::Utf8PathBuf;
 use clap::Args;
 
@@ -33,8 +33,8 @@ struct ServiceOptions {
     insecure: Option<bool>,
 
     /// custom proxy
-    #[arg(short = 'P', long, value_name = "URL")]
-    proxy: Option<String>,
+    #[arg(short = 'P', long)]
+    proxy: Option<Proxy>,
 
     /// request timeout in seconds
     #[arg(short, long, value_name = "SECONDS")]
