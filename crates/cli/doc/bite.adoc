@@ -62,23 +62,39 @@ linkcmd:bite-show[1]::
 
 == Configuration
 
-Bite supports defining connections via TOML config files. Example files are found at
-`services/*` in the repo which are bundled into the bite binary, allowing for config-less,
-read-only service access. These configurations can be overridden (e.g. adding user
-authentication information) by creating a `*.toml` file with the same connection name in
-`$HOME/.config/bugbite/services/`; its fields override the bundled ones, so only
-`[connection]` and the changed fields are needed. Note that the location
-`$XDG_CONFIG_HOME/bugbite/services/` is also supported and will take precendence if both
-`$XDG_CONFIG_HOME` and `$HOME` are defined.
+=== Files
 
-In order to see all configured connections use `bite show connections` that
-outputs a list of connection names or `bite show services` for additional
-service-related info per connection.
+Configuration directories are resolved in the following order:
 
-In general, fields that are required for read-only access can be seen in the
-valid example below with field descriptions in comments:
+. `_$XDG_CONFIG_HOME_/bugbite` (used when `XDG_CONFIG_HOME` is set and non-empty)
+. `_$HOME_/.config/bugbite`
 
-.Config example
+==== bugbite.toml
+
+The main configuration file is `_<config-dir>_/bugbite.toml` (by default,
+`_$HOME_/.config/bugbite/bugbite.toml`).
+
+==== Services
+
+Define service connections in TOML files. Pre-configured services (found at
+`services/*` in the repo) are bundled into the `bite` binary, enabling
+read-only access with no local configuration.
+
+To add a connection or override a bundled one (for example, setting
+credentials), define an entry with the same connection name in any `*.toml`
+file under `_<config-dir>_/services/`. Fields defined locally override the
+matching fields in the bundled entry rather than replacing the whole
+connection.
+
+List configured connections with:
+
+* `bite show connections` -- connection names only
+* `bite show services` -- connections with service details
+
+The example below shows an example connection config with comments describing
+each field:
+
+.Service config example
 ....
 [gentoo]
 # one of the service types supported by bugbite
