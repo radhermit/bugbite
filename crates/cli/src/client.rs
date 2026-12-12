@@ -5,10 +5,6 @@ use clap::Args;
 #[derive(Args, Debug)]
 #[clap(next_help_heading = "Client options")]
 pub(crate) struct ClientOptions {
-    /// Target connection name
-    #[arg(short, long)]
-    connection: Option<String>,
-
     /// concurrent requests limit
     #[arg(short = 'C', long, value_name = "VALUE")]
     concurrent: Option<usize>,
