@@ -5,13 +5,19 @@ use bugbite::config::Config;
 use bugbite::service::redmine::Redmine;
 use tracing::debug;
 
+use super::ServiceOptions;
+use crate::client::ClientOptions;
+
 mod get;
 mod search;
 
 #[derive(clap::Args, Debug)]
 pub(crate) struct Command {
     #[clap(flatten)]
-    service: super::ServiceOptions,
+    service: ServiceOptions,
+
+    #[clap(flatten)]
+    client: ClientOptions,
 
     #[command(subcommand)]
     cmd: Subcommand,
@@ -23,7 +29,7 @@ impl Command {
         W: IsTerminal + Write,
     {
         let service = Redmine::config_builder(config, self.service.connection.as_deref())?
-            .client(self.service.into())
+            .client(self.client.into())
             .from_env()?
             .build()?;
         debug!("Service: {service}");

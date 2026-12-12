@@ -6,6 +6,9 @@ use bugbite::service::bugzilla::Bugzilla;
 use clap::Args;
 use tracing::debug;
 
+use super::ServiceOptions;
+use crate::client::ClientOptions;
+
 mod attachment;
 mod comment;
 mod create;
@@ -20,7 +23,10 @@ mod version;
 #[derive(Args, Debug)]
 pub(crate) struct Command {
     #[clap(flatten)]
-    service: super::ServiceOptions,
+    service: ServiceOptions,
+
+    #[clap(flatten)]
+    client: ClientOptions,
 
     #[command(subcommand)]
     cmd: Subcommand,
@@ -32,7 +38,7 @@ impl Command {
         W: IsTerminal + Write,
     {
         let service = Bugzilla::config_builder(config, self.service.connection.as_deref())?
-            .client(self.service.into())
+            .client(self.client.into())
             .from_env()?
             .build()?;
         debug!("Service: {service}");

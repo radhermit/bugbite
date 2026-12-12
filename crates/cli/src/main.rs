@@ -11,6 +11,7 @@ use tracing_log::AsTrace;
 use crate::macros::wrapped_doc;
 use crate::subcmds::Subcommand;
 
+mod client;
 mod macros;
 mod service;
 mod subcmds;
