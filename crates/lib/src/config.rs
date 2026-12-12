@@ -214,7 +214,7 @@ impl Config {
     /// Resolve a [`service::Config`] for `kind` from `connection` or the configured default.
     ///
     /// Named connections layer `BUGBITE_<CONNECTION>_*` environment overrides on top of the
-    /// registered entry; ad-hoc URLs skip environment overrides. Global [`ClientParameters`]
+    /// registered entry; ad-hoc URLs use `BUGBITE_CONNECTION_*. Global [`ClientParameters`]
     /// are merged last without overwriting connection-specific values.
     pub(crate) fn get_kind(
         &self,

@@ -33,16 +33,19 @@ fields, `<CONNECTION>` is uppercased, with non-alphanumeric ASCII runs
 collapsed to `_` (for example, `bug-tracker` becomes `BUG_TRACKER`).
 
 *BUGBITE_CONNECTION*::
-    Select a service connection to use.
+Select a service connection to use (or a service URL directly)
++
+When targeting a service URL environment variable overrides will use the
+`BUGBITE_CONNECTION_` prefix since no connection name exists.
 
 *BUGBITE_<CONNECTION>_KEY*::
-    Set the API key for service access.
+Set the API key for service access.
 
 *BUGBITE_<CONNECTION>_USER*::
-    Set the username for service access.
+Set the username for service access.
 
 *BUGBITE_<CONNECTION>_PASSWORD*::
-    Set the password for service access.
+Set the password for service access.
 
 == Subcommands
 
