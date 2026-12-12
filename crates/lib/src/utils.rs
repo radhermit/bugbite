@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::process::Command;
 use std::{env, str};
 
@@ -7,24 +8,26 @@ use crate::Error;
 
 /// Return the user config directory, or `None` when disabled.
 ///
-/// Uses `BUGBITE_CONFIG_DIR` if set; an empty value or `"false"` (case-insensitive)
-/// disables user config loading. Otherwise appends `bugbite` to the platform config
-/// directory (`XDG_CONFIG_HOME` or `$HOME/.config` on Linux, `Application Support` on
-/// macOS, Roaming `AppData` on Windows).
+/// Uses `BUGBITE_CONFIG_DIR` if set; an empty value disables user config loading. Otherwise appends
+/// `bugbite` to the platform config directory (`XDG_CONFIG_HOME` or `$HOME/.config` on Linux,
+/// `Application Support` on macOS, Roaming `AppData` on Windows).
 pub fn config_dir() -> crate::Result<Option<Utf8PathBuf>> {
-    if let Ok(val) = env::var("BUGBITE_CONFIG_DIR") {
-        if val.is_empty() || val.eq_ignore_ascii_case("false") {
-            return Ok(None);
-        }
-        return Ok(Some(Utf8PathBuf::from(val)));
-    }
+    config_dir_from(env::var_os("BUGBITE_CONFIG_DIR"))
+}
 
-    let config_dir = dirs::config_dir()
-        .ok_or_else(|| Error::InvalidValue("failed getting config directory".to_string()))?;
-    let config_dir = Utf8PathBuf::from_path_buf(config_dir)
-        .map_err(|e| Error::InvalidValue(format!("invalid bugbite config directory: {e:?}")))?;
+/// Resolve the config directory from an explicit override value instead of reading the environment.
+fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<Utf8PathBuf>> {
+    let path = match override_val {
+        Some(val) if val.is_empty() => return Ok(None),
+        Some(val) => val.into(),
+        None => dirs::config_dir()
+            .ok_or_else(|| Error::InvalidValue("failed getting config directory".to_string()))?
+            .join("bugbite"),
+    };
 
-    Ok(Some(config_dir.join("bugbite")))
+    Utf8PathBuf::from_path_buf(path)
+        .map(Some)
+        .map_err(|e| Error::InvalidValue(format!("invalid bugbite config directory: {e:?}")))
 }
 
 /// Get the current working directory as an absolute [`Utf8PathBuf`].
@@ -63,3 +66,43 @@ macro_rules! is_terminal {
     };
 }
 pub use is_terminal;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn config_dir_empty_override_disables() {
+        assert_eq!(config_dir_from(Some(OsString::new())).unwrap(), None);
+    }
+
+    #[test]
+    fn config_dir_custom_override_is_used_verbatim() {
+        let dir = config_dir_from(Some(OsString::from("/tmp/custom-bugbite")))
+            .unwrap()
+            .unwrap();
+        assert_eq!(dir, Utf8PathBuf::from("/tmp/custom-bugbite"));
+    }
+
+    #[test]
+    fn config_dir_none_override_appends_bugbite() {
+        if let Some(expected_base) = dirs::config_dir()
+            && let Ok(expected_base) = Utf8PathBuf::from_path_buf(expected_base)
+        {
+            let dir = config_dir_from(None).unwrap().unwrap();
+            assert_eq!(dir, expected_base.join("bugbite"));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn config_dir_non_utf8_override_errors() {
+        use std::os::unix::ffi::OsStringExt;
+
+        let bad = OsString::from_vec(vec![0xff, 0xfe]);
+        assert!(matches!(
+            config_dir_from(Some(bad)),
+            Err(Error::InvalidValue(_))
+        ));
+    }
+}

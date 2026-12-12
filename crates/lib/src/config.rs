@@ -254,9 +254,6 @@ mod tests {
 
     #[test]
     fn load() {
-        // ignore system user config
-        unsafe { env::set_var("BUGBITE_CONFIG_DIR", "false") };
-
         let mut config = Config::new().unwrap();
         assert!(!config.services.is_empty());
         let len = config.services.len();

@@ -10,7 +10,7 @@ macro_rules! cmd {
         };
         cmd.args(args);
         // disable config loading by default
-        cmd.env("BUGBITE_CONFIG_DIR", "false");
+        cmd.env("BUGBITE_CONFIG_DIR", "");
         cmd
     }};
 }

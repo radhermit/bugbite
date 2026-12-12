@@ -18,7 +18,7 @@ INTEGRATION_MARKERS = {
 
 def pytest_configure(config):
     # don't load user configs for tests
-    os.environ["BUGBITE_CONFIG_DIR"] = "false"
+    os.environ["BUGBITE_CONFIG_DIR"] = ""
 
     for name, description in INTEGRATION_MARKERS.items():
         config.addinivalue_line("markers", f"{name}: {description}")
@@ -126,4 +126,4 @@ def clean_env(monkeypatch):
             monkeypatch.delenv(key, raising=False)
 
     # don't load user configs for tests
-    monkeypatch.setenv("BUGBITE_CONFIG_DIR", "false")
+    monkeypatch.setenv("BUGBITE_CONFIG_DIR", "")
