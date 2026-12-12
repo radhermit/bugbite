@@ -20,7 +20,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Get options
 
-*-b, --browser*::
+`*-b, --browser*`::
     Open in a browser.
 +
 This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.

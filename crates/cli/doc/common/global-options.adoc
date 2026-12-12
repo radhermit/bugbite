@@ -1,6 +1,6 @@
 == Global Options
 
-*-v, --verbose*::
+`*-v, --verbose*`::
     Increase logging verbosity.
 +
 Verbosity levels in increasing order are error, warning, info, debug, and
@@ -12,8 +12,8 @@ WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
 for authenticated sessions.
 
-*-q, --quiet*::
+`*-q, --quiet*`::
     Decrease logging verbosity.
 
-*-h, --help*::
+`*-h, --help*`::
     Print help output and exit.

@@ -23,7 +23,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Options
 
-*-V, --version*::
+`*-V, --version*`::
     Print version and exit.
 
 == Environment variables
@@ -32,19 +32,19 @@ include::{docdir}/common/global-options.adoc[]
 fields, `<CONNECTION>` is uppercased, with non-alphanumeric ASCII runs
 collapsed to `_` (for example, `bug-tracker` becomes `BUG_TRACKER`).
 
-*BUGBITE_CONNECTION*::
+`*BUGBITE_CONNECTION*`::
 Select a service connection to use (or a service URL directly)
 +
 When targeting a service URL environment variable overrides will use the
 `BUGBITE_CONNECTION_` prefix since no connection name exists.
 
-*BUGBITE_<CONNECTION>_KEY*::
+`*BUGBITE_<CONNECTION>_KEY*`::
 Set the API key for service access.
 
-*BUGBITE_<CONNECTION>_USER*::
+`*BUGBITE_<CONNECTION>_USER*`::
 Set the username for service access.
 
-*BUGBITE_<CONNECTION>_PASSWORD*::
+`*BUGBITE_<CONNECTION>_PASSWORD*`::
 Set the password for service access.
 
 == Subcommands

@@ -14,19 +14,19 @@ save a template to `${HOME}/.config/bugbite/templates/gentoo/search/test` while
 Template names with path separators are treated as relative paths in the
 current working directory.
 
-*-n, --dry-run*::
+`*-n, --dry-run*`::
     Skip service interaction.
 +
 Using `-n/--dry-run` allows creating templates without service interaction.
 
-*--from <name[,...]>*::
+`*--from <name[,...]>*`::
     Read request attributes from templates.
 +
 Multiple templates can be specified in a comma-separated list or via multiple
 options and will be loaded in order with later field values overriding earlier
 ones.
 
-*--to <name>*::
+`*--to <name>*`::
     Write request attributes to a template.
 +
 Use `-` for standard output instead of writing to a file.

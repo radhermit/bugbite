@@ -20,13 +20,13 @@ include::{docdir}/common/global-options.adoc[]
 
 == History options
 
-*-c, --created*::
+`*-c, --created*`::
     Restrict by creation time.
 +
 .Changes to bug #123 in the last day:
  bite bugzilla history -c 1d 123
 
-*-R, --creator*::
+`*-R, --creator*`::
     Restrict by creator.
 +
 .Changes to bug #123 by user1:
@@ -34,7 +34,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Arguments
 
-*<ids>*::
+`*<ids>*`::
     Bug IDs or aliases of changes to fetch.
 +
 Taken from standard input when `-`.

@@ -20,7 +20,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Attachment options
 
-*-l, --list*::
+`*-l, --list*`::
     List attachment metadata.
 +
 .Show all metadata for an attachment:
@@ -39,13 +39,13 @@ Use `-` for standard output.
 .Output attachment data to standard output:
  bite bugzilla attachment get 123 -F -
 
-*-o, --obsolete*::
+`*-o, --obsolete*`::
     Include obsolete attachments.
 +
 This forces obsolete attachments to be shown instead of being skipped by
 default.
 
-*-i, --item-ids*::
+`*-i, --item-ids*`::
     Treat ID arguments as bug IDs or aliases, not attachment IDs.
 +
 Regular ID arguments relate to individual attachment IDs. Using this option
@@ -67,7 +67,7 @@ allows altering that target directory.
 .Save all attachments from bug 123 to the specified directory:
  bite bugzilla attachment get -i 123 --dir path/to/dir
 
-*-F, --force*::
+`*-F, --force*`::
     Forcibly overwrite files.
 +
 By default, existing files won't be overwritten.

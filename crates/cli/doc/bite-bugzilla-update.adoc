@@ -20,7 +20,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Update options
 
-*-R, --reply*::
+`*-R, --reply*`::
     Interactively reply to specific comments for a given bug.
 +
 Values must be valid comment IDs specific to the bug, starting at 0 for the
@@ -142,7 +142,7 @@ The value must be the path to a valid comment file.
 .Create a comment from a file:
  bite bugzilla update 10 --comment-from path/to/file.txt
 
-*-P, --comment-is-private*::
+`*-P, --comment-is-private*`::
     Mark created comment as private.
 +
 .Create a private comment:
@@ -154,7 +154,7 @@ The value must be the path to a valid comment file.
 .Create a private reply to last comment:
  bite bugzilla update 10 --reply --comment-is-private
 
-*--comment-privacy <value>*::
+`*--comment-privacy <value>*`::
     Update the privacy of existing comments.
 +
 The value must be comma-separated comment IDs local to the specified bug ID
@@ -178,10 +178,10 @@ suffix, the privacy of all matching comments is toggled.
 .Mark comments 2-5 private:
  bite bugzilla update 10 --comment-privacy 2..=5:true
 
-*-C, --component <value>*::
+`*-C, --component <value>*`::
     Update component.
 
-*--cf <name> <value>*::
+`*--cf <name> <value>*`::
     Update custom fields.
 +
 Custom field names must match the raw values used by bugzilla itself in the form of

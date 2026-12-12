@@ -20,19 +20,19 @@ include::{docdir}/common/global-options.adoc[]
 
 == Search options
 
-*-b, --browser*::
+`*-b, --browser*`::
     Open in a browser.
 +
 This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.
 
-*--json*::
+`*--json*`::
     Output in JSON format.
 
 include::{docdir}/common/template-options.adoc[]
 
 == Query options
 
-*-f, --fields <field[,...]>*::
+`*-f, --fields <field[,...]>*`::
     Restrict the data fields returned by the query.
 +
 By default, only the id and subject fields are returned. This can be altered by
@@ -53,7 +53,7 @@ deadline, depends, duplicate-of, flags, id, keywords, os, platform, priority,
 product, qa, resolution, see-also, severity, status, summary, tags, target,
 updated, url, version, whiteboard
 
-*-l, --limit <value>*::
+`*-l, --limit <value>*`::
     Limit the number of results.
 +
 If the value is higher than the maximum service limit that value is used
@@ -66,7 +66,7 @@ is used.
 .First 10 open bugs:
  bite bugzilla search -l 10
 
-*-O, --offset <value>*::
+`*-O, --offset <value>*`::
     Set the starting position for results.
 +
 Used in conjunction with the `-l/--limit`, offset defines the starting position
@@ -77,7 +77,7 @@ of 100.
 .10 open bugs, skipping the first 100:
  bite bugzilla search -l 10 -O 100
 
-*-o, --order <field[,...]>*::
+`*-o, --order <field[,...]>*`::
     Order the query results.
 +
 Fields can be prefixed with `-` or `+` to sort in descending or ascending
@@ -104,7 +104,7 @@ deadline, depends, flags, id, keywords, last-visit, os, platform, priority,
 product, qa, reporter, resolution, severity, status, summary, tags, target,
 updated, url, version, whiteboard
 
-*--paged*::
+`*--paged*`::
     Enable result paging support.
 +
 Forcibly enable paging with `-l/--limit` using the given limit value as the
@@ -116,7 +116,7 @@ large queries.
 .All closed issues using 100 items per page, fetching 3 pages concurrently:
  bite bugzilla -C 3 search -s @closed -l 100 --paged
 
-*-S, --quicksearch <query>*::
+`*-S, --quicksearch <query>*`::
     Search for bugs using quicksearch syntax.
 +
 .Reported by user or assigned to them
@@ -227,7 +227,7 @@ query application. See the <<Match Operators>> section for more information.
 Multiple values can be specified in a comma-separated list for logical OR.
 
 // TODO: mention using fields subcommand to show custom fields
-*--cf <name>[=<value>]*::
+`*--cf <name>[=<value>]*`::
     Restrict by custom field.
 +
 With no value, all bugs with the related custom field are returned. If the
@@ -819,7 +819,7 @@ section for more information.
 
 == Arguments
 
-*[<terms>]*::
+`*[<terms>]*`::
     Restrict by summary content.
 +
 Regular values search for matching substrings and multiple values can be

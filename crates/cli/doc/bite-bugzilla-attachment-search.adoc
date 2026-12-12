@@ -20,7 +20,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Search options
 
-*--json*::
+`*--json*`::
     Output in JSON format.
 
 include::{docdir}/common/template-options.adoc[]

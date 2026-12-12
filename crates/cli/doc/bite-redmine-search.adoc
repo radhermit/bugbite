@@ -20,7 +20,7 @@ include::{docdir}/common/global-options.adoc[]
 
 == Search options
 
-*-b, --browser*::
+`*-b, --browser*`::
     Open in a browser.
 +
 This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.
@@ -28,7 +28,7 @@ This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.
 .Open search for all issues updated in the last week in a browser:
  bite redmine search -s @any --updated 1w -b
 
-*--json*::
+`*--json*`::
     Output in JSON format.
 +
 .Return all open issues created in the past day rendered in JSON:
@@ -38,7 +38,7 @@ include::{docdir}/common/template-options.adoc[]
 
 == Query options
 
-*-f, --fields <field[,...]>*::
+`*-f, --fields <field[,...]>*`::
     Restrict the data fields returned by the query.
 +
 By default, only the id and subject fields are returned. This can be altered by
@@ -60,7 +60,7 @@ a space-separated list of the field values.
 - *tracker*: issue type
 - *updated*: time when the issue was last updated
 
-*-l, --limit <value>*::
+`*-l, --limit <value>*`::
     Limit the number of results.
 +
 If the value is higher than the maximum limit that value is used instead and if
@@ -71,7 +71,7 @@ respectively.
 Note that setting an explicit limit will disable result paging unless `--paged`
 is used.
 
-*-O, --offset <value>*::
+`*-O, --offset <value>*`::
     Set the starting position for results.
 +
 Used in conjunction with the `-l/--limit`, offset defines the starting position
@@ -79,7 +79,7 @@ for the search. For example, given a search that would return 100 results, setti
 limit to 10 and offset to 10 would return results 11 through 20 from the set
 of 100.
 
-*-o, --order <field[,...]>*::
+`*-o, --order <field[,...]>*`::
     Order the query results.
 +
 Fields can be prefixed with `-` or `+` to sort in descending or ascending
@@ -108,7 +108,7 @@ If an invalid sorting request is made, the default ordering will be used.
 - *tracker*: issue type
 - *updated*: time when the issue was last updated
 
-*--paged [<bool>]*::
+`*--paged [<bool>]*`::
     Enable result paging support.
 +
 Forcibly enable paging with `-l/--limit` using the given limit value as the
@@ -122,7 +122,7 @@ large queries.
 
 == Attribute options
 
-*-a, --assignee [<bool>]*::
+`*-a, --assignee [<bool>]*`::
     Restrict by assignee status.
 +
 With no argument, all matches with assignees are returned. If the value is
@@ -135,7 +135,7 @@ respectively.
 .Unassigned issues:
  bite redmine search --assignee false
 
-*-@, --attachments [<value>[,...]]*::
+`*-@, --attachments [<value>[,...]]*`::
     Restrict by attachments.
 +
 With no argument, all matches with attachments are returned. If the
@@ -160,7 +160,7 @@ match if all of the specified values match.
 .With file names containing `test` and `log`:
  bite redmine search --attachments test,log
 
-*-B, --blocks [<ID>[,...]]*::
+`*-B, --blocks [<ID>[,...]]*`::
     Restrict by blockers.
 +
 With no argument, all blocking matches are returned. If the value is `true` or
@@ -184,7 +184,7 @@ match.
 +
 Values are taken from standard input when `-`.
 
-*-D, --blocked [<ID>[,...]]*::
+`*-D, --blocked [<ID>[,...]]*`::
     Restrict by dependencies.
 +
 With no argument, all matches with dependencies are returned. If the value is
@@ -209,7 +209,7 @@ dependencies match.
 +
 Values are taken from standard input when `-`.
 
-*-R, --relates [<ID>[,...]]*::
+`*-R, --relates [<ID>[,...]]*`::
     Restrict by relations.
 +
 With no argument, all matches with relations are returned. If the value is
@@ -234,7 +234,7 @@ relations match.
 +
 Values are taken from standard input when `-`.
 
-*--id*::
+`*--id*`::
     Restrict by ID.
 +
 Values search for matching issue IDs and multiple values can be
@@ -243,7 +243,7 @@ IDs match.
 +
 Values are taken from standard input when `-`.
 
-*-s, --status*::
+`*-s, --status*`::
     Restrict by status.
 +
 Query issue status from the following options: @open, @closed, and @any.
@@ -255,18 +255,18 @@ Query issue status from the following options: @open, @closed, and @any.
 
 // TODO: include external doc describing time value format
 
-*-c, --created*::
+`*-c, --created*`::
     Restrict by creation time.
 
-*-u, --updated*::
+`*-u, --updated*`::
     Restrict by update time.
 
-*-c, --closed*::
+`*-c, --closed*`::
     Restrict by closed time.
 
 == Arguments
 
-*[<terms>]*::
+`*[<terms>]*`::
     Restrict by subject content.
 +
 Taken from standard input when `-`.

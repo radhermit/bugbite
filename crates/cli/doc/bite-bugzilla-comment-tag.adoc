@@ -20,24 +20,24 @@ include::{docdir}/common/global-options.adoc[]
 
 == Options
 
-*-a, --attachment [<bool>]*::
+`*-a, --attachment [<bool>]*`::
     Restrict by attachments.
 
-*-c, --created*::
+`*-c, --created*`::
     Restrict by creation time.
 
-*-R, --creator*::
+`*-R, --creator*`::
     Restrict by creator.
 
-*-t, --tags*::
+`*-t, --tags*`::
 	Add, remove, or set comment tags.
 
-*-u, --untag [<bool>]*::
+`*-u, --untag [<bool>]*`::
 	Untag comments.
 
 == Arguments
 
-*<ids>*::
+`*<ids>*`::
     Bug IDs to target for comments.
 +
 Taken from standard input when `-`.

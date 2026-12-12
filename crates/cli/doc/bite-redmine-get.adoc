@@ -20,10 +20,10 @@ include::{docdir}/common/global-options.adoc[]
 
 == Get options
 
-*-C, --no-comments*::
+`*-C, --no-comments*`::
     Disable comments.
 
-*-b, --browser*::
+`*-b, --browser*`::
     Open in a browser.
 +
 This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.

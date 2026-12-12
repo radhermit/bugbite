@@ -6,7 +6,7 @@ bite-show-services - Show available services
 
 == Synopsis
 
-*bite show services*::
+`*bite show services*`::
     Show available services.
 
 *bite show services* [-h|--help]::
