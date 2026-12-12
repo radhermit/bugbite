@@ -5,15 +5,10 @@ use tokio::sync::OnceCell;
 use crate::service::bugzilla::Bugzilla;
 use crate::traits::RequestSend;
 
-pub const BASE: &str = "http://127.0.0.1:8080/";
-pub const USER: &str = "bugbite@bugbite.test";
-pub const PASSWORD: &str = "bugbite";
-
 pub static SERVICE: LazyLock<Bugzilla> = LazyLock::new(|| {
-    Bugzilla::builder(BASE)
+    let config = &*super::TEST_CONFIG;
+    Bugzilla::config_builder(config, Some("bugzilla-test"))
         .unwrap()
-        .user(USER)
-        .password(PASSWORD)
         .build()
         .unwrap()
 });

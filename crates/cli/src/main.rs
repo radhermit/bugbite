@@ -81,7 +81,7 @@ async fn main() -> anyhow::Result<ExitCode> {
         libc::signal(libc::SIGPIPE, libc::SIG_DFL);
     }
 
-    let config = Config::new()?;
+    let config = Config::from_env()?;
 
     // parse command, injecting default service variant if missing
     let cmd = match Command::try_parse() {

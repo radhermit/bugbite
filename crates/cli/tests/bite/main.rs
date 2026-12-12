@@ -26,9 +26,9 @@ async fn start_server() -> TestServer {
 
 async fn start_server_with_auth() -> TestServer {
     unsafe {
-        env::set_var("BUGBITE_USER", "bugbite@bugbite.test");
-        env::set_var("BUGBITE_PASSWORD", "bugbite");
-        env::set_var("BUGBITE_KEY", "bugbite");
+        env::set_var("BUGBITE_CONNECTION_USER", "bugbite@bugbite.test");
+        env::set_var("BUGBITE_CONNECTION_PASSWORD", "bugbite");
+        env::set_var("BUGBITE_CONNECTION_KEY", "bugbite");
     }
 
     start_server().await
@@ -80,15 +80,23 @@ fn version() {
 fn default_service() {
     // no connection specified
     cmd!("bite version")
+        .env("BUGBITE_CONFIG_DIR", "")
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("error: unrecognized subcommand"))
         .failure()
         .code(2);
 
-    // service subcommand can be skipped when connection is known
+    // service subcommand can be skipped when default connection is set in config
     cmd!("bite version -h")
-        .env("BUGBITE_CONNECTION", "gentoo")
+        .assert()
+        .stdout(predicate::str::contains("bugzilla"))
+        .stderr("")
+        .success();
+
+    // service subcommand can be skipped when connection is explicitly specified
+    cmd!("bite version -h")
+        .env("BUGBITE_CONNECTION", "bugzilla-test")
         .assert()
         .stdout(predicate::str::contains("bugzilla"))
         .stderr("")

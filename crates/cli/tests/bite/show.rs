@@ -59,6 +59,7 @@ fn custom_config() {
 
     // no custom config
     cmd!("bite show connections")
+        .env("BUGBITE_CONFIG_DIR", "")
         .assert()
         .stdout(predicate::str::contains("bugzilla-test").not())
         .stderr("")

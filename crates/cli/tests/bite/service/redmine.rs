@@ -26,7 +26,7 @@ fn help() {
 fn invalid_service_type() {
     for opt in ["-c", "--connection"] {
         cmd!("bite redmine")
-            .args([opt, "gentoo"])
+            .args([opt, "bugzilla-test"])
             .args(["search", "test"])
             .assert()
             .stdout("")

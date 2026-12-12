@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use serde_with::{DeserializeFromStr, SerializeDisplay};
 use strum::{AsRefStr, Display, EnumIter, EnumString, VariantNames};
 use url::Url;
+use winnow::combinator::repeat;
+use winnow::prelude::*;
+use winnow::token::{one_of, take_while};
 
 use crate::Error;
 use crate::traits::Merge;
@@ -74,24 +77,44 @@ impl fmt::Display for ServiceError {
     }
 }
 
-/// Validate a connection name, returning an error if invalid.
+/// Parse a connection name matching `[a-z][a-z0-9]*(-[a-z0-9]+)*`.
 ///
-/// Valid names are non-empty, consist only of ASCII alphanumerics, `-`, `_`,
-/// or `.`, and are not `.` or `..`.
-pub(crate) fn validate_connection_name(s: &str) -> crate::Result<()> {
-    let valid = !s.is_empty()
-        && s != "."
-        && s != ".."
-        && s.bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
+/// Consumes only the leading name so callers can embed this in larger
+/// grammars. A trailing `-` not followed by `[a-z0-9]` is left unconsumed.
+pub fn connection_name<'s>(input: &mut &'s str) -> winnow::Result<&'s str> {
+    (
+        one_of('a'..='z'),
+        take_while(0.., ('a'..='z', '0'..='9')),
+        repeat::<_, _, (), _, _>(0.., ('-', take_while(1.., ('a'..='z', '0'..='9')))),
+    )
+        .take()
+        .parse_next(input)
+}
 
-    if valid {
-        Ok(())
-    } else {
-        Err(Error::InvalidValue(format!(
-            "invalid connection name: {s:?}"
-        )))
-    }
+/// Validate a full connection name for configuration loading.
+///
+/// Rejects names that do not match [`connection_name`] across the entire input,
+/// as well as `"connection"`, which collides with `BUGBITE_CONNECTION`.
+///
+/// # Errors
+///
+/// Returns an error if `s` is not a valid connection name.
+pub fn validate_connection_name(s: &str) -> crate::Result<&str> {
+    connection_name
+        .verify(|name: &str| name != "connection")
+        .parse(s)
+        .map_err(|_| Error::InvalidValue(format!("invalid connection name: {s:?}")))
+}
+
+/// Build the `BUGBITE_<CONNECTION>` environment variable prefix.
+///
+/// Expects a name accepted by [`validate_connection_name`]; mapping `-` to `_`
+/// and uppercasing is 1:1 for valid names.
+pub(crate) fn connection_env_prefix(valid_name: &str) -> String {
+    format!(
+        "BUGBITE_{}",
+        valid_name.replace('-', "_").to_ascii_uppercase()
+    )
 }
 
 #[derive(EnumAsInner, Deserialize, Serialize, Debug, Clone)]

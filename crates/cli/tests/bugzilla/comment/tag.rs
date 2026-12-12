@@ -1,11 +1,10 @@
 use bugbite::test::assert_ordered_eq;
+use bugbite::test::bugzilla::{SERVICE, create_bug};
 use bugbite::traits::RequestSend;
 use camino_tempfile::tempdir;
 use indexmap::IndexSet;
 
 use crate::command::cmd;
-
-use super::*;
 
 #[tokio::test]
 async fn single_bug() -> anyhow::Result<()> {

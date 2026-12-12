@@ -47,36 +47,12 @@ async fn auth_required() {
         .respond(200, TEST_DATA.join("create/creation.json"))
         .await;
 
-    // no auth
     default_cmd!()
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
         .failure()
         .code(1);
-
-    // user and password
-    cmd!("bite bugzilla")
-        .env("BUGBITE_USER", "user")
-        .env("BUGBITE_PASSWORD", "pass")
-        .arg("create")
-        .args(["--component", "TestComponent"])
-        .args(["--product", "TestProduct"])
-        .args(["--summary", "summary"])
-        .args(["--description", "description"])
-        .assert()
-        .success();
-
-    // API key
-    cmd!("bite bugzilla")
-        .env("BUGBITE_KEY", "keydata")
-        .arg("create")
-        .args(["--component", "TestComponent"])
-        .args(["--product", "TestProduct"])
-        .args(["--summary", "summary"])
-        .args(["--description", "description"])
-        .assert()
-        .success();
 }
 
 #[tokio::test]

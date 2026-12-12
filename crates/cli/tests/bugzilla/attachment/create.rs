@@ -1,11 +1,10 @@
 use std::fs;
 
+use bugbite::test::bugzilla::get_existing_bug;
 use camino_tempfile::NamedUtf8TempFile;
 use predicates::prelude::*;
 
 use crate::command::cmd;
-
-use super::get_existing_bug;
 
 #[tokio::test]
 async fn single_attachment_to_single_bug() -> anyhow::Result<()> {

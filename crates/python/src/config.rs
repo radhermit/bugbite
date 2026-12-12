@@ -11,8 +11,13 @@ pub(super) struct Config(config::Config);
 #[pymethods]
 impl Config {
     #[new]
-    fn new() -> PyResult<Self> {
-        let config = config::Config::new()?;
+    fn new() -> Self {
+        Self(config::Config::new())
+    }
+
+    #[staticmethod]
+    fn from_env() -> PyResult<Self> {
+        let config = config::Config::from_env()?;
         Ok(Self(config))
     }
 

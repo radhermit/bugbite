@@ -1,8 +1,7 @@
+use bugbite::test::bugzilla::create_bug;
 use predicates::prelude::*;
 
 use crate::command::cmd;
-
-use super::create_bug;
 
 #[tokio::test]
 async fn get_single_bug() -> anyhow::Result<()> {

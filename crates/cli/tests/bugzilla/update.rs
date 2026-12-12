@@ -1,10 +1,9 @@
+use bugbite::test::bugzilla::{SERVICE, get_existing_bug};
 use bugbite::traits::RequestSend;
 use camino_tempfile::tempdir;
 use itertools::Itertools;
 
 use crate::command::cmd;
-
-use super::{SERVICE, get_existing_bug};
 
 #[tokio::test]
 async fn from_template() -> anyhow::Result<()> {

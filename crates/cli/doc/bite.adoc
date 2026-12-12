@@ -28,22 +28,20 @@ include::{docdir}/common/global-options.adoc[]
 
 == Environment variables
 
-Connection-specific variables (`BUGBITE_<CONNECTION>_*`) take precedence over
-service-wide variables (`BUGBITE_<SERVICE>_*`), where `<CONNECTION>` and
-`<SERVICE>` are uppercased with hyphens replaced by underscores. For example, a
-Bugzilla connection named `gentoo` checks `BUGBITE_GENTOO_KEY` first, then falls
-back to `BUGBITE_BUGZILLA_KEY`.
+`BUGBITE_*` variables override values from configuration files. For connection
+fields, `<CONNECTION>` is uppercased, with non-alphanumeric ASCII runs
+collapsed to `_` (for example, `bug-tracker` becomes `BUG_TRACKER`).
 
 *BUGBITE_CONNECTION*::
     Select a service connection to use.
 
-*BUGBITE_<CONNECTION>_KEY*, *BUGBITE_<SERVICE>_KEY*::
+*BUGBITE_<CONNECTION>_KEY*::
     Set the API key for service access.
 
-*BUGBITE_<CONNECTION>_USER*, *BUGBITE_<SERVICE>_USER*::
+*BUGBITE_<CONNECTION>_USER*::
     Set the username for service access.
 
-*BUGBITE_<CONNECTION>_PASSWORD*, *BUGBITE_<SERVICE>_PASSWORD*::
+*BUGBITE_<CONNECTION>_PASSWORD*::
     Set the password for service access.
 
 == Subcommands
@@ -126,6 +124,19 @@ timeout = 10
 Each service type may support other config fields which are listed in the
 configuration section of the related service document along with a service
 specific example detailing all fields.
+
+=== Connections
+
+Each `[<connection>]` table in `_config-dir_/services/*.toml` (or bundled
+`services/*`) defines a named connection. Connection names must start with a
+lowercase ASCII letter and contain only lowercase ASCII letters, digits, and
+single `-` separators (for example, `gentoo` or `fedora-42`). Note that the name
+`connection` is reserved because it conflicts with `BUGBITE_CONNECTION`
+environment variable handling for the default connection.
+
+When selecting a connection (on the command line, in `bugbite.toml`, or via
+`BUGBITE_CONNECTION`), `bite` also accepts a direct URL (for example,
+`https://example.com`) instead of a configured name.
 
 == Resources
 

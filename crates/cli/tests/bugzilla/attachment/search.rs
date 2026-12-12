@@ -2,6 +2,7 @@ use std::time::Duration;
 use std::{fs, thread};
 
 use bugbite::service::bugzilla::attachment::create::Attachment;
+use bugbite::test::bugzilla::{SERVICE, create_bug};
 use bugbite::traits::RequestSend;
 use camino_tempfile::NamedUtf8TempFile;
 use itertools::Itertools;
@@ -10,8 +11,6 @@ use predicates::prelude::*;
 use uuid::Uuid;
 
 use crate::command::cmd;
-
-use super::{SERVICE, create_bug};
 
 #[tokio::test]
 async fn filters() -> anyhow::Result<()> {

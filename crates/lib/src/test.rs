@@ -5,6 +5,7 @@ use camino::Utf8Path;
 use wiremock::{Match, Mock, MockServer, ResponseTemplate, matchers};
 
 use crate::args::maybe_stdin::STDIN_HAS_BEEN_USED;
+use crate::config::Config;
 
 #[cfg(feature = "test-bugzilla")]
 pub mod bugzilla;
@@ -19,9 +20,17 @@ pub fn reset_stdin() {
     STDIN_HAS_BEEN_USED.store(false, Ordering::SeqCst);
 }
 
-#[cfg(test)]
-pub(crate) static TESTDATA_PATH: std::sync::LazyLock<camino::Utf8PathBuf> =
+/// Path to the bundled test data.
+pub static TESTDATA_PATH: std::sync::LazyLock<camino::Utf8PathBuf> =
     std::sync::LazyLock::new(|| build_path!(env!("CARGO_MANIFEST_DIR"), "testdata"));
+
+/// Path to the bundled test config dir.
+pub static TEST_CONFIG_DIR: std::sync::LazyLock<camino::Utf8PathBuf> =
+    std::sync::LazyLock::new(|| TESTDATA_PATH.join("config"));
+
+/// Config object for the bundled test config dir.
+pub static TEST_CONFIG: std::sync::LazyLock<Config> =
+    std::sync::LazyLock::new(|| Config::builder().dir(&*TEST_CONFIG_DIR).build().unwrap());
 
 pub struct TestServer {
     server: MockServer,
