@@ -156,68 +156,50 @@ impl Config {
 
     /// Load connections from a file or recursively from `*.toml` files in a directory.
     ///
-    /// If a connection with the same name is already registered with the same service type,
-    /// the file's settings are layered on top of it so only the differing fields need to be
-    /// specified. Changing service `type` replaces the existing entry instead.
+    /// If a connection with the same name already exists with the same service type,
+    /// the file's settings are layered on top so only differing fields need to be
+    /// specified. Changing the service `type` replaces the existing entry instead.
     pub fn load<P: AsRef<Utf8Path>>(&mut self, path: P) -> crate::Result<&mut Self> {
         let path = path.as_ref();
-        let files = if path.is_dir() {
-            let mut files = Vec::new();
-            for entry in WalkDir::new(path).follow_links(true).sort_by_file_name() {
-                let entry = entry.map_err(|e| Error::Config(format!("{path}: {e}")))?;
-                let file = entry.path();
-                if file.is_file() && file.extension().and_then(|s| s.to_str()) == Some("toml") {
-                    let file = Utf8Path::from_path(file).ok_or_else(|| {
-                        Error::Config(format!("non-UTF-8 path: {}", file.display()))
-                    })?;
-                    files.push(file.to_owned());
-                }
+
+        for entry in WalkDir::new(path).follow_links(true).sort_by_file_name() {
+            let entry = entry.map_err(|e| Error::Config(format!("{path}: {e}")))?;
+            let file = entry.path();
+            if !entry.file_type().is_file() || file.extension().is_none_or(|ext| ext != "toml") {
+                continue;
             }
-            files
-        } else {
-            vec![path.to_owned()]
-        };
 
-        for file in files {
-            let tables: BTreeMap<String, toml::Table> = config::Config::builder()
-                .add_source(config::File::from(file.as_std_path()).required(true))
-                .build()
-                .and_then(|c| c.try_deserialize())
-                .map_err(|e| {
-                    // TODO: drop this error handling at some point
-                    let legacy = fs::read_to_string(&file)
-                        .ok()
-                        .and_then(|s| toml::from_str::<toml::Table>(&s).ok())
-                        .is_some_and(|t| t.values().any(|v| !v.is_table()));
+            let content = fs::read_to_string(file)
+                .map_err(|e| Error::Config(format!("{}: {e}", file.display())))?;
+            let table: toml::Table = toml::from_str(&content)
+                .map_err(|e| Error::Config(format!("{}: {e}", file.display())))?;
 
-                    if legacy {
-                        Error::Config(format!(
-                            "{file}: legacy flat service config; wrap entries in a [<connection>] table"
-                        ))
-                    } else {
-                        Error::Config(format!("{file}: {e}"))
-                    }
-                })?;
+            for (name, value) in table {
+                // TODO: drop this error handling at some point
+                let toml::Value::Table(fields) = value else {
+                    return Err(Error::Config(format!(
+                        "{}: legacy flat service config; move `name = \"<connection>\"` into a `[<connection>]` table header",
+                        file.display()
+                    )));
+                };
 
-            for (name, overlay) in tables {
                 service::validate_connection_name(&name)?;
-                let err = |e| Error::Config(format!("{file} [{name}]: {e}"));
-
-                let existing = self.services.get(&name);
-                let switching_type = existing.is_some_and(|e| {
-                    overlay
-                        .get("type")
-                        .and_then(|v| v.as_str())
-                        .is_some_and(|t| t != e.kind().as_ref())
-                });
-
+                let err = |e| Error::Config(format!("{} [{name}]: {e}", file.display()));
                 let mut builder = config::Config::builder();
-                if let Some(existing) = existing.filter(|_| !switching_type) {
+
+                // use settings from existing connection with matching service variant
+                if let Some(existing) = self.services.get(&name).filter(|service| {
+                    fields
+                        .get("type")
+                        .and_then(toml::Value::as_str)
+                        .is_none_or(|t| t == service.kind().as_ref())
+                }) {
                     builder = builder.add_source(config::Config::try_from(existing).map_err(err)?);
                 }
 
-                let config: service::Config = builder
-                    .add_source(config::Config::try_from(&overlay).map_err(err)?)
+                // layer new connection settings on top of any existing ones
+                let config = builder
+                    .add_source(config::Config::try_from(&fields).map_err(err)?)
                     .build()
                     .and_then(|c| c.try_deserialize())
                     .map_err(err)?;
