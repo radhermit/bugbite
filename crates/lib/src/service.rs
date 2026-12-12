@@ -108,17 +108,6 @@ pub fn validate_connection_name(s: &str) -> crate::Result<&str> {
         .map_err(|_| Error::InvalidValue(format!("invalid connection name: {s:?}")))
 }
 
-/// Build the `BUGBITE_<CONNECTION>` environment variable prefix.
-///
-/// Expects a name accepted by [`validate_connection_name`]; mapping `-` to `_`
-/// and uppercasing is 1:1 for valid names.
-pub(crate) fn connection_env_prefix(valid_name: &str) -> String {
-    format!(
-        "BUGBITE_{}",
-        valid_name.replace('-', "_").to_ascii_uppercase()
-    )
-}
-
 #[derive(EnumAsInner, Deserialize, Serialize, Debug, Clone)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 pub enum Config {

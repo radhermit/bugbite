@@ -233,10 +233,7 @@ impl Config {
                     config.kind()
                 )));
             }
-            (
-                Cow::Borrowed(config),
-                service::connection_env_prefix(connection),
-            )
+            (Cow::Borrowed(config), connection_env_prefix(connection))
         } else if Url::parse(connection).is_ok() {
             (
                 Cow::Owned(service::Config::new(kind, connection)?),
@@ -248,10 +245,9 @@ impl Config {
             )));
         };
 
-        let err = |e| Error::Config(format!("failed loading service config: {connection}: {e}"));
         let mut builder = config::Config::builder()
-            .add_source(config::Config::try_from(&self.client).map_err(err)?)
-            .add_source(config::Config::try_from(&*base).map_err(err)?);
+            .add_source(config::Config::try_from(&self.client).unwrap())
+            .add_source(config::Config::try_from(&*base).unwrap());
 
         if self.use_env {
             builder = builder.add_source(Self::env_source(&env_prefix));
@@ -260,7 +256,7 @@ impl Config {
         builder
             .build()
             .and_then(|c| c.try_deserialize())
-            .map_err(err)
+            .map_err(|e| Error::Config(format!("failed loading service config: {connection}: {e}")))
     }
 
     /// Get the service variant for the selected connection if it exists.
@@ -272,6 +268,17 @@ impl Config {
                 .map(|config| config.kind())
         })
     }
+}
+
+/// Build the `BUGBITE_<CONNECTION>` environment variable prefix.
+///
+/// Expects a name accepted by [`validate_connection_name`]; mapping `-` to `_`
+/// and uppercasing is 1:1 for valid names.
+fn connection_env_prefix(valid_name: &str) -> String {
+    format!(
+        "BUGBITE_{}",
+        valid_name.replace('-', "_").to_ascii_uppercase()
+    )
 }
 
 #[cfg(test)]
