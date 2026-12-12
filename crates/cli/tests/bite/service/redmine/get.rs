@@ -1,8 +1,10 @@
 use std::time::Duration;
 
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
 use wiremock::{ResponseTemplate, matchers};
 
-use super::*;
+use crate::service::redmine::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -34,12 +36,13 @@ fn required_args() {
 
 #[tokio::test]
 async fn timeout() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     let delay = Duration::from_secs(1);
     let template = ResponseTemplate::new(200).set_delay(delay);
     server.respond_custom(matchers::any(), template).await;
 
     cmd!("bite redmine -t 0.25 get 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("Error: request timed out\n")
@@ -48,7 +51,7 @@ async fn timeout() {
 
 #[tokio::test]
 async fn single() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server.respond(200, TEST_DATA.join("get/single.json")).await;
 
     let expected = indoc::indoc! {"
@@ -77,6 +80,7 @@ async fn single() {
     // pull ID from stdin
     cmd!("bite redmine get -")
         .write_stdin("1\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -84,6 +88,7 @@ async fn single() {
 
     // default output with all extra data
     cmd!("bite redmine get 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -98,6 +103,7 @@ async fn single() {
     for opt in ["-C", "--no-comments"] {
         cmd!("bite redmine get 1")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 ==========================================================================================
@@ -119,13 +125,14 @@ async fn single() {
 
 #[tokio::test]
 async fn browser() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server.respond(200, TEST_DATA.join("get/single.json")).await;
 
     for opt in ["-b", "--browser"] {
         cmd!("bite redmine get 1")
             .arg(opt)
             .env("BROWSER", "true")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")

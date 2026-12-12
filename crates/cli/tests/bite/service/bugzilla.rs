@@ -2,10 +2,10 @@ use std::env;
 use std::sync::LazyLock;
 use std::time::Duration;
 
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino::Utf8PathBuf;
+use predicates::prelude::*;
 use wiremock::{ResponseTemplate, matchers};
-
-use super::*;
 
 mod attachment;
 mod comment;
@@ -64,12 +64,13 @@ fn unknown_connection() {
 // timeout support works at a global session level, but only a specific request is tested here
 #[tokio::test]
 async fn timeout() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     let delay = Duration::from_secs(1);
     let template = ResponseTemplate::new(200).set_delay(delay);
     server.respond_custom(matchers::any(), template).await;
 
     cmd!("bite bugzilla -t 0.25 get 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("Error: request timed out\n")
@@ -78,10 +79,10 @@ async fn timeout() {
 
 #[tokio::test]
 async fn proxy() {
-    let proxy = start_server().await;
+    let server = TestServer::new().await;
 
     for opt in ["-P", "--proxy"] {
-        proxy.reset().await;
+        server.reset().await;
 
         // invalid
         cmd!("bite bugzilla")
@@ -94,18 +95,18 @@ async fn proxy() {
 
         // missing
         cmd!("bite bugzilla")
-            .args([opt, proxy.uri()])
+            .args([opt, server.uri()])
             .args(["get", "1"])
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: client request failed (404 Not Found)").trim())
             .failure();
 
-        proxy.respond(200, TEST_DATA.join("search/ids.json")).await;
+        server.respond(200, TEST_DATA.join("search/ids.json")).await;
 
         // valid
         cmd!("bite bugzilla")
-            .args([opt, proxy.uri()])
+            .args([opt, server.uri()])
             .args(["search", "test", "--fields", "id"])
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"

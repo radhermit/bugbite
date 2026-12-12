@@ -1,8 +1,10 @@
 use std::{env, fs};
 
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::{NamedUtf8TempFile, tempdir};
+use predicates::prelude::*;
 
-use super::*;
+use crate::service::bugzilla::{TEST_DATA, TEST_OUTPUT};
 
 #[test]
 fn aliases() {
@@ -32,13 +34,14 @@ fn required_args() {
 
 #[tokio::test]
 async fn invalid_ids() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/get/nonexistent.json"))
         .await;
 
     // string IDs only work with -i/--item-ids
     cmd!("bite bugzilla attachment get abc")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: invalid attachment ID: abc").trim())
@@ -47,6 +50,7 @@ async fn invalid_ids() {
 
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla attachment get abc {opt}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -56,7 +60,7 @@ async fn invalid_ids() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(404, TEST_DATA.join("errors/nonexistent-bug.json"))
@@ -64,6 +68,7 @@ async fn nonexistent_bug() {
 
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla attachment get 1 {opt}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: bugzilla: Bug #1 does not exist.").trim())
@@ -73,13 +78,14 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn deleted_attachment() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("attachment/get/deleted.json"))
         .await;
 
     cmd!("bite bugzilla attachment get 21")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: deleted attachment: 21").trim())
@@ -88,7 +94,7 @@ async fn deleted_attachment() {
 
 #[tokio::test]
 async fn list() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(
             200,
@@ -100,6 +106,7 @@ async fn list() {
         // conflicts with -d/--dir and -f/--file
         for x in ["-d", "--dir", "-f", "--file"] {
             cmd!("bite bugzilla attachment get 123 {opt} {x} arg")
+                .server(&server)
                 .assert()
                 .stdout("")
                 .stderr(predicate::str::contains("cannot be used with"))
@@ -109,6 +116,7 @@ async fn list() {
 
         // default output for single attachment
         cmd!("bite bugzilla attachment get 123 {opt}")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff("123: test.txt").trim())
             .stderr("")
@@ -116,6 +124,7 @@ async fn list() {
 
         // verbose output for single attachment
         cmd!("bite bugzilla attachment get 123 -v {opt}")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 123: test.txt
@@ -136,6 +145,7 @@ async fn list() {
     for opt in ["-l", "--list"] {
         // default output for multiple attachments
         cmd!("bite bugzilla attachment get 123 124 125 126 {opt}")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 123: test file 1 (test1)
@@ -147,6 +157,7 @@ async fn list() {
         // include obsolete attachments
         for x in ["-o", "--obsolete"] {
             cmd!("bite bugzilla attachment get 123 124 125 126 {opt} {x}")
+                .server(&server)
                 .assert()
                 .stdout(predicate::str::diff(indoc::indoc! {"
                     123: test file 1 (test1)
@@ -160,6 +171,7 @@ async fn list() {
 
         // verbose output for multiple attachments
         cmd!("bite bugzilla attachment get 123 124 125 126 -v {opt}")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 123: test file 1 (test1)
@@ -174,7 +186,7 @@ async fn list() {
 
 #[tokio::test]
 async fn output_plain_text() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/get/single-plain-text.json"))
         .await;
@@ -185,6 +197,7 @@ async fn output_plain_text() {
         // stdout target
         cmd!("bite bugzilla attachment get 123")
             .args([opt, "-"])
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
@@ -195,6 +208,7 @@ async fn output_plain_text() {
         let path = file.path().as_str();
         cmd!("bite bugzilla attachment get 123")
             .args([opt, path])
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -206,7 +220,7 @@ async fn output_plain_text() {
 
 #[tokio::test]
 async fn save_single_with_plain_text() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/get/single-plain-text.json"))
         .await;
@@ -218,6 +232,7 @@ async fn save_single_with_plain_text() {
     env::set_current_dir(dir.path()).unwrap();
 
     cmd!("bite bugzilla attachment get 123")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff("Saving attachment: ./test.txt").trim())
         .stderr("")
@@ -231,7 +246,7 @@ async fn save_single_with_plain_text() {
 
 #[tokio::test]
 async fn save_single_existing_error() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/get/single-plain-text.json"))
         .await;
@@ -240,6 +255,7 @@ async fn save_single_existing_error() {
     let prefix = dir.path().as_str();
 
     cmd!("bite bugzilla attachment get 123 -d {prefix}")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(format!("Saving attachment: {prefix}/test.txt")).trim())
         .stderr("")
@@ -247,6 +263,7 @@ async fn save_single_existing_error() {
 
     // re-running causes a file existence failure
     cmd!("bite bugzilla attachment get 123 -d {prefix}")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains(format!("Error: file exists: {prefix}/test.txt")).trim())
@@ -255,6 +272,7 @@ async fn save_single_existing_error() {
     // but works when forcing
     for opt in ["-F", "--force"] {
         cmd!("bite bugzilla attachment get 123 {opt} -d {prefix}")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(format!("Saving attachment: {prefix}/test.txt")).trim())
             .stderr("")
@@ -264,6 +282,7 @@ async fn save_single_existing_error() {
     // or when confirming overwrite
     cmd!("bite bugzilla attachment get 123 -d {prefix}")
         .write_stdin("y\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(format!("Saving attachment: {prefix}/test.txt")).trim())
         .stderr(
@@ -275,7 +294,7 @@ async fn save_single_existing_error() {
 
 #[tokio::test]
 async fn single_bug_with_no_attachments() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(
@@ -286,6 +305,7 @@ async fn single_bug_with_no_attachments() {
 
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla attachment get 12345 {opt}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -295,7 +315,7 @@ async fn single_bug_with_no_attachments() {
 
 #[tokio::test]
 async fn multiple_bugs_with_no_attachments() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(
@@ -306,6 +326,7 @@ async fn multiple_bugs_with_no_attachments() {
 
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla attachment get 12345 23456 34567 {opt}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -315,7 +336,7 @@ async fn multiple_bugs_with_no_attachments() {
 
 #[tokio::test]
 async fn save_multiple_with_plain_text() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(
             200,
@@ -332,6 +353,7 @@ async fn save_multiple_with_plain_text() {
     let ids = ["12345", "23456", "34567"];
     cmd!("bite bugzilla attachment get -i")
         .args(ids)
+        .server(&server)
         .assert()
         .stdout(predicate::str::is_empty().not())
         .stderr("")

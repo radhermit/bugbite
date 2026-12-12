@@ -1,4 +1,7 @@
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn required_args() {
@@ -15,17 +18,16 @@ fn required_args() {
 
 #[tokio::test]
 async fn name() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     // authentication required
     cmd!("bite bugzilla user update user@domain.com -n test")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
         .failure()
         .code(1);
-
-    let server = start_server_with_auth().await;
 
     // single user
     server
@@ -34,6 +36,7 @@ async fn name() {
     for opt in ["-n", "--name"] {
         cmd!("bite bugzilla user update user@domain.com")
             .args([opt, "test"])
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff("123").trim())
             .stderr("")

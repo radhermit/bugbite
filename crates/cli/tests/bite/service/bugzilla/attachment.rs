@@ -1,4 +1,5 @@
-use super::*;
+use bugbite::test::cmd;
+use predicates::prelude::*;
 
 mod create;
 mod get;

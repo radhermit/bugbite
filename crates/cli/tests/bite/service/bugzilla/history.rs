@@ -1,4 +1,7 @@
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn required_args() {
@@ -15,13 +18,14 @@ fn required_args() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(404, TEST_DATA.join("errors/nonexistent-bug.json"))
         .await;
 
     cmd!("bite bugzilla history 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: bugzilla: Bug #1 does not exist.").trim())
@@ -30,13 +34,14 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn nonexistent() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("history/nonexistent.json"))
         .await;
 
     cmd!("bite bugzilla history 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -45,7 +50,7 @@ async fn nonexistent() {
 
 #[tokio::test]
 async fn single_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("history/single-bug.json"))
@@ -67,6 +72,7 @@ async fn single_bug() {
     "};
 
     cmd!("bite bugzilla history 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -75,6 +81,7 @@ async fn single_bug() {
     // pull id from stdin
     cmd!("bite bugzilla history -")
         .write_stdin("1\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -83,7 +90,7 @@ async fn single_bug() {
 
 #[tokio::test]
 async fn multiple_bugs() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("history/multiple-bugs.json"))
@@ -110,6 +117,7 @@ async fn multiple_bugs() {
     "};
 
     cmd!("bite bugzilla history 1 2")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -118,6 +126,7 @@ async fn multiple_bugs() {
     // pull ids from stdin
     cmd!("bite bugzilla history -")
         .write_stdin("1\n2\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -126,7 +135,7 @@ async fn multiple_bugs() {
 
 #[tokio::test]
 async fn creator() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("history/single-bug.json"))
@@ -135,6 +144,7 @@ async fn creator() {
     for opt in ["-R", "--creator"] {
         cmd!("bite bugzilla history 1")
             .args([opt, "user1"])
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 Bug: 1 ===================================================================================

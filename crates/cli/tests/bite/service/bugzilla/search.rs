@@ -1,6 +1,8 @@
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::tempdir;
+use predicates::prelude::*;
 
-use super::*;
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -43,7 +45,7 @@ fn multiple_stdin() {
 
 #[tokio::test]
 async fn fields() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server.respond(200, TEST_DATA.join("search/ids.json")).await;
 
@@ -51,6 +53,7 @@ async fn fields() {
         // invalid field
         cmd!("bite bugzilla search test")
             .args([opt, "field"])
+            .server(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::contains("invalid filter field"))
@@ -60,6 +63,7 @@ async fn fields() {
         // IDS only
         cmd!("bite bugzilla search test")
             .args([opt, "id"])
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 924847
@@ -75,7 +79,7 @@ async fn fields() {
 
 #[tokio::test]
 async fn no_matches() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
@@ -83,6 +87,7 @@ async fn no_matches() {
 
     for opt in ["", "-v", "--verbose"] {
         cmd!("bite bugzilla search nonexistent {opt}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -92,11 +97,12 @@ async fn no_matches() {
 
 #[tokio::test]
 async fn template() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     // output template to stdout
     cmd!("bite bugzilla search -c 1d -n")
         .args(["--to", "-"])
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff("created = \"1d\"").trim())
         .stderr("")
@@ -109,6 +115,7 @@ async fn template() {
     // save template to a specific path
     cmd!("bite bugzilla search -c 1d -n")
         .args(["--to", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -121,6 +128,7 @@ async fn template() {
     // load template
     cmd!("bite bugzilla search")
         .args(["--from", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -129,11 +137,11 @@ async fn template() {
 
 #[tokio::test]
 async fn browser() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     for opt in ["-b", "--browser"] {
         cmd!("bite bugzilla search test {opt}")
-            .env("BROWSER", "true")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -143,12 +151,13 @@ async fn browser() {
 
 #[tokio::test]
 async fn output() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server.respond(200, TEST_DATA.join("search/ids.json")).await;
 
     // JSON
     cmd!("bite bugzilla search --json test")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::indoc! {r#"
             {"id":924847}
@@ -162,6 +171,7 @@ async fn output() {
 
     // nonexistent field
     cmd!("bite bugzilla search -f alias test")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -170,13 +180,14 @@ async fn output() {
 
 #[tokio::test]
 async fn custom_fields() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // missing args
     cmd!("bite bugzilla search --cf")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("value is required"))
@@ -185,6 +196,7 @@ async fn custom_fields() {
 
     // existing
     cmd!("bite bugzilla search --cf field")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -192,6 +204,7 @@ async fn custom_fields() {
 
     // single
     cmd!("bite bugzilla search --cf field=value")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -199,6 +212,7 @@ async fn custom_fields() {
 
     // multiple
     cmd!("bite bugzilla search --cf field1=value --cf field1='!= value'")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -207,13 +221,14 @@ async fn custom_fields() {
 
 #[tokio::test]
 async fn changed() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // missing field
     cmd!("bite bugzilla search --changed")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("value is required"))
@@ -222,6 +237,7 @@ async fn changed() {
 
     // single
     cmd!("bite bugzilla search --changed alias")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -229,6 +245,7 @@ async fn changed() {
 
     // multiple
     cmd!("bite bugzilla search --changed blocks,depends")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -236,6 +253,7 @@ async fn changed() {
 
     // invalid time
     cmd!("bite bugzilla search --changed blocks=2")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("invalid changed value: blocks=2"))
@@ -244,6 +262,7 @@ async fn changed() {
 
     // time range
     cmd!("bite bugzilla search --changed blocks=1d")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -251,6 +270,7 @@ async fn changed() {
 
     // time static
     cmd!("bite bugzilla search --changed blocks,depends=2020-02-02")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -259,13 +279,14 @@ async fn changed() {
 
 #[tokio::test]
 async fn changed_by() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // missing args
     cmd!("bite bugzilla search --changed-by")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("value is required"))
@@ -274,6 +295,7 @@ async fn changed_by() {
 
     // missing value
     cmd!("bite bugzilla search --changed-by alias")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("missing users"))
@@ -282,6 +304,7 @@ async fn changed_by() {
 
     // single
     cmd!("bite bugzilla search --changed-by alias=user")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -289,6 +312,7 @@ async fn changed_by() {
 
     // multiple
     cmd!("bite bugzilla search --changed-by blocks,depends=user1,user2")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -297,13 +321,14 @@ async fn changed_by() {
 
 #[tokio::test]
 async fn changed_from() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // missing args
     cmd!("bite bugzilla search --changed-from")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("value is required"))
@@ -312,6 +337,7 @@ async fn changed_from() {
 
     // missing value
     cmd!("bite bugzilla search --changed-from alias")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("missing value"))
@@ -320,6 +346,7 @@ async fn changed_from() {
 
     // single
     cmd!("bite bugzilla search --changed-from alias=user")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -328,13 +355,14 @@ async fn changed_from() {
 
 #[tokio::test]
 async fn changed_to() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // missing args
     cmd!("bite bugzilla search --changed-to")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("value is required"))
@@ -343,6 +371,7 @@ async fn changed_to() {
 
     // missing value
     cmd!("bite bugzilla search --changed-to alias")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("missing value"))
@@ -351,6 +380,7 @@ async fn changed_to() {
 
     // single
     cmd!("bite bugzilla search --changed-to alias=user")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -359,13 +389,14 @@ async fn changed_to() {
 
 #[tokio::test]
 async fn id() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
         .await;
 
     // multiple options
     cmd!("bite bugzilla search --id 1 --id 2")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -374,6 +405,7 @@ async fn id() {
     // comma separated args
     for arg in ["1,2,3", ">50,<100"] {
         cmd!("bite bugzilla search --id {arg}")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -383,6 +415,7 @@ async fn id() {
     // comma separated stdin args
     cmd!("bite bugzilla search --id -")
         .write_stdin("1,2,3\n")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -391,6 +424,7 @@ async fn id() {
     // newline separated stdin args
     cmd!("bite bugzilla search --id -")
         .write_stdin("1\n2\n3\n")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")

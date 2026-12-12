@@ -1,8 +1,10 @@
 use std::fs;
 
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
 use wiremock::matchers;
 
-use super::*;
+use crate::service::bugzilla::{TEST_DATA, TEST_OUTPUT};
 
 #[test]
 fn aliases() {
@@ -32,13 +34,14 @@ fn required_args() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(404, TEST_DATA.join("errors/nonexistent-bug.json"))
         .await;
 
     cmd!("bite bugzilla get 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: bugzilla: Bug #1 does not exist.").trim())
@@ -47,7 +50,7 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn single_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond_match(
             matchers::path("/rest/bug/1"),
@@ -102,6 +105,7 @@ async fn single_bug() {
 
     // bug fields only, no extra data
     cmd!("bite bugzilla get -ACH 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -110,6 +114,7 @@ async fn single_bug() {
     // pull ID from stdin
     cmd!("bite bugzilla get -ACH -")
         .write_stdin("1\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -119,6 +124,7 @@ async fn single_bug() {
 
     // default output with all extra data
     cmd!("bite bugzilla get 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -128,6 +134,7 @@ async fn single_bug() {
 
     // bug fields with attachments
     cmd!("bite bugzilla get -CH 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -137,6 +144,7 @@ async fn single_bug() {
 
     // bug fields without attachments
     cmd!("bite bugzilla get -A 1")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected))
         .stderr("")
@@ -145,13 +153,14 @@ async fn single_bug() {
 
 #[tokio::test]
 async fn multiple_bugs() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("get/multiple-bugs.json"))
         .await;
     let expected = fs::read_to_string(TEST_OUTPUT.join("get/multiple-bugs")).unwrap();
 
     cmd!("bite bugzilla get -ACH 12345 23456 34567")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected.clone()))
         .stderr("")
@@ -160,6 +169,7 @@ async fn multiple_bugs() {
     // pull IDs from stdin
     cmd!("bite bugzilla get -ACH -")
         .write_stdin("12345\n23456\n34567\n")
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff(expected.clone()))
         .stderr("")
@@ -168,7 +178,7 @@ async fn multiple_bugs() {
 
 #[tokio::test]
 async fn browser() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("get/single-bug.json"))
         .await;
@@ -176,6 +186,7 @@ async fn browser() {
     for opt in ["-b", "--browser"] {
         cmd!("bite bugzilla get 1 {opt}")
             .env("BROWSER", "true")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")

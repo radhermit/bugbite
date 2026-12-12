@@ -1,8 +1,8 @@
 use std::sync::LazyLock;
 
+use bugbite::test::cmd;
 use camino::Utf8PathBuf;
-
-use super::*;
+use predicates::prelude::*;
 
 mod get;
 mod search;

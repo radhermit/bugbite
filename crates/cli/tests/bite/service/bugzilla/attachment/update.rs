@@ -1,4 +1,7 @@
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -28,9 +31,10 @@ fn required_args() {
 
 #[tokio::test]
 async fn auth_required() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     cmd!("bite bugzilla attachment update 1 -p")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
@@ -39,13 +43,14 @@ async fn auth_required() {
 
 #[tokio::test]
 async fn nonexistent() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(400, TEST_DATA.join("attachment/update/nonexistent.json"))
         .await;
 
     cmd!("bite bugzilla attachment update -d test 0")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: bugzilla: The attachment id 0 is invalid.").trim())
@@ -54,13 +59,14 @@ async fn nonexistent() {
 
 #[tokio::test]
 async fn no_change() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("attachment/update/no-change.json"))
         .await;
 
     cmd!("bite bugzilla attachment update -d test 1")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -69,13 +75,14 @@ async fn no_change() {
 
 #[tokio::test]
 async fn single_change() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("attachment/update/single-change.json"))
         .await;
 
     cmd!("bite bugzilla attachment update -d new 1")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")

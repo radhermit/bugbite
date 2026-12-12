@@ -1,6 +1,9 @@
 use camino_tempfile::tempdir;
 
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -17,7 +20,7 @@ fn aliases() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
@@ -25,6 +28,7 @@ async fn nonexistent_bug() {
 
     for opt in ["-i", "--id"] {
         cmd!("bite bugzilla attachment search")
+            .server(&server)
             .args([opt, "1"])
             .assert()
             .stdout("")
@@ -35,11 +39,12 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn template() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     // output template to stdout
     cmd!("bite bugzilla attachment search -c 1d -n")
         .args(["--to", "-"])
+        .server(&server)
         .assert()
         .stdout(predicate::str::diff("created = \"1d\"").trim())
         .stderr("")
@@ -52,6 +57,7 @@ async fn template() {
     // save template to a specific path
     cmd!("bite bugzilla attachment search -c 1d -n")
         .args(["--to", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -64,6 +70,7 @@ async fn template() {
     // load template
     cmd!("bite bugzilla attachment search")
         .args(["--from", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")

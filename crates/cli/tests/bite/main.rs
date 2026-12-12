@@ -1,7 +1,7 @@
+use std::env;
 use std::sync::LazyLock;
-use std::{env, fs};
 
-use bugbite::test::{TestServer, build_path, cmd};
+use bugbite::test::{build_path, cmd};
 use camino::Utf8PathBuf;
 use predicates::prelude::*;
 
@@ -12,39 +12,6 @@ mod show;
 
 pub(crate) static TEST_DATA_PATH: LazyLock<Utf8PathBuf> =
     LazyLock::new(|| build_path!(env!("CARGO_MANIFEST_DIR"), "testdata"));
-
-async fn start_server() -> TestServer {
-    let server = TestServer::new().await;
-    unsafe { env::set_var("BUGBITE_CONNECTION", server.uri()) };
-    server
-}
-
-async fn start_server_with_auth() -> TestServer {
-    unsafe {
-        env::set_var("BUGBITE_CONNECTION_USER", "bugbite@bugbite.test");
-        env::set_var("BUGBITE_CONNECTION_PASSWORD", "bugbite");
-        env::set_var("BUGBITE_CONNECTION_KEY", "bugbite");
-    }
-
-    start_server().await
-}
-
-/// Initialization for all test executables.
-#[ctor::ctor(unsafe)]
-fn initialize() {
-    unsafe {
-        // avoid spawning a real browser or editor by default
-        env::set_var("EDITOR", "true");
-        env::set_var("BROWSER", "true");
-
-        // wipe bugbite-related environment variables
-        for (key, _value) in env::vars() {
-            if key.starts_with("BUGBITE_") {
-                env::remove_var(key);
-            }
-        }
-    }
-}
 
 #[test]
 fn help() {

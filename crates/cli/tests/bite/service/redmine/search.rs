@@ -1,6 +1,8 @@
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::tempdir;
+use predicates::prelude::*;
 
-use super::*;
+use crate::service::redmine::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -43,7 +45,7 @@ fn multiple_stdin() {
 
 #[tokio::test]
 async fn no_matches() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("search/nonexistent.json"))
@@ -52,6 +54,7 @@ async fn no_matches() {
     for opt in ["", "-v", "--verbose"] {
         cmd!("bite redmine search nonexistent")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -61,7 +64,7 @@ async fn no_matches() {
 
 #[tokio::test]
 async fn template() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
@@ -70,6 +73,7 @@ async fn template() {
     // create template
     cmd!("bite redmine search --dry-run test")
         .args(["--to", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -81,6 +85,7 @@ async fn template() {
 
     cmd!("bite redmine search")
         .args(["--from", path])
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -89,12 +94,13 @@ async fn template() {
 
 #[tokio::test]
 async fn browser() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     for opt in ["-b", "--browser"] {
         cmd!("bite redmine search test")
             .arg(opt)
             .env("BROWSER", "true")
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")

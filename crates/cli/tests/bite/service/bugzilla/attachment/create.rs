@@ -1,8 +1,10 @@
 use std::{env, fs};
 
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::{NamedUtf8TempFile, tempdir};
+use predicates::prelude::*;
 
-use super::*;
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -42,12 +44,13 @@ fn required_args() {
 
 #[tokio::test]
 async fn auth_required() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
     let file = NamedUtf8TempFile::new().unwrap();
     fs::write(&file, "test").unwrap();
     let path = file.path();
 
     cmd!("bite bugzilla attachment create 1 {path}")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
@@ -57,11 +60,12 @@ async fn auth_required() {
 
 #[tokio::test]
 async fn empty_file() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
     let file = NamedUtf8TempFile::new().unwrap();
     let path = file.path();
 
     cmd!("bite bugzilla attachment create 1 {path}")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff(format!("Error: empty attachment: {path}")).trim())
@@ -71,12 +75,13 @@ async fn empty_file() {
 
 #[tokio::test]
 async fn nonexistent_file() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/create/single.json"))
         .await;
 
     cmd!("bite bugzilla attachment create 1 /path/to/nonexistent/file")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(
@@ -89,7 +94,7 @@ async fn nonexistent_file() {
 
 #[tokio::test]
 async fn single_bug() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/create/single.json"))
         .await;
@@ -99,6 +104,7 @@ async fn single_bug() {
     let path = file.path();
 
     cmd!("bite bugzilla attachment create 1 {path}")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -106,6 +112,7 @@ async fn single_bug() {
 
     // verify output when running verbosely
     cmd!("bite bugzilla attachment create 1 -v {path}")
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::formatdoc! {"
             {path}: attached to bug(s): 1 (attachment ID(s) 123)
@@ -115,6 +122,7 @@ async fn single_bug() {
 
     // IDs from standard input
     cmd!("bite bugzilla attachment create - {path}")
+        .server_with_auth(&server)
         .write_stdin("1\n")
         .assert()
         .stdout("")
@@ -124,7 +132,7 @@ async fn single_bug() {
 
 #[tokio::test]
 async fn multiple_bugs() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/create/multiple.json"))
         .await;
@@ -135,6 +143,7 @@ async fn multiple_bugs() {
 
     // invalid command -- ID args must be in a single comma-separated string
     cmd!("bite bugzilla attachment create 1 2 {path}")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains(
@@ -144,6 +153,7 @@ async fn multiple_bugs() {
         .code(1);
 
     cmd!("bite bugzilla attachment create 1,2 {path}")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -151,6 +161,7 @@ async fn multiple_bugs() {
 
     // verify output when running verbosely
     cmd!("bite bugzilla attachment create 1,2 -v {path}")
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::formatdoc! {"
             {path}: attached to bug(s): 1, 2 (attachment ID(s) 123, 124)
@@ -160,6 +171,7 @@ async fn multiple_bugs() {
 
     // IDs from standard input
     cmd!("bite bugzilla attachment create - {path}")
+        .server_with_auth(&server)
         .write_stdin("1\n2\n")
         .assert()
         .stdout("")
@@ -169,7 +181,7 @@ async fn multiple_bugs() {
 
 #[tokio::test]
 async fn dir_target() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("attachment/create/single.json"))
         .await;
@@ -180,6 +192,7 @@ async fn dir_target() {
 
     // invalid MIME type
     cmd!("bite bugzilla attachment create 1 src")
+        .server_with_auth(&server)
         .args(["--mime", "text/plain"])
         .assert()
         .stdout("")
@@ -192,6 +205,7 @@ async fn dir_target() {
 
     // invalid MIME type
     cmd!("bite bugzilla attachment create 1 src --patch")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: patch type invalid for directory targets").trim())
@@ -200,6 +214,7 @@ async fn dir_target() {
 
     // empty directory target
     cmd!("bite bugzilla attachment create 1 src")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: empty directory target: src").trim())
@@ -212,6 +227,7 @@ async fn dir_target() {
 
     // valid
     cmd!("bite bugzilla attachment create 1 src")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")

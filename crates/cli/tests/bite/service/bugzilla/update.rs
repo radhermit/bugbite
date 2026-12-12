@@ -1,7 +1,11 @@
+use std::fs;
+
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::NamedUtf8TempFile;
+use predicates::prelude::*;
 use wiremock::matchers;
 
-use super::*;
+use crate::service::bugzilla::TEST_DATA;
 
 #[test]
 fn aliases() {
@@ -18,10 +22,11 @@ fn aliases() {
 
 #[tokio::test]
 async fn required_args() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     // missing IDs
     cmd!("bite bugzilla update -A test")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains(
@@ -32,6 +37,7 @@ async fn required_args() {
 
     // missing changes
     cmd!("bite bugzilla update 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: no parameters specified").trim())
@@ -41,9 +47,10 @@ async fn required_args() {
 
 #[tokio::test]
 async fn auth_required() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     cmd!("bite bugzilla update 1 -A test")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
@@ -52,7 +59,7 @@ async fn auth_required() {
 
 #[tokio::test]
 async fn no_changes() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("update/no-changes.json"))
@@ -61,6 +68,7 @@ async fn no_changes() {
     // no field changes if new value is the same as the original value
     cmd!("bite bugzilla update 123 -v")
         .args(["--summary", "new summary"])
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::indoc! {"
             === Bug #1 ===
@@ -73,6 +81,7 @@ async fn no_changes() {
     // no field changes for comment only updates
     cmd!("bite bugzilla update 123 -v")
         .args(["--comment", "comment"])
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::indoc! {"
             === Bug #1 ===
@@ -87,7 +96,7 @@ async fn no_changes() {
 
 #[tokio::test]
 async fn template() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     let file = NamedUtf8TempFile::new().unwrap();
     let path = file.path().as_str();
@@ -97,6 +106,7 @@ async fn template() {
         .args(["--summary", "new summary"])
         .args(["--comment-privacy", "2..=5:true"])
         .args(["--to", path])
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -119,6 +129,7 @@ async fn template() {
 
     cmd!("bite bugzilla update 123 -v")
         .args(["--from", path])
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff(indoc::indoc! {"
             === Bug #123 ===
@@ -131,7 +142,7 @@ async fn template() {
 
 #[tokio::test]
 async fn summary() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("update/summary.json"))
@@ -140,6 +151,7 @@ async fn summary() {
     for opt in ["-S", "--summary"] {
         cmd!("bite bugzilla update 123")
             .args([opt, "new summary"])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -148,6 +160,7 @@ async fn summary() {
         // verify output when running verbosely
         cmd!("bite bugzilla update 123 -v")
             .args([opt, "new summary"])
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #123 ===
@@ -162,14 +175,16 @@ async fn summary() {
 #[tokio::test]
 #[cfg_attr(target_os = "macos", ignore)] // requires GNU sed which isn't installed by default
 async fn reply() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
-    // override interactive editor default
-    unsafe { env::set_var("EDITOR", "sed -i -e '$a\\\n\\\nreply'") };
+    // editor to override interactive editor default
+    let sed_editor = "sed -i -e '$a\\\n\\\nreply'";
 
     for opt in ["-R", "--reply"] {
         // invalid
         cmd!("bite bugzilla update 1 2 {opt}")
+            .env("EDITOR", sed_editor)
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: reply must target a single bug").trim())
@@ -186,6 +201,8 @@ async fn reply() {
             )
             .await;
         cmd!("bite bugzilla update 1 {opt}")
+            .env("EDITOR", sed_editor)
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: reply invalid, bug 1 has no comments").trim())
@@ -210,7 +227,9 @@ async fn reply() {
 
         // invalid comment ID
         cmd!("bite bugzilla update 1")
+            .env("EDITOR", sed_editor)
             .args([opt, "7"])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: reply invalid, nonexistent comment #7").trim())
@@ -220,6 +239,7 @@ async fn reply() {
         // editor returned failure
         cmd!("bite bugzilla update 1 {opt}")
             .env("EDITOR", "sed -i -e '0d'")
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::contains("Error: failed editing comment"))
@@ -228,6 +248,8 @@ async fn reply() {
 
         // no output by default
         cmd!("bite bugzilla update 1 {opt}")
+            .env("EDITOR", sed_editor)
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -235,6 +257,8 @@ async fn reply() {
 
         // last comment default
         cmd!("bite bugzilla update 1 -v {opt}")
+            .env("EDITOR", sed_editor)
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -253,6 +277,7 @@ async fn reply() {
         cmd!("bite bugzilla update 1 -v {opt}")
             .env("EDITOR", "sed -i -e '100d'")
             .write_stdin("n\nY\n")
+            .server_with_auth(&server)
             .assert()
             .stderr(predicate::str::contains(
                 "No changes made, submit anyway? (y/N):",
@@ -269,7 +294,9 @@ async fn reply() {
 
         // specific comment ID
         cmd!("bite bugzilla update 1 -v")
+            .env("EDITOR", sed_editor)
             .args([opt, "4"])
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -288,18 +315,17 @@ async fn reply() {
 
 #[tokio::test]
 async fn comment() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("update/no-changes.json"))
         .await;
 
-    // override interactive editor default
-    unsafe { env::set_var("EDITOR", "tee") };
-
     for opt in ["-c", "--comment"] {
         // no output by default
         cmd!("bite bugzilla update 1")
+            .env("EDITOR", "tee")
             .args([opt, "comment"])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -307,7 +333,9 @@ async fn comment() {
 
         // verbose output
         cmd!("bite bugzilla update 1 -v")
+            .env("EDITOR", "tee")
             .args([opt, "static"])
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -321,8 +349,10 @@ async fn comment() {
 
         // comment from stdin
         cmd!("bite bugzilla update 1 -v")
+            .env("EDITOR", "tee")
             .args([opt, "-"])
             .write_stdin("comment\n")
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -336,7 +366,9 @@ async fn comment() {
 
         // option used without argument spawns editor
         cmd!("bite bugzilla update 1 -v {opt}")
+            .env("EDITOR", "tee")
             .write_stdin("interactive\n")
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -352,7 +384,7 @@ async fn comment() {
 
 #[tokio::test]
 async fn comment_from() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("update/no-changes.json"))
         .await;
@@ -360,6 +392,7 @@ async fn comment_from() {
     for opt in ["-F", "--comment-from"] {
         // missing path
         cmd!("bite bugzilla update 1 {opt}")
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::contains("a value is required"))
@@ -369,6 +402,7 @@ async fn comment_from() {
         // nonexistent path
         cmd!("bite bugzilla update 1")
             .args([opt, "nonexistent"])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::contains(
@@ -383,6 +417,7 @@ async fn comment_from() {
         // empty file
         cmd!("bite bugzilla update 1")
             .args([opt, path])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::contains("empty comment file"))
@@ -394,6 +429,7 @@ async fn comment_from() {
         // verbose output
         cmd!("bite bugzilla update 1 -v")
             .args([opt, path])
+            .server_with_auth(&server)
             .assert()
             .stdout(predicate::str::diff(indoc::indoc! {"
                 === Bug #1 ===
@@ -409,7 +445,7 @@ async fn comment_from() {
 
 #[tokio::test]
 async fn comment_privacy() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
     server
         .respond_match(
             matchers::path("/rest/bug/1/comment"),
@@ -427,6 +463,7 @@ async fn comment_privacy() {
 
     // invalid when targeting multiple bugs
     cmd!("bite bugzilla update 1 2 --comment-privacy 1")
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(
@@ -442,6 +479,7 @@ async fn comment_privacy() {
     for arg in ["1", "1,2", "..", "1,2:false", "2..=5:true"] {
         cmd!("bite bugzilla update 1")
             .args(["--comment-privacy", arg])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -451,12 +489,14 @@ async fn comment_privacy() {
         cmd!("bite bugzilla update 1")
             .args(["--comment-privacy", arg])
             .args(["-n", "--to", path])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")
             .success();
         cmd!("bite bugzilla update 1")
             .args(["--from", path])
+            .server_with_auth(&server)
             .assert()
             .stdout("")
             .stderr("")

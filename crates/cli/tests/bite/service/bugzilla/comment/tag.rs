@@ -1,11 +1,15 @@
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::TEST_DATA;
 
 #[tokio::test]
 async fn required_args() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     // missing IDs
     cmd!("bite bugzilla comment tag")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains(
@@ -16,6 +20,7 @@ async fn required_args() {
 
     // missing --tags or --untag
     cmd!("bite bugzilla comment tag 1")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::contains("no tags specified"))
@@ -25,13 +30,14 @@ async fn required_args() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(404, TEST_DATA.join("errors/nonexistent-bug.json"))
         .await;
 
     cmd!("bite bugzilla comment tag 1 -u")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: bugzilla: Bug #1 does not exist.").trim())
@@ -40,13 +46,14 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn nonexistent_comments() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("comment/get/nonexistent.json"))
         .await;
 
     cmd!("bite bugzilla comment tag 1 -u")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr("")

@@ -166,7 +166,20 @@ where
         None => panic!("invalid command"),
     };
     cmd.args(args);
+
+    // isolate from developer environment
+    for (key, _) in std::env::vars_os() {
+        if key.to_str().is_some_and(|k| k.starts_with("BUGBITE_")) {
+            cmd.env_remove(key);
+        }
+    }
+
+    // load the bundled test config
     cmd.env("BUGBITE_CONFIG_DIR", &*TEST_CONFIG_DIR);
+
+    // avoid spawning a real browser or editor by default
+    cmd.envs([("EDITOR", "true"), ("BROWSER", "true")]);
+
     cmd
 }
 
@@ -191,3 +204,29 @@ macro_rules! cmd {
     };
 }
 pub use cmd;
+
+/// Extension methods for configuring an [`assert_cmd::Command`] against a [`TestServer`].
+pub trait TestCommandExt {
+    /// Points `BUGBITE_CONNECTION` at `server`.
+    fn server(&mut self, server: &TestServer) -> &mut Self;
+
+    /// Points `BUGBITE_CONNECTION` at `server` and sets default test credentials.
+    fn server_with_auth(&mut self, server: &TestServer) -> &mut Self;
+}
+
+impl TestCommandExt for assert_cmd::Command {
+    fn server(&mut self, server: &TestServer) -> &mut Self {
+        self.env("BUGBITE_CONNECTION", server.uri());
+        self
+    }
+
+    fn server_with_auth(&mut self, server: &TestServer) -> &mut Self {
+        let cmd = self.server(server);
+        cmd.envs([
+            ("BUGBITE_CONNECTION_USER", "bugbite@bugbite.test"),
+            ("BUGBITE_CONNECTION_PASSWORD", "bugbite"),
+            ("BUGBITE_CONNECTION_KEY", "bugbite"),
+        ]);
+        cmd
+    }
+}

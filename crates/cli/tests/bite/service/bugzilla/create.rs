@@ -1,7 +1,9 @@
+use bugbite::test::{TestCommandExt, TestServer, cmd};
 use camino_tempfile::tempdir;
+use predicates::prelude::*;
 use wiremock::matchers;
 
-use super::*;
+use crate::service::bugzilla::TEST_DATA;
 
 macro_rules! default_cmd {
     () => {
@@ -28,11 +30,12 @@ fn aliases() {
 
 #[tokio::test]
 async fn required_args() {
-    let _server = start_server().await;
+    let server = TestServer::new().await;
 
     // missing fields
     let err = "Error: missing required fields: component, description, product, summary";
     cmd!("bite bugzilla create")
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff(err).trim())
@@ -42,12 +45,13 @@ async fn required_args() {
 
 #[tokio::test]
 async fn auth_required() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
     server
         .respond(200, TEST_DATA.join("create/creation.json"))
         .await;
 
     default_cmd!()
+        .server(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff("Error: authentication required").trim())
@@ -57,7 +61,7 @@ async fn auth_required() {
 
 #[tokio::test]
 async fn creation() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("create/creation.json"))
@@ -65,6 +69,7 @@ async fn creation() {
 
     // default output
     default_cmd!()
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff("123").trim())
         .stderr("")
@@ -72,6 +77,7 @@ async fn creation() {
 
     // verbose terminal output
     default_cmd!()
+        .server_with_auth(&server)
         .arg("-v")
         .env("BUGBITE_IS_TERMINAL", "1")
         .assert()
@@ -82,7 +88,7 @@ async fn creation() {
 
 #[tokio::test]
 async fn from_bug() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     server
         .respond_match(
@@ -103,6 +109,7 @@ async fn from_bug() {
     let err = "Error: missing required fields: description, summary";
     cmd!("bite bugzilla create")
         .args(["--from-bug", "12345"])
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr(predicate::str::diff(err).trim())
@@ -114,6 +121,7 @@ async fn from_bug() {
         .args(["--from-bug", "12345"])
         .args(["--description", "description"])
         .args(["--summary", "summary"])
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff("123").trim())
         .stderr("")
@@ -122,7 +130,7 @@ async fn from_bug() {
 
 #[tokio::test]
 async fn template() {
-    let server = start_server_with_auth().await;
+    let server = TestServer::new().await;
 
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
@@ -132,6 +140,7 @@ async fn template() {
     default_cmd!()
         .arg("--dry-run")
         .args(["--to", path])
+        .server_with_auth(&server)
         .assert()
         .stdout("")
         .stderr("")
@@ -144,6 +153,7 @@ async fn template() {
     // create bug from template
     cmd!("bite bugzilla create")
         .args(["--from", path])
+        .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff("123").trim())
         .stderr("")

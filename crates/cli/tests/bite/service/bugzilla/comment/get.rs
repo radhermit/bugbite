@@ -1,6 +1,9 @@
 use std::fs;
 
-use super::*;
+use bugbite::test::{TestCommandExt, TestServer, cmd};
+use predicates::prelude::*;
+
+use crate::service::bugzilla::{TEST_DATA, TEST_OUTPUT};
 
 #[test]
 fn required_args() {
@@ -17,7 +20,7 @@ fn required_args() {
 
 #[tokio::test]
 async fn nonexistent_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(404, TEST_DATA.join("errors/nonexistent-bug.json"))
@@ -26,6 +29,7 @@ async fn nonexistent_bug() {
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla comment get 1")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout("")
             .stderr(predicate::str::diff("Error: bugzilla: Bug #1 does not exist.").trim())
@@ -35,7 +39,7 @@ async fn nonexistent_bug() {
 
 #[tokio::test]
 async fn nonexistent() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("comment/get/nonexistent.json"))
@@ -44,6 +48,7 @@ async fn nonexistent() {
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla comment get 1")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout("")
             .stderr("")
@@ -53,7 +58,7 @@ async fn nonexistent() {
 
 #[tokio::test]
 async fn description() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("comment/get/description.json"))
@@ -63,6 +68,7 @@ async fn description() {
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla comment get 1")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
@@ -72,7 +78,7 @@ async fn description() {
 
 #[tokio::test]
 async fn single_bug() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("comment/get/single-bug.json"))
@@ -82,6 +88,7 @@ async fn single_bug() {
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla comment get 1")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
@@ -91,6 +98,7 @@ async fn single_bug() {
         cmd!("bite bugzilla comment get -")
             .arg(opt)
             .write_stdin("1\n")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
@@ -100,7 +108,7 @@ async fn single_bug() {
 
 #[tokio::test]
 async fn multiple_bugs() {
-    let server = start_server().await;
+    let server = TestServer::new().await;
 
     server
         .respond(200, TEST_DATA.join("comment/get/multiple-bugs.json"))
@@ -110,6 +118,7 @@ async fn multiple_bugs() {
     for opt in ["-i", "--item-ids"] {
         cmd!("bite bugzilla comment get 1 2")
             .arg(opt)
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
@@ -119,6 +128,7 @@ async fn multiple_bugs() {
         cmd!("bite bugzilla comment get -")
             .arg(opt)
             .write_stdin("1\n2\n")
+            .server(&server)
             .assert()
             .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
