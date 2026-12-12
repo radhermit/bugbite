@@ -4,7 +4,7 @@ use bugbite::traits::RequestSend;
 use camino_tempfile::tempdir;
 use indexmap::IndexSet;
 
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 #[tokio::test]
 async fn single_bug() -> anyhow::Result<()> {

@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::fs;
 use std::sync::atomic::Ordering;
 
@@ -149,3 +150,44 @@ macro_rules! assert_err_re {
     };
 }
 pub use assert_err_re;
+
+/// Builds an [`assert_cmd::Command`] for `bin` from pre-tokenized arguments
+/// with an isolated test environment.
+#[doc(hidden)]
+pub fn build_cmd<I, S>(bin: &str, args: I) -> assert_cmd::Command
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<str> + AsRef<OsStr>,
+{
+    let mut args = args.into_iter();
+    let mut cmd = match args.next().as_ref().map(AsRef::as_ref) {
+        Some("bite") => assert_cmd::Command::new(bin),
+        Some(x) => panic!("unknown command: {x}"),
+        None => panic!("invalid command"),
+    };
+    cmd.args(args);
+    cmd.env("BUGBITE_CONFIG_DIR", &*TEST_CONFIG_DIR);
+    cmd
+}
+
+/// Builds an [`assert_cmd::Command`] for `bin` by splitting a shell-like command string.
+#[doc(hidden)]
+pub fn build_cmd_str(bin: &str, s: &str) -> assert_cmd::Command {
+    build_cmd(bin, shlex::split(s).unwrap_or_default())
+}
+
+/// Constructs a `bite` test command from a format string or pre-split arguments.
+///
+/// # Forms
+/// - `cmd!("bite get bugzilla {}", id)` formats and splits the string via `shlex`.
+/// - `cmd!(args: iter)` passes pre-tokenized arguments directly without re-splitting.
+#[macro_export]
+macro_rules! cmd {
+    (args: $args:expr) => {
+        $crate::test::build_cmd(env!("CARGO_BIN_EXE_bite"), $args)
+    };
+    ($($arg:tt)*) => {
+        $crate::test::build_cmd_str(env!("CARGO_BIN_EXE_bite"), &format!($($arg)*))
+    };
+}
+pub use cmd;

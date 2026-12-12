@@ -10,7 +10,7 @@ use jiff::Timestamp;
 use predicates::prelude::*;
 use uuid::Uuid;
 
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 #[tokio::test]
 async fn filters() -> anyhow::Result<()> {

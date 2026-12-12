@@ -1,13 +1,10 @@
 use std::sync::LazyLock;
 use std::{env, fs};
 
-use bugbite::test::{TestServer, build_path};
+use bugbite::test::{TestServer, build_path, cmd};
 use camino::Utf8PathBuf;
 use predicates::prelude::*;
 
-use command::cmd;
-
-mod command;
 mod completion;
 mod doc;
 mod service;

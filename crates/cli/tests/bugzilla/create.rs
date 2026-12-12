@@ -1,7 +1,7 @@
 use bugbite::test::bugzilla::get_existing_bug;
 use camino_tempfile::tempdir;
 
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 #[tokio::test]
 async fn from_bug() -> anyhow::Result<()> {

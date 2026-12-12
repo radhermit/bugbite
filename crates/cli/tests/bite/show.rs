@@ -1,9 +1,8 @@
 use std::fs;
 
+use bugbite::test::cmd;
 use camino_tempfile::tempdir;
 use predicates::prelude::*;
-
-use crate::command::cmd;
 
 #[test]
 fn services() {

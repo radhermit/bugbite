@@ -5,7 +5,7 @@ use super::*;
 
 macro_rules! default_cmd {
     () => {
-        $crate::command::cmd!("bite bugzilla create")
+        bugbite::test::cmd!("bite bugzilla create")
             .args(["--component", "TestComponent"])
             .args(["--product", "TestProduct"])
             .args(["--summary", "summary"])

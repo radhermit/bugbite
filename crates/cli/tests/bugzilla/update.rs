@@ -3,7 +3,7 @@ use bugbite::traits::RequestSend;
 use camino_tempfile::tempdir;
 use itertools::Itertools;
 
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 #[tokio::test]
 async fn from_template() -> anyhow::Result<()> {

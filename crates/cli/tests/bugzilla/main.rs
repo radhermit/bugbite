@@ -1,5 +1,4 @@
 mod attachment;
-mod command;
 mod comment;
 mod create;
 mod search;

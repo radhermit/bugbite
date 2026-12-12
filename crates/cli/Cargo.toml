@@ -65,7 +65,6 @@ tracing-subscriber = "0.3.23"
 unicode-segmentation = "1.14.0"
 
 [dev-dependencies]
-assert_cmd = "2.2.2"
 ctor = "1.0.14"
 jiff = "1.1.1"
 predicates = "3.1.4"

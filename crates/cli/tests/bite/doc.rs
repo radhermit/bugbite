@@ -5,7 +5,7 @@ use camino_tempfile::tempdir;
 use itertools::Itertools;
 
 use crate::TEST_DATA_PATH;
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 macro_rules! doc_test {
     ($name:ident, $stem:literal) => {

@@ -3,7 +3,7 @@ use std::fs;
 use camino_tempfile::tempdir;
 use predicates::prelude::*;
 
-use crate::command::cmd;
+use bugbite::test::cmd;
 
 #[test]
 fn no_target() {
