@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fs;
 
@@ -9,7 +10,6 @@ use walkdir::WalkDir;
 
 use crate::Error;
 use crate::service::{self, ClientParameters, ServiceKind};
-use crate::traits::Merge;
 use crate::utils::config_dir;
 
 /// Bundled service data.
@@ -211,11 +211,12 @@ impl Config {
         Ok(self)
     }
 
-    /// Resolve a [`service::Config`] for `kind` from `connection` or the configured default.
+    /// Resolves a [`service::Config`] of the given `kind` for `connection`, falling back
+    /// to the configured default connection.
     ///
-    /// Named connections layer `BUGBITE_<CONNECTION>_*` environment overrides on top of the
-    /// registered entry; ad-hoc URLs use `BUGBITE_CONNECTION_*. Global [`ClientParameters`]
-    /// are merged last without overwriting connection-specific values.
+    /// Global [`ClientParameters`] act as fallback defaults beneath the connection's
+    /// settings. When environment loading is enabled, `BUGBITE_<CONNECTION>_*` overrides
+    /// (or `BUGBITE_CONNECTION_*` for ad-hoc URLs) are layered on top.
     pub(crate) fn get_kind(
         &self,
         kind: ServiceKind,
@@ -225,49 +226,41 @@ impl Config {
             .or(self.connection.as_deref())
             .ok_or_else(|| Error::InvalidValue("no connection specified".to_string()))?;
 
-        // get default config
-        let (default_config, env_prefix) =
-            if let Some(config) = self.services.get(connection).cloned() {
-                if config.kind() != kind {
-                    return Err(Error::InvalidValue(format!(
-                        "invalid service type: {}",
-                        config.kind()
-                    )));
-                }
-                (config, service::connection_env_prefix(connection))
-            } else if Url::parse(connection).is_ok() {
-                let config = service::Config::new(kind, connection)?;
-                (config, "BUGBITE_CONNECTION".to_string())
-            } else {
+        let (base, env_prefix) = if let Some(config) = self.services.get(connection) {
+            if config.kind() != kind {
                 return Err(Error::InvalidValue(format!(
-                    "unknown connection: {connection}"
+                    "invalid service type: {}",
+                    config.kind()
                 )));
-            };
+            }
+            (
+                Cow::Borrowed(config),
+                service::connection_env_prefix(connection),
+            )
+        } else if Url::parse(connection).is_ok() {
+            (
+                Cow::Owned(service::Config::new(kind, connection)?),
+                "BUGBITE_CONNECTION".to_string(),
+            )
+        } else {
+            return Err(Error::InvalidValue(format!(
+                "unknown connection: {connection}"
+            )));
+        };
 
-        // load default settings
-        let default_source = config::Config::try_from(&default_config).map_err(|e| {
-            Error::Config(format!(
-                "failed loading default service config: {connection}: {e}"
-            ))
-        })?;
-        let mut builder = config::Config::builder().add_source(default_source);
+        let err = |e| Error::Config(format!("failed loading service config: {connection}: {e}"));
+        let mut builder = config::Config::builder()
+            .add_source(config::Config::try_from(&self.client).map_err(err)?)
+            .add_source(config::Config::try_from(&*base).map_err(err)?);
 
-        // load custom user service options from connection specific env vars
         if self.use_env {
             builder = builder.add_source(Self::env_source(&env_prefix));
         }
 
-        let mut config: service::Config = builder
+        builder
             .build()
             .and_then(|c| c.try_deserialize())
-            .map_err(|e| {
-                Error::Config(format!("failed loading service config: {connection}: {e}"))
-            })?;
-
-        // merge default client parameters
-        config.merge(self.client.clone());
-
-        Ok(config)
+            .map_err(err)
     }
 
     /// Get the service variant for the selected connection if it exists.
