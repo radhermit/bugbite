@@ -62,14 +62,14 @@ linkcmd:bite-show[1]::
 
 == Configuration
 
-Bite supports defining connections via TOML config files. Example files are
-found at `services/*` in the repo which are bundled in the bite binary,
-allowing for config-less, read-only service access. These configurations can be
-overridden (e.g. adding user authentication information) by creating a file
-with the same `name` in `$HOME/.config/bugbite/services/`; its fields override
-the bundled ones, so only `name` and the changed fields are needed. Note that
-the location `$XDG_CONFIG_HOME/bugbite/services/` is also supported and will
-take precendence if both `$XDG_CONFIG_HOME` and `$HOME` are defined.
+Bite supports defining connections via TOML config files. Example files are found at
+`services/*` in the repo which are bundled into the bite binary, allowing for config-less,
+read-only service access. These configurations can be overridden (e.g. adding user
+authentication information) by creating a `*.toml` file with the same connection name in
+`$HOME/.config/bugbite/services/`; its fields override the bundled ones, so only
+`[connection]` and the changed fields are needed. Note that the location
+`$XDG_CONFIG_HOME/bugbite/services/` is also supported and will take precendence if both
+`$XDG_CONFIG_HOME` and `$HOME` are defined.
 
 In order to see all configured connections use `bite show connections` that
 outputs a list of connection names or `bite show services` for additional
@@ -80,11 +80,9 @@ valid example below with field descriptions in comments:
 
 .Config example
 ....
+[gentoo]
 # one of the service types supported by bugbite
 type = "bugzilla"
-
-# name of the connection
-name = "gentoo"
 
 # base URL of the service
 base = "https://bugs.gentoo.org/"
