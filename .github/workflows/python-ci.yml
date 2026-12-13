@@ -109,6 +109,7 @@ jobs:
         with:
           name: profraw-unit
           path: profraw/*.profraw
+          if-no-files-found: error
           retention-days: 1
 
       - name: Upload wheel
@@ -117,6 +118,7 @@ jobs:
         with:
           name: wheel
           path: dist/*.whl
+          if-no-files-found: error
           retention-days: 1
 
       - name: Upload python-macros lib
@@ -125,6 +127,7 @@ jobs:
         with:
           name: python-macros-lib
           path: target/*/deps/libbugbite_python_macros-*.so
+          if-no-files-found: error
           retention-days: 1
 
   test-other:
@@ -200,6 +203,7 @@ jobs:
         with:
           name: profraw-${{ matrix.service }}
           path: profraw/*.profraw
+          if-no-files-found: error
           retention-days: 1
 
   coverage:
