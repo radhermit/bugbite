@@ -216,17 +216,14 @@ pub trait TestCommandExt {
 
 impl TestCommandExt for assert_cmd::Command {
     fn server(&mut self, server: &TestServer) -> &mut Self {
-        self.env("BUGBITE_CONNECTION", server.uri());
-        self
+        self.env("BUGBITE_CONNECTION", server.uri())
     }
 
     fn server_with_auth(&mut self, server: &TestServer) -> &mut Self {
-        let cmd = self.server(server);
-        cmd.envs([
+        self.server(server).envs([
             ("BUGBITE_CONNECTION_USER", "bugbite@bugbite.test"),
             ("BUGBITE_CONNECTION_PASSWORD", "bugbite"),
             ("BUGBITE_CONNECTION_KEY", "bugbite"),
-        ]);
-        cmd
+        ])
     }
 }
