@@ -248,7 +248,7 @@ jobs:
             --ignore-not-existing
             --ignore '/*'
             # Exclude PyO3 proc-macro attributes whose generated FFI glue reports false uncovered lines
-            --excl-line '^\s*(#\[(py(methods|class|module|function)|derive)\b|bail!\()|grcov-excl-line'
+            --excl-line '^\s*#\[(py(methods|class|module|function)|derive)\b|\bbail!\(|grcov-excl-line'
           )
 
           # generate coverage data for codecov
