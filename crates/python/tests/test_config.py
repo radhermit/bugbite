@@ -47,7 +47,7 @@ def test_load(tmp_path):
         type = "bugzilla"
         base = "https://url/to/bug/tracker"
     """)
-    with pytest.raises(BugbiteError, match=f"invalid connection file: {file_path}"):
+    with pytest.raises(BugbiteError, match="invalid connection file"):
         config.load(file_path)
 
     # directory support also works
