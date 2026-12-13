@@ -1,6 +1,7 @@
 """Tests for service config."""
 
 import pytest
+from bugbite import BugbiteError
 from bugbite.config import Config
 
 
@@ -12,3 +13,71 @@ def test_service_creation(name, cfg):
     config = Config()
     client = config.service(name)
     assert client.kind == cfg.kind
+
+
+def test_load(tmp_path):
+    """Test loading connections into a Config instance."""
+    # empty by default
+    config = Config()
+    assert len(config) == 0
+
+    # load connection from file
+    file_path = tmp_path / "conn1.toml"
+    file_path.write_text("""
+        [file]
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+    config.load(file_path)
+    assert len(config) == 1
+
+    # duplicate connection
+    file_path = tmp_path / "file.toml"
+    file_path.write_text("""
+        [file]
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+    config.load(file_path)
+    assert len(config) == 1
+
+    # invalid file target lacking *.toml extension
+    file_path = tmp_path / "file"
+    file_path.write_text("""
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+    with pytest.raises(BugbiteError, match=f"invalid connection file: {file_path}"):
+        config.load(file_path)
+
+    # directory support also works
+    base_path = tmp_path / "base"
+    base_path.mkdir()
+    base_conn = base_path / "base.toml"
+    base_conn.write_text("""
+        [base]
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+
+    # files in nested paths are found
+    nested_path = base_path / "nested"
+    nested_path.mkdir()
+    nested_conn = nested_path / "nested.toml"
+    nested_conn.write_text("""
+        [nested]
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+
+    # nested files lacking *.toml extension are ignored
+    non_toml = base_path / "file"
+    non_toml.write_text("""
+        [non-toml]
+        type = "bugzilla"
+        base = "https://url/to/bug/tracker"
+    """)
+
+    # load connections recursively from dir
+    config.load(base_path)
+    assert len(config) == 3

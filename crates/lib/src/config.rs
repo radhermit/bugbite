@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fs;
+use std::path::Path;
 
 use camino::{Utf8Path, Utf8PathBuf};
 use include_dir::{Dir, include_dir};
@@ -159,14 +160,22 @@ impl Config {
     /// If a connection with the same name already exists with the same service type,
     /// the file's settings are layered on top so only differing fields need to be
     /// specified. Changing the service `type` replaces the existing entry instead.
-    pub fn load<P: AsRef<Utf8Path>>(&mut self, path: P) -> crate::Result<&mut Self> {
+    pub fn load<P: AsRef<Path>>(&mut self, path: P) -> crate::Result<&mut Self> {
         let path = path.as_ref();
+        let path_is_dir = path.is_dir();
 
         for entry in WalkDir::new(path).follow_links(true).sort_by_file_name() {
-            let entry = entry.map_err(|e| Error::Config(format!("{path}: {e}")))?;
+            let entry = entry.map_err(|e| Error::Config(format!("{}: {e}", path.display())))?;
             let file = entry.path();
             if !entry.file_type().is_file() || file.extension().is_none_or(|ext| ext != "toml") {
-                continue;
+                if path_is_dir {
+                    continue;
+                } else {
+                    return Err(Error::Config(format!(
+                        "invalid connection file: {}",
+                        path.display()
+                    )));
+                }
             }
 
             let content = fs::read_to_string(file)

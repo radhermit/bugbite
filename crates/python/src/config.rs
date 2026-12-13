@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use bugbite::config;
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
@@ -19,6 +21,12 @@ impl Config {
     fn from_env() -> PyResult<Self> {
         let config = config::Config::from_env()?;
         Ok(Self(config))
+    }
+
+    /// Load connections from a file or recursively from `*.toml` files in a directory.
+    fn load(&mut self, path: PathBuf) -> PyResult<()> {
+        self.0.load(&path)?;
+        Ok(())
     }
 
     /// Get a service instance using a configured connection name.
