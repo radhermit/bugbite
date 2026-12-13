@@ -105,3 +105,7 @@ def test_services():
     assert gentoo in config.services().values()
     assert gentoo == config.services()["gentoo"]
     assert isinstance(gentoo, Bugzilla)
+
+    # verify connection names are injected into services
+    for name, service in config.services().items():
+        assert service.name == name

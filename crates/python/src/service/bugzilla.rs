@@ -101,6 +101,11 @@ impl Bugzilla {
     fn kind(&self) -> ServiceKind {
         self.0.kind()
     }
+
+    #[getter]
+    fn name(&self) -> Option<&str> {
+        self.0.name()
+    }
 }
 
 #[pymodule]
