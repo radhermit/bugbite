@@ -306,13 +306,14 @@ impl Authentication {
 
     /// Populate unset fields from `BUGBITE_<CONNECTION>_*` env vars.
     pub(crate) fn merge_env(&mut self, name: Option<&str>) -> crate::Result<()> {
-        if let Some(value) = name {
+        let auth = if let Some(value) = name {
             let conn = value.to_ascii_uppercase().replace(['-', '.'], "_");
-            self.merge(Self::from_env(&format!("BUGBITE_{conn}"))?);
+            Self::from_env(&format!("BUGBITE_{conn}"))?
         } else {
-            self.merge(Self::from_env("BUGBITE_CONNECTION")?);
-        }
+            Self::from_env("BUGBITE_CONNECTION")?
+        };
 
+        self.merge(auth);
         Ok(())
     }
 }
