@@ -2,6 +2,8 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use syn::{Data, DeriveInput, Fields};
 
+use crate::macros::bail;
+
 /// Generate `from_dict` and `to_dict` `#[pymethods]` for a newtype struct wrapping
 /// a `serde`-compatible inner type.
 pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
@@ -10,19 +12,9 @@ pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
     let inner_ty = match &input.data {
         Data::Struct(data) => match &data.fields {
             Fields::Unnamed(fields) if fields.unnamed.len() == 1 => &fields.unnamed[0].ty,
-            _ => {
-                return Err(syn::Error::new_spanned(
-                    &input,
-                    "DictSerde can only be derived for single-field tuple structs",
-                ));
-            }
+            _ => bail!(&input, "expected single-field tuple struct"),
         },
-        _ => {
-            return Err(syn::Error::new_spanned(
-                &input,
-                "DictSerde can only be derived for structs",
-            ));
-        }
+        _ => bail!(&input, "DictSerde can only be derived for structs"),
     };
 
     Ok(quote! {

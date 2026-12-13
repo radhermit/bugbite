@@ -2,6 +2,8 @@ use proc_macro2::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{Expr, ExprCall, Ident, ImplItem, ImplItemFn, ItemImpl, ItemStruct, Path, Stmt};
 
+use crate::macros::bail;
+
 /// Generate a synchronous PyO3 client wrapper struct and bidirectional conversion methods.
 pub(crate) fn expand_client(
     sync_ident: Ident,
@@ -18,16 +20,10 @@ pub(crate) fn expand_client(
         .collect();
 
     let syn::Fields::Unnamed(fields) = &async_struct.fields else {
-        return Err(syn::Error::new_spanned(
-            &async_struct,
-            "expected a tuple struct",
-        ));
+        bail!(&async_struct, "expected a tuple struct");
     };
     let Some(inner_field) = fields.unnamed.first() else {
-        return Err(syn::Error::new_spanned(
-            &async_struct,
-            "expected at least one field",
-        ));
+        bail!(&async_struct, "expected at least one field");
     };
     let inner_ty = &inner_field.ty;
     let sync_doc = format!("Synchronous wrapper for `{async_ident}`.");
@@ -160,19 +156,14 @@ fn returns_py_bound(method: &ImplItemFn) -> bool {
 fn transform_async_method(method: &mut ImplItemFn) -> syn::Result<()> {
     method.sig.output = syn::parse_quote!(-> ::pyo3::PyResult<::pyo3::Py<::pyo3::PyAny>>);
 
+    let err = "async method in #[sync_methods] must end with `future_into_py(py, fut)`";
     let Some(Stmt::Expr(Expr::Call(ExprCall { func, .. }), None)) = method.block.stmts.last_mut()
     else {
-        return Err(syn::Error::new_spanned(
-            &method.sig,
-            "async method in #[sync_methods] must end with `future_into_py(py, fut)`",
-        ));
+        bail!(&method.sig, err);
     };
 
     let Expr::Path(expr_path) = &mut **func else {
-        return Err(syn::Error::new_spanned(
-            func,
-            "async method in #[sync_methods] must end with `future_into_py(py, fut)`",
-        ));
+        bail!(func, err);
     };
 
     if !expr_path
@@ -181,10 +172,7 @@ fn transform_async_method(method: &mut ImplItemFn) -> syn::Result<()> {
         .last()
         .is_some_and(|seg| seg.ident == "future_into_py")
     {
-        return Err(syn::Error::new_spanned(
-            expr_path,
-            "async method in #[sync_methods] must end with `future_into_py(py, fut)`",
-        ));
+        bail!(expr_path, err);
     }
 
     **func = syn::parse_quote!({

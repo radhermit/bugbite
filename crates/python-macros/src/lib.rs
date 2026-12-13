@@ -2,6 +2,7 @@ use proc_macro::TokenStream;
 use syn::{DeriveInput, Ident, ItemImpl, ItemStruct, Path, parse_macro_input};
 
 mod dict;
+mod macros;
 mod sync;
 
 /// Derive `from_dict(data)` and `to_dict()` `#[pymethods]` for a newtype wrapper
