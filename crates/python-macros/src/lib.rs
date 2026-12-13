@@ -1,8 +1,11 @@
+//! Procedural macros for `bugbite` Python bindings.
+
 use proc_macro::TokenStream;
 use syn::{DeriveInput, Ident, ItemImpl, ItemStruct, Path, parse_macro_input};
 
 mod dict;
 mod macros;
+mod stream;
 mod sync;
 
 /// Derive `from_dict(data)` and `to_dict()` `#[pymethods]` for a newtype wrapper
@@ -78,6 +81,27 @@ pub fn sync_methods(attr: TokenStream, item: TokenStream) -> TokenStream {
     let sync_ident = parse_macro_input!(attr as Path);
     let async_impl = parse_macro_input!(item as ItemImpl);
     sync::expand_methods(sync_ident, async_impl)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Derive synchronous and asynchronous Python iterator methods for a `PyStream<T>` newtype.
+///
+/// The target type must be a single-field tuple struct wrapping `crate::stream::PyStream<T>`.
+/// Generates `Self::new(stream)` along with Python `__aiter__`, `__anext__`, `__iter__`,
+/// `__next__`, `close`, and `aclose` methods.
+///
+/// # Example
+///
+/// ```ignore
+/// #[pyclass(module = "bugbite.bugzilla", frozen)]
+/// #[derive(PyStreamIter)]
+/// pub(crate) struct SearchIter(PyStream<Bug>);
+/// ```
+#[proc_macro_derive(PyStreamIter)]
+pub fn derive_py_stream_iter(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    stream::expand(input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

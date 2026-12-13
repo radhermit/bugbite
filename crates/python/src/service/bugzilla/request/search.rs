@@ -1,20 +1,14 @@
-use std::pin::Pin;
-use std::sync::Arc;
-
-use bugbite::service::bugzilla::{self, search};
+use bugbite::service::bugzilla::search;
 use bugbite::traits::{Merge, RequestTemplate};
-use bugbite_python_macros::sync_methods;
-use futures_util::{Stream, StreamExt};
+use bugbite_python_macros::{PyStreamIter, sync_methods};
 use indexmap::IndexMap;
-use pyo3::exceptions::{PyStopAsyncIteration, PyStopIteration};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
-use pyo3_async_runtimes::tokio::future_into_py;
-use tokio::sync::Mutex;
 
 use crate::args::{ExistsOrValues, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
 use crate::service::bugzilla::{Bug, Bugzilla, BugzillaSync};
+use crate::stream::PyStream;
 use crate::types::RangeOrValue;
 
 /// Python wrapper for `search::Match` (also accepts plain strings via `FromPyObject`).
@@ -77,52 +71,12 @@ impl Merge<Params> for search::Parameters {
     }
 }
 
-type ItemStream = Pin<Box<dyn Stream<Item = bugbite::Result<bugzilla::Bug>> + Send>>;
-
 /// Streaming iterator yielding matching bugs from a Bugzilla search query.
 ///
 /// Supports both asynchronous (`async for`) and synchronous (`for`) iteration.
 #[pyclass(module = "bugbite.bugzilla", frozen)]
-pub(crate) struct SearchIter {
-    stream: Arc<Mutex<ItemStream>>,
-}
-
-#[pymethods]
-impl SearchIter {
-    fn __aiter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
-        slf
-    }
-
-    fn __anext__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let stream = Arc::clone(&self.stream);
-        future_into_py(py, async move {
-            let mut guard = stream.lock().await;
-            match guard.next().await {
-                Some(Ok(bug)) => Ok(Bug::from(bug)),
-                Some(Err(err)) => Err(err.into()),
-                None => Err(PyStopAsyncIteration::new_err(())),
-            }
-        })
-    }
-
-    fn __iter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
-        slf
-    }
-
-    fn __next__(&self, py: Python<'_>) -> PyResult<Bug> {
-        let stream = Arc::clone(&self.stream);
-        py.detach(|| {
-            pyo3_async_runtimes::tokio::get_runtime().block_on(async move {
-                let mut guard = stream.lock().await;
-                match guard.next().await {
-                    Some(Ok(bug)) => Ok(Bug::from(bug)),
-                    Some(Err(err)) => Err(err.into()),
-                    None => Err(PyStopIteration::new_err(())),
-                }
-            })
-        })
-    }
-}
+#[derive(PyStreamIter)]
+pub(crate) struct SearchIter(PyStream<Bug>);
 
 #[sync_methods(BugzillaSync)]
 #[pymethods]
@@ -157,8 +111,6 @@ impl Bugzilla {
         // function parameters override template
         request.params.merge(params);
 
-        Ok(SearchIter {
-            stream: Arc::new(Mutex::new(Box::pin(request.stream()))),
-        })
+        Ok(SearchIter::new(request.stream()))
     }
 }

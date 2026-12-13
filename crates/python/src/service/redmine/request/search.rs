@@ -1,19 +1,13 @@
-use std::pin::Pin;
-use std::sync::Arc;
-
-use bugbite::service::redmine::{self, search};
+use bugbite::service::redmine::search;
 use bugbite::traits::{Merge, RequestTemplate};
-use bugbite_python_macros::sync_methods;
-use futures_util::{Stream, StreamExt};
-use pyo3::exceptions::{PyStopAsyncIteration, PyStopIteration};
+use bugbite_python_macros::{PyStreamIter, sync_methods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
-use pyo3_async_runtimes::tokio::future_into_py;
-use tokio::sync::Mutex;
 
 use crate::args::{ExistsOrValues, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
 use crate::service::redmine::{Issue, Redmine, RedmineSync};
+use crate::stream::PyStream;
 use crate::types::RangeOrValue;
 
 struct Params {
@@ -61,52 +55,12 @@ impl Merge<Params> for search::Parameters {
     }
 }
 
-type ItemStream = Pin<Box<dyn Stream<Item = bugbite::Result<redmine::Issue>> + Send>>;
-
-/// Streaming iterator yielding matching issue from a Redmine search query.
+/// Streaming iterator yielding matching issues from a Redmine search query.
 ///
 /// Supports both asynchronous (`async for`) and synchronous (`for`) iteration.
 #[pyclass(module = "bugbite.redmine", frozen)]
-pub(crate) struct SearchIter {
-    stream: Arc<Mutex<ItemStream>>,
-}
-
-#[pymethods]
-impl SearchIter {
-    fn __aiter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
-        slf
-    }
-
-    fn __anext__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let stream = Arc::clone(&self.stream);
-        future_into_py(py, async move {
-            let mut guard = stream.lock().await;
-            match guard.next().await {
-                Some(Ok(issue)) => Ok(Issue::from(issue)),
-                Some(Err(err)) => Err(err.into()),
-                None => Err(PyStopAsyncIteration::new_err(())),
-            }
-        })
-    }
-
-    fn __iter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
-        slf
-    }
-
-    fn __next__(&self, py: Python<'_>) -> PyResult<Issue> {
-        let stream = Arc::clone(&self.stream);
-        py.detach(|| {
-            pyo3_async_runtimes::tokio::get_runtime().block_on(async move {
-                let mut guard = stream.lock().await;
-                match guard.next().await {
-                    Some(Ok(issue)) => Ok(Issue::from(issue)),
-                    Some(Err(err)) => Err(err.into()),
-                    None => Err(PyStopIteration::new_err(())),
-                }
-            })
-        })
-    }
-}
+#[derive(PyStreamIter)]
+pub(crate) struct SearchIter(PyStream<Issue>);
 
 #[sync_methods(RedmineSync)]
 #[pymethods]
@@ -147,8 +101,6 @@ impl Redmine {
         // function parameters override template
         request.params.merge(params);
 
-        Ok(SearchIter {
-            stream: Arc::new(Mutex::new(Box::pin(request.stream()))),
-        })
+        Ok(SearchIter::new(request.stream()))
     }
 }
