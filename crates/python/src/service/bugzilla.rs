@@ -1,4 +1,4 @@
-use bugbite::service::{ServiceKind, bugzilla};
+use bugbite::service::{ServiceKind, bugzilla as native};
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
@@ -10,10 +10,10 @@ pub(crate) use objects::*;
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
 #[derive(Debug, PartialEq)]
-pub(crate) struct Config(bugzilla::Config);
+pub(crate) struct Config(native::Config);
 
-impl From<bugzilla::Config> for Config {
-    fn from(value: bugzilla::Config) -> Self {
+impl From<native::Config> for Config {
+    fn from(value: native::Config) -> Self {
         Self(value)
     }
 }
@@ -30,7 +30,7 @@ impl TryFrom<Config> for Bugzilla {
 #[sync_client(BugzillaSync)]
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
 #[derive(Debug, PartialEq)]
-pub(crate) struct Bugzilla(bugzilla::Bugzilla);
+pub(crate) struct Bugzilla(native::Bugzilla);
 
 #[sync_methods(BugzillaSync)]
 #[pymethods]
@@ -52,7 +52,7 @@ impl Bugzilla {
         user: Option<&str>,
         password: Option<&str>,
     ) -> PyResult<Self> {
-        let mut builder = bugzilla::Bugzilla::builder(base)?;
+        let mut builder = native::Bugzilla::builder(base)?;
 
         if let Some(name) = name {
             builder = builder.name(name);
@@ -82,7 +82,7 @@ impl Bugzilla {
     #[staticmethod]
     #[pyo3(signature = (base, *, name=None))]
     pub(crate) fn from_env(base: &str, name: Option<&str>) -> PyResult<Self> {
-        let mut builder = bugzilla::Bugzilla::builder(base)?;
+        let mut builder = native::Bugzilla::builder(base)?;
 
         if let Some(name) = name {
             builder = builder.name(name);

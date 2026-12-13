@@ -1,4 +1,4 @@
-use bugbite::service::bugzilla;
+use bugbite::service::bugzilla as native;
 use bugbite_python_macros::DictSerde;
 use derive_more::Display;
 use indexmap::IndexSet;
@@ -11,7 +11,7 @@ use crate::types::{FrozenSet, Timestamp};
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, DictSerde)]
-pub(crate) struct Bug(bugzilla::Bug);
+pub(crate) struct Bug(native::Bug);
 
 #[pymethods]
 impl Bug {
@@ -174,15 +174,15 @@ impl Bug {
     }
 }
 
-impl From<bugzilla::Bug> for Bug {
-    fn from(value: bugzilla::Bug) -> Self {
+impl From<native::Bug> for Bug {
+    fn from(value: native::Bug) -> Self {
         Self(value)
     }
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
-pub(crate) struct Comment(bugzilla::Comment);
+pub(crate) struct Comment(native::Comment);
 
 #[pymethods]
 impl Comment {
@@ -227,15 +227,15 @@ impl Comment {
     }
 }
 
-impl From<bugzilla::Comment> for Comment {
-    fn from(value: bugzilla::Comment) -> Self {
+impl From<native::Comment> for Comment {
+    fn from(value: native::Comment) -> Self {
         Self(value)
     }
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
-pub(crate) struct Event(bugzilla::Event);
+pub(crate) struct Event(native::Event);
 
 #[pymethods]
 impl Event {
@@ -255,15 +255,15 @@ impl Event {
     }
 }
 
-impl From<bugzilla::Event> for Event {
-    fn from(value: bugzilla::Event) -> Self {
+impl From<native::Event> for Event {
+    fn from(value: native::Event) -> Self {
         Self(value)
     }
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct Change(bugzilla::Change);
+pub(crate) struct Change(native::Change);
 
 #[pymethods]
 impl Change {
@@ -288,8 +288,8 @@ impl Change {
     }
 }
 
-impl From<bugzilla::Change> for Change {
-    fn from(value: bugzilla::Change) -> Self {
+impl From<native::Change> for Change {
+    fn from(value: native::Change) -> Self {
         Self(value)
     }
 }

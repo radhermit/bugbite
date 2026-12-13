@@ -1,4 +1,4 @@
-use bugbite::service;
+use bugbite::service as native;
 use pyo3::prelude::*;
 
 pub(crate) mod bugzilla;
@@ -29,9 +29,9 @@ pub(crate) enum Config {
     Redmine(redmine::Config),
 }
 
-impl From<service::Config> for Config {
-    fn from(value: service::Config) -> Self {
-        use service::Config::*;
+impl From<native::Config> for Config {
+    fn from(value: native::Config) -> Self {
+        use native::Config::*;
         match value {
             Bugzilla(config) => Self::Bugzilla(config.into()),
             Redmine(config) => Self::Redmine(config.into()),

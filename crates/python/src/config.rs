@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use bugbite::config;
+use bugbite::config as native;
 use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
 use pyo3::types::{PyIterator, PyList};
@@ -9,18 +9,18 @@ use pyo3::types::{PyIterator, PyList};
 use crate::service;
 
 #[pyclass(mapping, module = "bugbite.config")]
-pub(super) struct Config(config::Config);
+pub(super) struct Config(native::Config);
 
 #[pymethods]
 impl Config {
     #[new]
     fn new() -> Self {
-        Self(config::Config::new())
+        Self(native::Config::new())
     }
 
     #[staticmethod]
     fn from_env() -> PyResult<Self> {
-        let config = config::Config::from_env()?;
+        let config = native::Config::from_env()?;
         Ok(Self(config))
     }
 

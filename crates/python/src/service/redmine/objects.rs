@@ -1,4 +1,4 @@
-use bugbite::service::redmine;
+use bugbite::service::redmine as native;
 use bugbite_python_macros::DictSerde;
 use derive_more::Display;
 use pyo3::prelude::*;
@@ -7,7 +7,7 @@ use crate::types::Timestamp;
 
 #[pyclass(module = "bugbite.redmine", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, DictSerde)]
-pub(crate) struct Issue(redmine::Issue);
+pub(crate) struct Issue(native::Issue);
 
 #[pymethods]
 impl Issue {
@@ -62,15 +62,15 @@ impl Issue {
     }
 }
 
-impl From<redmine::Issue> for Issue {
-    fn from(value: redmine::Issue) -> Self {
+impl From<native::Issue> for Issue {
+    fn from(value: native::Issue) -> Self {
         Self(value)
     }
 }
 
 #[pyclass(module = "bugbite.redmine", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
-pub(super) struct Comment(redmine::Comment);
+pub(super) struct Comment(native::Comment);
 
 #[pymethods]
 impl Comment {
@@ -95,8 +95,8 @@ impl Comment {
     }
 }
 
-impl From<redmine::Comment> for Comment {
-    fn from(value: redmine::Comment) -> Self {
+impl From<native::Comment> for Comment {
+    fn from(value: native::Comment) -> Self {
         Self(value)
     }
 }
