@@ -95,8 +95,7 @@ jobs:
       - name: Build wheel for tests
         env:
           CARGO_TERM_COLOR: always
-          CARGO_TARGET_DIR: ${{ github.workspace }}/target
-        run: uv build --wheel --out-dir dist crates/python
+        run: uvx maturin build --release --out dist -m crates/python/Cargo.toml
 
       - name: Run tests
         env:
@@ -126,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: python-macros-lib
-          path: target/*/deps/libbugbite_python_macros-*.so
+          path: target/**/libbugbite_python_macros-*.so
           if-no-files-found: error
           retention-days: 1
 
@@ -236,7 +235,8 @@ jobs:
           # extract extension module from wheel to inspect coverage data
           unzip -j artifacts/*.whl '*.so' -d artifacts/bin
           # copy macros lib to support tracking it as well
-          cp artifacts/libbugbite_python_macros-*.so artifacts/bin/
+          shopt -s globstar
+          cp artifacts/**/libbugbite_python_macros-*.so artifacts/bin/
 
           # grcov args
           args=(
