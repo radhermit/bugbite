@@ -85,18 +85,23 @@ async def test_from_env(server):
         client = Bugzilla.from_env(server.url)
         await client.create(**kwargs)
 
-    # auth from generic service vars
+    # auth from generic connection vars for unnamed connection
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_BUGZILLA_KEY", "key")
+        mp.setenv("BUGBITE_CONNECTION_KEY", "key")
         client = Bugzilla.from_env(server.url)
         await client.create(**kwargs)
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_BUGZILLA_USER", "user")
-        mp.setenv("BUGBITE_BUGZILLA_PASSWORD", "password")
+        mp.setenv("BUGBITE_CONNECTION_USER", "user")
+        mp.setenv("BUGBITE_CONNECTION_PASSWORD", "password")
         client = Bugzilla.from_env(server.url)
         await client.create(**kwargs)
 
-    # auth from connection specific vars
+    # auth from connection specific vars for named connection
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("BUGBITE_CONNECTION_KEY", "key")
+        client = Bugzilla.from_env(server.url, name="foobar")
+        with pytest.raises(BugbiteError, match="authentication required"):
+            await client.create(**kwargs)
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("BUGBITE_FOOBAR_KEY", "key")
         client = Bugzilla.from_env(server.url, name="foobar")

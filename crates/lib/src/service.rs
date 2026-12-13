@@ -309,6 +309,8 @@ impl Authentication {
         if let Some(value) = name {
             let conn = value.to_ascii_uppercase().replace(['-', '.'], "_");
             self.merge(Self::from_env(&format!("BUGBITE_{conn}"))?);
+        } else {
+            self.merge(Self::from_env("BUGBITE_CONNECTION")?);
         }
 
         Ok(())
