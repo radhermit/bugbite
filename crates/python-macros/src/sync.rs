@@ -126,12 +126,13 @@ pub(crate) fn expand_methods(sync_ident: Path, async_impl: ItemImpl) -> syn::Res
     *sync_impl.self_ty = syn::parse_quote!(#sync_ident);
 
     for item in &mut sync_impl.items {
-        if let ImplItem::Fn(method) = item {
-            if returns_py_bound(method) {
-                transform_async_method(method)?;
-            } else {
-                transform_subclient_factory(method);
-            }
+        let ImplItem::Fn(method) = item else {
+            bail!(item, "#[sync_methods] block must only contain methods");
+        };
+        if returns_py_bound(method) {
+            transform_async_method(method)?;
+        } else {
+            transform_subclient_factory(method);
         }
     }
 
