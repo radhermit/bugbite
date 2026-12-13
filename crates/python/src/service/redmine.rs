@@ -13,15 +13,6 @@ pub(crate) use objects::*;
 #[derive(Debug, PartialEq)]
 pub(crate) struct Redmine(redmine::Redmine);
 
-impl TryFrom<redmine::ServiceBuilder> for Redmine {
-    type Error = PyErr;
-
-    fn try_from(value: redmine::ServiceBuilder) -> Result<Self, Self::Error> {
-        let service = value.build()?;
-        Ok(Self(service))
-    }
-}
-
 #[sync_methods(RedmineSync)]
 #[pymethods]
 impl Redmine {

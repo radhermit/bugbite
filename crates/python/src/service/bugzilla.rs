@@ -13,15 +13,6 @@ pub(crate) use objects::*;
 #[derive(Debug, PartialEq)]
 pub(crate) struct Bugzilla(bugzilla::Bugzilla);
 
-impl TryFrom<bugzilla::ServiceBuilder> for Bugzilla {
-    type Error = PyErr;
-
-    fn try_from(value: bugzilla::ServiceBuilder) -> Result<Self, Self::Error> {
-        let service = value.build()?;
-        Ok(Self(service))
-    }
-}
-
 #[sync_methods(BugzillaSync)]
 #[pymethods]
 impl Bugzilla {
