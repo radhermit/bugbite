@@ -1,7 +1,8 @@
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use bugbite::config;
-use pyo3::exceptions::{PyKeyError, PyValueError};
+use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
 use pyo3::types::{PyIterator, PyList};
 
@@ -32,11 +33,23 @@ impl Config {
     /// Get a service instance using a configured connection name.
     fn service(&self, name: &str) -> PyResult<service::Service> {
         let Some(config) = self.0.services.get(name) else {
-            return Err(PyValueError::new_err(format!("unknown connection: {name}")));
+            return Err(PyKeyError::new_err(name.to_owned()));
         };
 
         let config: service::Config = config.clone().into();
         config.try_into()
+    }
+
+    /// Return a dictionary mapping connection names to instantiated services.
+    fn services(&self) -> PyResult<BTreeMap<String, service::Service>> {
+        self.0
+            .services
+            .iter()
+            .map(|(name, cfg)| {
+                let svc = service::Config::from(cfg.clone()).try_into()?;
+                Ok((name.clone(), svc))
+            })
+            .collect()
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {

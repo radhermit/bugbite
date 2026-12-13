@@ -9,7 +9,8 @@ pub(crate) use objects::*;
 
 /// Asynchronous client for interacting with a Redmine instance.
 #[sync_client(RedmineSync)]
-#[pyclass(module = "bugbite.redmine", frozen)]
+#[pyclass(module = "bugbite.redmine", frozen, eq)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Redmine(redmine::Redmine);
 
 impl TryFrom<redmine::ServiceBuilder> for Redmine {

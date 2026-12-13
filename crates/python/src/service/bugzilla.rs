@@ -9,7 +9,8 @@ pub(crate) use objects::*;
 
 /// Asynchronous client for interacting with a Bugzilla instance.
 #[sync_client(BugzillaSync)]
-#[pyclass(module = "bugbite.bugzilla", frozen)]
+#[pyclass(module = "bugbite.bugzilla", frozen, eq)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Bugzilla(bugzilla::Bugzilla);
 
 impl TryFrom<bugzilla::ServiceBuilder> for Bugzilla {

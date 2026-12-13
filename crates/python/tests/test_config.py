@@ -2,6 +2,7 @@
 
 import pytest
 from bugbite import BugbiteError
+from bugbite.bugzilla import Bugzilla
 from bugbite.config import Config
 
 
@@ -93,3 +94,14 @@ def test_load(tmp_path):
     assert "non-toml" not in config
     assert config["base"] == config["base"]
     assert config["base"] != config["nested"]
+
+
+def test_services():
+    """Test creating service instances from a config."""
+    config = Config.from_env()
+    gcc = config.service("gcc")
+    gentoo = config.service("gentoo")
+    assert gcc != gentoo
+    assert gentoo in config.services().values()
+    assert gentoo == config.services()["gentoo"]
+    assert isinstance(gentoo, Bugzilla)
