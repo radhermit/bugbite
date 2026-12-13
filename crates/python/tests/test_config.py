@@ -20,6 +20,9 @@ def test_load(tmp_path):
     # empty by default
     config = Config()
     assert len(config) == 0
+    assert len(list(config)) == 0
+    with pytest.raises(KeyError):
+        config["nonexistent"]
 
     # load connection from file
     file_path = tmp_path / "conn1.toml"
@@ -30,6 +33,8 @@ def test_load(tmp_path):
     """)
     config.load(file_path)
     assert len(config) == 1
+    assert len(list(config)) == 1
+    assert "file" in config
 
     # duplicate connection
     file_path = tmp_path / "file.toml"
@@ -37,9 +42,11 @@ def test_load(tmp_path):
         [file]
         type = "bugzilla"
         base = "https://url/to/bug/tracker"
+        user = "user@email.com"
     """)
     config.load(file_path)
     assert len(config) == 1
+    assert len(list(config)) == 1
 
     # invalid file target lacking *.toml extension
     file_path = tmp_path / "file"
@@ -57,7 +64,7 @@ def test_load(tmp_path):
     base_conn.write_text("""
         [base]
         type = "bugzilla"
-        base = "https://url/to/bug/tracker"
+        base = "https://url/to/bug/tracker1"
     """)
 
     # files in nested paths are found
@@ -67,7 +74,7 @@ def test_load(tmp_path):
     nested_conn.write_text("""
         [nested]
         type = "bugzilla"
-        base = "https://url/to/bug/tracker"
+        base = "https://url/to/bug/tracker2"
     """)
 
     # nested files lacking *.toml extension are ignored
@@ -81,3 +88,8 @@ def test_load(tmp_path):
     # load connections recursively from dir
     config.load(base_path)
     assert len(config) == 3
+    assert len(list(config)) == 3
+    assert "nested" in config
+    assert "non-toml" not in config
+    assert config["base"] == config["base"]
+    assert config["base"] != config["nested"]

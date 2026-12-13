@@ -26,7 +26,8 @@ impl TryFrom<Config> for Service {
     }
 }
 
-#[pyclass(module = "bugbite.service")]
+#[pyclass(module = "bugbite.service", frozen, eq)]
+#[derive(Debug, PartialEq)]
 pub(super) struct Config(service::Config);
 
 impl From<service::Config> for Config {

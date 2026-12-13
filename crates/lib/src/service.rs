@@ -108,7 +108,7 @@ pub fn validate_connection_name(s: &str) -> crate::Result<&str> {
         .map_err(|_| Error::InvalidValue(format!("invalid connection name: {s:?}")))
 }
 
-#[derive(EnumAsInner, Deserialize, Serialize, Debug, Clone)]
+#[derive(EnumAsInner, Deserialize, Serialize, Debug, Clone, PartialEq)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 pub enum Config {
     Bugzilla(bugzilla::Config),
