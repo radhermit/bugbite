@@ -32,7 +32,7 @@ impl Config {
 
     /// Get a service instance using a configured connection name.
     fn service(&self, name: &str) -> PyResult<service::Service> {
-        let Some(config) = self.0.services.get(name) else {
+        let Some(config) = self.0.services().get(name) else {
             return Err(PyKeyError::new_err(name.to_owned()));
         };
 
@@ -43,7 +43,7 @@ impl Config {
     /// Return a dictionary mapping connection names to instantiated services.
     fn services(&self) -> PyResult<BTreeMap<String, service::Service>> {
         self.0
-            .services
+            .services()
             .iter()
             .map(|(name, cfg)| {
                 let svc = service::Config::from(cfg.clone()).try_into()?;
@@ -55,7 +55,7 @@ impl Config {
     fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {
         let items = self
             .0
-            .services
+            .services()
             .iter()
             .map(|(name, cfg)| (name.clone(), service::Config::from(cfg.clone())));
 
@@ -63,18 +63,18 @@ impl Config {
     }
 
     fn __len__(&self) -> usize {
-        self.0.services.len()
+        self.0.services().len()
     }
 
     fn __contains__(&self, object: &Bound<'_, PyAny>) -> bool {
         object
             .extract::<&str>()
-            .is_ok_and(|name| self.0.services.contains_key(name))
+            .is_ok_and(|name| self.0.services().contains_key(name))
     }
 
     fn __getitem__(&self, object: &Bound<'_, PyAny>) -> PyResult<service::Config> {
         if let Ok(name) = object.extract::<&str>()
-            && let Some(service) = self.0.services.get(name)
+            && let Some(service) = self.0.services().get(name)
         {
             Ok(service.clone().into())
         } else {

@@ -7,6 +7,25 @@ mod request;
 
 pub(crate) use objects::*;
 
+/// Bugzilla service config.
+#[pyclass(module = "bugbite.bugzilla", frozen, eq)]
+#[derive(Debug, PartialEq)]
+pub(crate) struct Config(bugzilla::Config);
+
+impl From<bugzilla::Config> for Config {
+    fn from(value: bugzilla::Config) -> Self {
+        Self(value)
+    }
+}
+
+impl TryFrom<Config> for Bugzilla {
+    type Error = PyErr;
+
+    fn try_from(config: Config) -> Result<Self, Self::Error> {
+        Ok(Self(config.0.try_into()?))
+    }
+}
+
 /// Asynchronous client for interacting with a Bugzilla instance.
 #[sync_client(BugzillaSync)]
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
@@ -71,6 +90,11 @@ impl Bugzilla {
 
         let service = builder.from_env()?.build()?;
         Ok(Self(service))
+    }
+
+    #[getter]
+    fn config(&self) -> Config {
+        self.0.config().clone().into()
     }
 
     #[getter]

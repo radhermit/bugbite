@@ -7,6 +7,25 @@ mod request;
 
 pub(crate) use objects::*;
 
+/// Redmine service config.
+#[pyclass(module = "bugbite.redmine", frozen, eq)]
+#[derive(Debug, PartialEq)]
+pub(crate) struct Config(redmine::Config);
+
+impl From<redmine::Config> for Config {
+    fn from(value: redmine::Config) -> Self {
+        Self(value)
+    }
+}
+
+impl TryFrom<Config> for Redmine {
+    type Error = PyErr;
+
+    fn try_from(config: Config) -> Result<Self, Self::Error> {
+        Ok(Self(config.0.try_into()?))
+    }
+}
+
 /// Asynchronous client for interacting with a Redmine instance.
 #[sync_client(RedmineSync)]
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
@@ -57,6 +76,11 @@ impl Redmine {
 
         let service = builder.from_env()?.build()?;
         Ok(Self(service))
+    }
+
+    #[getter]
+    fn config(&self) -> Config {
+        self.0.config().clone().into()
     }
 
     #[getter]

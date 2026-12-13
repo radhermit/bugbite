@@ -103,7 +103,7 @@ pub struct Config {
 
     /// Registered service connections.
     #[serde(skip)]
-    pub services: BTreeMap<String, service::Config>,
+    services: BTreeMap<String, service::Config>,
 
     /// Flag to control loading settings from the environment.
     #[serde(skip)]
@@ -133,13 +133,19 @@ impl Config {
     /// Load the bundled service definitions into this configuration.
     fn load_bundled(&mut self) -> &mut Self {
         for f in BUNDLED_SERVICES.files() {
-            let mut config = toml::from_str(
+            let mut services = toml::from_str(
                 f.contents_utf8()
                     .expect("bundled service TOML must be UTF-8"),
             )
             .expect("bundled service TOML must be valid");
-            self.services.append(&mut config);
+            self.services.append(&mut services);
         }
+
+        // set connection names in configs
+        for (name, config) in &mut self.services {
+            config.set_name(name);
+        }
+
         self
     }
 
@@ -207,12 +213,13 @@ impl Config {
                 }
 
                 // layer new connection settings on top of any existing ones
-                let config = builder
+                let mut config: service::Config = builder
                     .add_source(config::Config::try_from(&fields).map_err(err)?)
                     .build()
                     .and_then(|c| c.try_deserialize())
                     .map_err(err)?;
 
+                config.set_name(&name);
                 self.services.insert(name, config);
             }
         }
@@ -276,6 +283,11 @@ impl Config {
                 .and_then(|connection| self.services.get(connection))
                 .map(|config| config.kind())
         })
+    }
+
+    /// Return the mapping of registered service connections.
+    pub fn services(&self) -> &BTreeMap<String, service::Config> {
+        &self.services
     }
 }
 

@@ -14,38 +14,29 @@ impl TryFrom<Config> for Service {
     type Error = PyErr;
 
     fn try_from(config: Config) -> Result<Self, Self::Error> {
-        use service::ServiceKind::*;
-        let url = config.base_url();
-        let name = None;
+        let service = match config {
+            Config::Bugzilla(config) => Self::Bugzilla(config.try_into()?),
+            Config::Redmine(config) => Self::Redmine(config.try_into()?),
+        };
 
-        match config.kind() {
-            Bugzilla => bugzilla::Bugzilla::from_env(url, name).map(Self::Bugzilla),
-            Github => todo!(),
-            Redmine => redmine::Redmine::from_env(url, name).map(Self::Redmine),
-        }
+        Ok(service)
     }
 }
 
-#[pyclass(module = "bugbite.service", frozen, eq)]
-#[derive(Debug, PartialEq)]
-pub(super) struct Config(service::Config);
+#[derive(IntoPyObject)]
+pub(crate) enum Config {
+    Bugzilla(bugzilla::Config),
+    Redmine(redmine::Config),
+}
 
 impl From<service::Config> for Config {
     fn from(value: service::Config) -> Self {
-        Self(value)
-    }
-}
-
-#[pymethods]
-impl Config {
-    #[getter]
-    fn base_url(&self) -> &str {
-        self.0.base_url().as_str()
-    }
-
-    #[getter]
-    fn kind(&self) -> service::ServiceKind {
-        self.0.kind()
+        use service::Config::*;
+        match value {
+            Bugzilla(config) => Self::Bugzilla(config.into()),
+            Redmine(config) => Self::Redmine(config.into()),
+            Github(_) => todo!(),
+        }
     }
 }
 
@@ -53,9 +44,6 @@ impl Config {
 #[pyo3(name = "service")]
 pub(crate) mod ext {
     use super::*;
-
-    #[pymodule_export]
-    use self::Config;
 
     #[pymodule_init]
     fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {

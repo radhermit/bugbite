@@ -152,6 +152,15 @@ impl Config {
             Self::Redmine(_) => ServiceKind::Redmine,
         }
     }
+
+    /// Set the connection name of the config.
+    pub(crate) fn set_name(&mut self, name: &str) {
+        match self {
+            Self::Bugzilla(config) => config.name = Some(name.into()),
+            Self::Github(config) => config.name = Some(name.into()),
+            Self::Redmine(config) => config.name = Some(name.into()),
+        }
+    }
 }
 
 /// Proxy configuration for an HTTP client.
