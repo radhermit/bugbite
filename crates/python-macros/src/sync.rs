@@ -197,19 +197,12 @@ fn transform_async_method(method: &mut ImplItemFn) -> syn::Result<()> {
 /// If a synchronous method returns a `*Client` sub-client (e.g. `CommentClient`),
 /// rewrite its return type to `*ClientSync` and construct `#sync_type(self.0.clone())`.
 fn transform_subclient_factory(method: &mut syn::ImplItemFn) {
-    let syn::ReturnType::Type(_, ty) = &mut method.sig.output else {
-        return;
-    };
-    let syn::Type::Path(type_path) = ty.as_mut() else {
-        return;
-    };
-    let Some(last_seg) = type_path.path.segments.last_mut() else {
-        return;
-    };
-
-    let name = last_seg.ident.to_string();
-    if name.ends_with("Client") {
-        last_seg.ident = syn::Ident::new(&format!("{name}Sync"), last_seg.ident.span());
+    if let syn::ReturnType::Type(_, ty) = &mut method.sig.output
+        && let syn::Type::Path(type_path) = ty.as_mut()
+        && let Some(last_seg) = type_path.path.segments.last_mut()
+        && last_seg.ident.to_string().ends_with("Client")
+    {
+        last_seg.ident = syn::Ident::new(&format!("{}Sync", last_seg.ident), last_seg.ident.span());
         let sync_type = type_path.clone();
         method.block = syn::parse_quote!({
             #sync_type(self.0.clone())
