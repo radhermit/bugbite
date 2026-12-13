@@ -120,9 +120,7 @@ impl ServiceBuilder {
 
     /// Populate unset authentication fields from environment variables.
     pub fn from_env(mut self) -> crate::Result<Self> {
-        self.config
-            .auth
-            .merge_env(ServiceKind::Bugzilla, self.config.name.as_deref())?;
+        self.config.auth.merge_env(self.config.name.as_deref())?;
         Ok(self)
     }
 

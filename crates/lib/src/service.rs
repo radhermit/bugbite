@@ -218,9 +218,6 @@ impl From<Proxy> for String {
 }
 
 /// Configuration parameters for building an HTTP client.
-///
-/// `None` fields stay unset so layered configs can merge cleanly, falling back
-/// to client defaults when still unset.
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct ClientParameters {
     /// Path to an additional root CA certificate.
@@ -300,23 +297,19 @@ pub struct Authentication {
 
 impl Authentication {
     /// Load authentication fields from `<PREFIX>_*` environment variables.
-    pub fn from_env(prefix: &str) -> crate::Result<Self> {
-        let auth = config::Config::builder()
+    fn from_env(prefix: &str) -> crate::Result<Self> {
+        Ok(config::Config::builder()
             .add_source(config::Environment::with_prefix(prefix).ignore_empty(true))
             .build()?
-            .try_deserialize()?;
-        Ok(auth)
+            .try_deserialize()?)
     }
 
-    /// Populate unset fields from `BUGBITE_<NAME>_*` and `BUGBITE_<SERVICE>_*` env vars.
-    pub fn merge_env(&mut self, service: ServiceKind, name: Option<&str>) -> crate::Result<()> {
+    /// Populate unset fields from `BUGBITE_<CONNECTION>_*` env vars.
+    pub(crate) fn merge_env(&mut self, name: Option<&str>) -> crate::Result<()> {
         if let Some(value) = name {
             let conn = value.to_ascii_uppercase().replace(['-', '.'], "_");
             self.merge(Self::from_env(&format!("BUGBITE_{conn}"))?);
         }
-
-        let service = service.as_ref().to_ascii_uppercase().replace('-', "_");
-        self.merge(Self::from_env(&format!("BUGBITE_{service}"))?);
 
         Ok(())
     }
