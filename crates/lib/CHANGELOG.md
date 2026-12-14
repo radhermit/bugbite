@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.0.18 - 2026-12-13
+
+### Added
+
+- bugzilla: Add comment_get() support to fetch comments by ID.
+- Merge user service config settings over existing connections.
+- Support ignoring system proxy settings.
+
+### Changed
+
+- Use connection name header for configs instead of a `name` field.
+- Rework environment variable support to only support `BUGBITE_<CONNECTION>_*`
+  for named connections and `BUGBITE_CONNECTION_*` for unnamed. In addition,
+  connection names are limited to matching `[a-z][a-z0-9]*(-[a-z0-9]+)*` to
+  simplify environment variable conversion.
+
+### Fixed
+
+- bugzilla: Skip custom fields using unset values when deserializing.
+
 ## 0.0.17
 
 ### Fixed
