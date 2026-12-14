@@ -43,8 +43,8 @@ enum-as-inner = "0.7.0"
 futures-util = "0.3.34"
 include_dir = "0.7.4"
 infer = "0.22.0"
-indexmap = { version = "2.14.2", features = ["serde"] }
-itertools = "0.15.0"
+indexmap = { version = "2.15.0", features = ["serde"] }
+itertools = "0.16.0"
 jiff = { version = "1.1.1", features = ["serde"] }
 ordered-multimap = "0.7.3"
 regex = "1.13.2"
@@ -60,7 +60,7 @@ tokio = { version = "1.54.2", features = ["full"] }
 toml = "1.2.3"
 tracing = "0.1.44"
 url = { version = "2.5.9", features = ["serde"] }
-walkdir = "3.1.0"
+walkdir = "3.1.1"
 winnow = "1.0.5"
 
 # used for output support
