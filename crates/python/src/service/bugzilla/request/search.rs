@@ -1,6 +1,6 @@
 use bugbite::service::bugzilla::search;
 use bugbite::traits::{Merge, RequestTemplate};
-use bugbite_python_macros::{PyStreamIter, sync_methods};
+use bugbite_python_macros::{pystream, sync_methods};
 use indexmap::IndexMap;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
@@ -74,8 +74,8 @@ impl Merge<Params> for search::Parameters {
 /// Streaming iterator yielding matching bugs from a Bugzilla search query.
 ///
 /// Supports both asynchronous (`async for`) and synchronous (`for`) iteration.
+#[pystream(Bug)]
 #[pyclass(module = "bugbite.bugzilla", frozen)]
-#[derive(PyStreamIter)]
 pub(crate) struct SearchIter(PyStream<Bug>);
 
 #[sync_methods(BugzillaSync)]

@@ -1,17 +1,16 @@
-//! Code generation for the [`PyStreamIter`](crate::derive_py_stream_iter) derive macro.
+//! Code generation for the [`pystream`](crate::pystream) attribute macro.
 
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Data, DeriveInput, Fields, GenericArgument, PathArguments, Result, Type};
+use syn::{DeriveInput, Type};
 
-use crate::macros::bail;
-
-/// Expand a [`DeriveInput`] into `new` and `#[pymethods]` sync/async iterator implementations.
-pub(crate) fn expand(input: DeriveInput) -> Result<TokenStream> {
+/// Expand a [`DeriveInput`] into the original struct plus `new` and `#[pymethods]` iterator impls.
+pub(crate) fn expand(input: DeriveInput, item_ty: Type) -> TokenStream {
     let name = &input.ident;
-    let item_ty = extract_stream_item_type(&input)?;
 
-    Ok(quote! {
+    quote! {
+        #input
+
         impl #name {
             /// Create a new iterator wrapping the given async stream.
             pub(crate) fn new<S, U, E>(stream: S) -> Self
@@ -72,9 +71,9 @@ pub(crate) fn expand(input: DeriveInput) -> Result<TokenStream> {
             fn __aexit__<'py>(
                 &self,
                 py: ::pyo3::Python<'py>,
-                _exc_type: &::pyo3::Bound<'py, ::pyo3::PyAny>,
-                _exc_val: &::pyo3::Bound<'py, ::pyo3::PyAny>,
-                _exc_tb: &::pyo3::Bound<'py, ::pyo3::PyAny>,
+                _exc_type: &::pyo3::Bound<'_, ::pyo3::PyAny>,
+                _exc_val: &::pyo3::Bound<'_, ::pyo3::PyAny>,
+                _exc_tb: &::pyo3::Bound<'_, ::pyo3::PyAny>,
             ) -> ::pyo3::PyResult<::pyo3::Bound<'py, ::pyo3::PyAny>> {
                 self.0.aclose(py)
             }
@@ -92,24 +91,5 @@ pub(crate) fn expand(input: DeriveInput) -> Result<TokenStream> {
                 self.0.aclose(py)
             }
         }
-    })
-}
-
-/// Extract the inner item type `T` from a single-field tuple struct wrapping `PyStream<T>`.
-fn extract_stream_item_type(input: &DeriveInput) -> Result<&Type> {
-    if let Data::Struct(data_struct) = &input.data
-        && let Fields::Unnamed(fields) = &data_struct.fields
-        && fields.unnamed.len() == 1
-        && let Some(field) = fields.unnamed.first()
-        && let Type::Path(type_path) = &field.ty
-        && let Some(segment) = type_path.path.segments.last()
-        && segment.ident == "PyStream"
-        && let PathArguments::AngleBracketed(args) = &segment.arguments
-        && args.args.len() == 1
-        && let Some(GenericArgument::Type(ty)) = args.args.first()
-    {
-        return Ok(ty);
     }
-
-    bail!(input, "PyStreamIter requires a PyStream<T> tuple struct");
 }

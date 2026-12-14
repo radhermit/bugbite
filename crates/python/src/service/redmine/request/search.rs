@@ -1,6 +1,6 @@
 use bugbite::service::redmine::search;
 use bugbite::traits::{Merge, RequestTemplate};
-use bugbite_python_macros::{PyStreamIter, sync_methods};
+use bugbite_python_macros::{pystream, sync_methods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
@@ -58,8 +58,8 @@ impl Merge<Params> for search::Parameters {
 /// Streaming iterator yielding matching issues from a Redmine search query.
 ///
 /// Supports both asynchronous (`async for`) and synchronous (`for`) iteration.
+#[pystream(Issue)]
 #[pyclass(module = "bugbite.redmine", frozen)]
-#[derive(PyStreamIter)]
 pub(crate) struct SearchIter(PyStream<Issue>);
 
 #[sync_methods(RedmineSync)]
