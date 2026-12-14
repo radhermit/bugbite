@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "bugbite"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "assert_cmd",
  "async-stream",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "bugbite-cli"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "anyhow",
  "bugbite",
@@ -397,7 +397,7 @@ dependencies = [
 
 [[package]]
 name = "bugbite-python"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "bugbite",
  "bugbite-python-macros",

@@ -1,6 +1,6 @@
 [package]
 name = "bugbite-python"
-version = "0.0.1"
+version = "0.0.2"
 description = "Python bindings for bugbite"
 documentation = "https://github.com/radhermit/bugbite"
 repository = "https://github.com/radhermit/bugbite"
@@ -19,7 +19,7 @@ name = "bugbite"
 crate-type = ["cdylib"]
 
 [dependencies]
-bugbite = { path = "../lib", version = "0.0.17", features = ["output", "python"] }
+bugbite = { path = "../lib", version = "0.0.18", features = ["output", "python"] }
 bugbite-python-macros = { path = "../python-macros", version = "0.0.1" }
 derive_more = { version = "2.1.1", features = ["full"] }
 futures-util = "0.3.34"
