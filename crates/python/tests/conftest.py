@@ -7,6 +7,7 @@ import string
 from pathlib import Path
 
 import pytest
+from bugbite.config import Config
 from pytest_httpserver import HTTPServer
 
 # TODO: dynamically create this list by exposing ServiceKind in bindings
@@ -56,12 +57,20 @@ def random_string():
 
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
+    """Fixture for the repository root path."""
     return Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture(scope="session")
 def testdata_dir(repo_root: Path) -> Path:
+    """Fixture for the testdata directory path."""
     return repo_root / "testdata"
+
+
+@pytest.fixture
+def test_config(testdata_dir: Path) -> Config:
+    """Fixture for the bundled test config instance."""
+    return Config(testdata_dir / "config")
 
 
 class MockServer:
