@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use camino::{Utf8Path, Utf8PathBuf};
 use include_dir::{Dir, include_dir};
@@ -19,7 +19,7 @@ static BUNDLED_SERVICES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/services");
 /// Builder for a [`Config`].
 #[derive(Debug, Default)]
 pub struct ConfigBuilder {
-    dir: Option<Utf8PathBuf>,
+    dir: Option<PathBuf>,
     bundled: bool,
     env: bool,
     paths: Vec<Utf8PathBuf>,
@@ -27,7 +27,7 @@ pub struct ConfigBuilder {
 
 impl ConfigBuilder {
     /// Load `bugbite.toml` and `services/` from `dir`.
-    pub fn dir<P: AsRef<Utf8Path>>(mut self, dir: P) -> Self {
+    pub fn dir<P: AsRef<Path>>(mut self, dir: P) -> Self {
         self.dir = Some(dir.as_ref().to_owned());
         self
     }
@@ -56,7 +56,7 @@ impl ConfigBuilder {
 
         if let Some(dir) = &self.dir {
             let path = dir.join("bugbite.toml");
-            builder = builder.add_source(config::File::from(path.as_std_path()).required(false));
+            builder = builder.add_source(config::File::from(path.as_path()).required(false));
         }
 
         if self.env {
