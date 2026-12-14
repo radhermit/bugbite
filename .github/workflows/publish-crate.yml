@@ -2,7 +2,9 @@ name: publish-crate
 
 on:
   push:
-    tags: ['**']
+    tags:
+      - 'bugbite-[0-9]*'
+      - 'bugbite-cli-[0-9]*'
     branches: ['**']
     paths:
       - ".github/workflows/publish-crate.yml"
