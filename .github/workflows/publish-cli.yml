@@ -126,7 +126,7 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: source
+        name: release-source
         path: ${{ env.PKG }}.tar.xz
         if-no-files-found: error
         retention-days: 1
