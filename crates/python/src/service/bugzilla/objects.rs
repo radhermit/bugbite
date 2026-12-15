@@ -101,6 +101,11 @@ impl Bug {
     }
 
     #[getter]
+    fn qa_contact(&self) -> Option<&str> {
+        self.0.qa_contact.as_deref()
+    }
+
+    #[getter]
     fn severity(&self) -> Option<&str> {
         self.0.severity.as_deref()
     }

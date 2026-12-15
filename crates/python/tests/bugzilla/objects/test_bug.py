@@ -14,7 +14,7 @@ async def test_eq(server, client):
 
 
 async def test_attrs(server, client):
-    server.respond_one(200, "bugzilla/get/single-bug.json")
+    server.respond_one(200, "bugzilla/get/all-fields.json")
     (bug,) = await client.get(1)
     attrs = bug.to_dict()
     assert attrs == {
@@ -23,14 +23,24 @@ async def test_attrs(server, client):
             "alias",
         ],
         "assigned_to": "assignee",
+        "blocks": [1234],
         "creator": "person",
         "created": "2024-03-13T14:02:53Z",
+        "depends_on": [2345],
+        "duplicate_of": 3456,
+        "groups": ["group1", "group2"],
+        "keywords": ["kw1", "kw2"],
+        "qa_contact": "qa@bugbite.bugbite",
         "updated": "2024-03-15T22:31:48Z",
         "summary": "new summary",
         "status": "CONFIRMED",
         "whiteboard": "whiteboard",
         "product": "product",
         "component": "component",
+        "resolution": "FIXED",
+        "target": "1.0",
+        "url": "https://github.com/radhermit/bugbite",
+        "version": "1.0",
         "platform": "All",
         "op_sys": "Linux",
         "priority": "High",

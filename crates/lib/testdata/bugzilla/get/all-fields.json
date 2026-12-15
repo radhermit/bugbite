@@ -1,0 +1,74 @@
+{
+  "bugs": [
+    {
+      "alias": [
+        "alias"
+      ],
+      "assigned_to": "assignee",
+      "assigned_to_detail": {
+        "email": "email",
+        "id": 5643,
+        "name": "person",
+        "real_name": "A Person"
+      },
+      "blocks": [1234],
+      "cc": [
+        "person1",
+        "person2"
+      ],
+      "cc_detail": [
+        {
+          "email": "person1",
+          "id": 54345,
+          "name": "person1",
+          "real_name": "Person 1"
+        },
+        {
+          "email": "person2",
+          "id": 54321,
+          "name": "person2",
+          "real_name": "Person 2"
+        }
+      ],
+      "classification": "Unclassified",
+      "component": "component",
+      "creation_time": "2024-03-13T14:02:53Z",
+      "creator": "person",
+      "creator_detail": {
+        "email": "email",
+        "id": 12429,
+        "name": "person",
+        "real_name": "A Person"
+      },
+      "deadline": null,
+      "depends_on": [2345],
+      "dupe_of": 3456,
+      "flags": [],
+      "groups": ["group1", "group2"],
+      "id": 1,
+      "is_cc_accessible": true,
+      "is_confirmed": true,
+      "is_creator_accessible": true,
+      "is_open": true,
+      "keywords": ["kw1", "kw2"],
+      "last_change_time": "2024-03-15T22:31:48Z",
+      "op_sys": "Linux",
+      "platform": "All",
+      "priority": "High",
+      "product": "product",
+      "qa_contact": "qa@bugbite.bugbite",
+      "resolution": "FIXED",
+      "see_also": [
+        "https://github.com/radhermit/bugbite/issues/1",
+        "https://github.com/radhermit/bugbite/issues/2"
+      ],
+      "severity": "normal",
+      "status": "CONFIRMED",
+      "summary": "new summary",
+      "target_milestone": "1.0",
+      "url": "https://github.com/radhermit/bugbite",
+      "version": "1.0",
+      "whiteboard": "whiteboard"
+    }
+  ]
+}
