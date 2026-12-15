@@ -1,74 +1,74 @@
 {
   "bugs": [
     {
-      "is_cc_accessible": true,
-      "whiteboard": "whiteboard",
-      "creator_detail": {
-        "name": "person",
-        "email": "email",
-        "id": 12429,
-        "real_name": "A Person"
-      },
-      "id": 1,
-      "resolution": "",
       "alias": [
         "alias"
       ],
-      "summary": "new summary",
-      "product": "product",
-      "url": "",
-      "severity": "normal",
-      "is_open": true,
-      "assigned_to_detail": {
-        "real_name": "A Person",
-        "id": 5643,
-        "email": "email",
-        "name": "person"
-      },
-      "platform": "All",
       "assigned_to": "assignee",
-      "version": "unspecified",
-      "op_sys": "Linux",
-      "status": "CONFIRMED",
-      "creation_time": "2024-03-13T14:02:53Z",
+      "assigned_to_detail": {
+        "email": "email",
+        "id": 5643,
+        "name": "person",
+        "real_name": "A Person"
+      },
       "blocks": [],
-      "creator": "person",
-      "keywords": [],
-      "priority": "High",
-      "depends_on": [],
-      "classification": "Unclassified",
       "cc": [
         "person1",
         "person2"
       ],
-      "qa_contact": "",
-      "component": "component",
-      "flags": [],
-      "target_milestone": "---",
-      "is_confirmed": true,
-      "last_change_time": "2024-03-15T22:31:48Z",
-      "see_also": [
-        "https://github.com/radhermit/bugbite/issues/1",
-        "https://github.com/radhermit/bugbite/issues/2"
-      ],
-      "groups": [],
       "cc_detail": [
         {
-          "name": "person1",
           "email": "person1",
           "id": 54345,
+          "name": "person1",
           "real_name": "Person 1"
         },
         {
-          "id": 54321,
           "email": "person2",
+          "id": 54321,
           "name": "person2",
           "real_name": "Person 2"
         }
       ],
-      "is_creator_accessible": true,
+      "classification": "Unclassified",
+      "component": "component",
+      "creation_time": "2024-03-13T14:02:53Z",
+      "creator": "person",
+      "creator_detail": {
+        "email": "email",
+        "id": 12429,
+        "name": "person",
+        "real_name": "A Person"
+      },
+      "deadline": null,
+      "depends_on": [],
       "dupe_of": null,
-      "deadline": null
+      "flags": [],
+      "groups": [],
+      "id": 1,
+      "is_cc_accessible": true,
+      "is_confirmed": true,
+      "is_creator_accessible": true,
+      "is_open": true,
+      "keywords": [],
+      "last_change_time": "2024-03-15T22:31:48Z",
+      "op_sys": "Linux",
+      "platform": "All",
+      "priority": "High",
+      "product": "product",
+      "qa_contact": "",
+      "resolution": "",
+      "see_also": [
+        "https://github.com/radhermit/bugbite/issues/1",
+        "https://github.com/radhermit/bugbite/issues/2"
+      ],
+      "severity": "normal",
+      "status": "CONFIRMED",
+      "summary": "new summary",
+      "target_milestone": "---",
+      "url": "",
+      "version": "unspecified",
+      "whiteboard": "whiteboard"
     }
   ]
 }
