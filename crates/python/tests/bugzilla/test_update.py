@@ -9,7 +9,7 @@ from bugbite.bugzilla import FieldChange
 
 
 async def test_no_ids(client):
-    with pytest.raises(BugbiteError, match="no IDs specified"):
+    with pytest.raises(TypeError):
         await client.update()
 
 

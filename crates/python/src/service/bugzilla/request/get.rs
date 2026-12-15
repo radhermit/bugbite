@@ -3,7 +3,7 @@ use bugbite_python_macros::sync_methods;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, Variadic};
+use crate::args::{ItemId, OneOrMany};
 use crate::service::bugzilla::Bug;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
@@ -13,17 +13,17 @@ impl Bugzilla {
     /// Fetch one or more bugs by ID or alias.
     ///
     /// Args:
-    ///     *ids (int | str | list[int | str]): Bug ID(s) or alias(es) to retrieve.
+    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to retrieve.
     ///     comments (bool, optional): Include bug comments in the response. Defaults to ``False``.
     ///     history (bool, optional): Include bug change history in the response. Defaults to ``False``.
     ///
     /// Returns:
     ///     list[Bug]: Matching bug objects.
-    #[pyo3(signature = (*ids, comments=false, history=false))]
+    #[pyo3(signature = (ids, *, comments=false, history=false))]
     fn get<'py>(
         &self,
         py: Python<'py>,
-        ids: Variadic<ItemId>,
+        ids: OneOrMany<ItemId>,
         comments: bool,
         history: bool,
     ) -> PyResult<Bound<'py, PyAny>> {

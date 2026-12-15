@@ -11,7 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDateTime, PyDict, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany, Strings, Variadic};
+use crate::args::{ItemId, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
@@ -278,6 +278,7 @@ impl Bugzilla {
     /// Update bug(s).
     ///
     /// Args:
+    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to update.
     ///     alias (str | list[str], optional): Unique alias or sequence of aliases for the bug.
     ///     assignee (str, optional): Login name of the user to assign the bug to.
     ///     blocks (int | list[int], optional): Bug ID(s) that this bug blocks.
@@ -309,11 +310,11 @@ impl Bugzilla {
     ///
     /// Returns:
     ///     int: The newly created bug ID.
-    #[pyo3(signature = (*ids, **kwargs))]
+    #[pyo3(signature = (ids, *, **kwargs))]
     fn update<'py>(
         &self,
         py: Python<'py>,
-        ids: Variadic<ItemId>,
+        ids: OneOrMany<ItemId>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut kwargs = Kwargs::try_from(kwargs)?;

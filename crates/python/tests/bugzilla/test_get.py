@@ -5,7 +5,7 @@ from bugbite import BugbiteError
 
 
 async def test_no_ids(client):
-    with pytest.raises(BugbiteError, match="no IDs specified"):
+    with pytest.raises(TypeError):
         await client.get()
 
 
