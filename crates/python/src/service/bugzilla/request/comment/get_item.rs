@@ -5,11 +5,10 @@ use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemId, OneOrMany};
 use crate::service::bugzilla::Comment;
-use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
-#[sync_methods(BugzillaSync)]
+#[sync_methods(super::CommentClientSync)]
 #[pymethods]
-impl Bugzilla {
+impl super::CommentClient {
     /// Retrieve comments for one or more bugs.
     ///
     /// Args:

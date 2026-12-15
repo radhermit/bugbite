@@ -186,7 +186,7 @@ impl From<native::Bug> for Bug {
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display)]
+#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
 pub(crate) struct Comment(native::Comment);
 
 #[pymethods]
@@ -229,6 +229,11 @@ impl Comment {
     #[getter]
     fn is_private(&self) -> bool {
         self.0.is_private
+    }
+
+    #[getter]
+    fn tags(&self) -> FrozenSet<&IndexSet<String>> {
+        FrozenSet(&self.0.tags)
     }
 }
 

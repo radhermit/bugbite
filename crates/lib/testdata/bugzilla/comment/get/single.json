@@ -1,0 +1,17 @@
+{
+  "bugs": {},
+  "comments": {
+    "123": {
+      "attachment_id": null,
+      "bug_id": 1,
+      "count": 3,
+      "creation_time": "2010-04-21T21:28:20Z",
+      "creator": "user1@bugbite.test",
+      "id": 123,
+      "is_private": false,
+      "tags": [],
+      "text": "test",
+      "time": "2010-04-21T21:28:20Z"
+    }
+  }
+}

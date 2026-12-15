@@ -100,7 +100,7 @@ class MockServer:
     ) -> None:
         """Register a permanent or oneshot response handler for a given target."""
         path = self._testdata_dir / path_or_data
-        payload = path.read_text() if path.exists() else path_or_data
+        payload = path.read_text() if os.path.sep in path_or_data else path_or_data
 
         expect = (
             self._httpserver.expect_oneshot_request
