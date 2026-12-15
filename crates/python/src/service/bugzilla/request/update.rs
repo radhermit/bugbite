@@ -1,12 +1,9 @@
-use std::str::FromStr;
-
 use bugbite::service::bugzilla::update as native;
 use bugbite::traits::{Merge, RequestSend, RequestTemplate};
 use bugbite_python_macros::sync_methods;
 use derive_more::Display;
 use indexmap::IndexMap;
 use jiff::{Timestamp, tz::TimeZone};
-use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDateTime, PyDict, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
@@ -14,6 +11,7 @@ use pyo3_async_runtimes::tokio::future_into_py;
 use crate::args::{ItemId, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
+use crate::types::SetChange;
 
 struct Params {
     alias: Option<OneOrMany<SetChange<String>>>,
@@ -80,55 +78,6 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
         kw.ensure_empty()?;
 
         Ok(params)
-    }
-}
-
-#[derive(Debug, Clone)]
-struct SetChange<T>(native::SetChange<T>);
-
-impl<T> From<SetChange<T>> for native::SetChange<T> {
-    fn from(val: SetChange<T>) -> Self {
-        val.0
-    }
-}
-
-impl<'a, 'py, T> FromPyObject<'a, 'py> for SetChange<T>
-where
-    T: FromStr + FromPyObjectOwned<'py>,
-    T::Err: std::fmt::Display,
-{
-    type Error = PyErr;
-
-    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> Result<Self, Self::Error> {
-        // 1. If the Python value is a string, check for '+', '-', or '=' prefixes
-        if let Ok(s) = obj.extract::<String>() {
-            let change = if let Some(rest) = s.strip_prefix('+') {
-                let val = rest
-                    .parse::<T>()
-                    .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                native::SetChange::Add(val)
-            } else if let Some(rest) = s.strip_prefix('-') {
-                let val = rest
-                    .parse::<T>()
-                    .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                native::SetChange::Remove(val)
-            } else if let Some(rest) = s.strip_prefix('=') {
-                let val = rest
-                    .parse::<T>()
-                    .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                native::SetChange::Set(val)
-            } else {
-                let val = s
-                    .parse::<T>()
-                    .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                native::SetChange::Set(val)
-            };
-            return Ok(SetChange(change));
-        }
-
-        // 2. Otherwise (e.g. a Python `int` passed for `SetChange<u64>`), extract `T` directly as `Set`
-        let val = obj.extract::<T>().map_err(Into::into)?;
-        Ok(SetChange(native::SetChange::Set(val)))
     }
 }
 

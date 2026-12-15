@@ -69,3 +69,33 @@ impl<T: Eq> From<RangeOrValue<T>> for native::RangeOrValue<T> {
         val.0
     }
 }
+
+#[derive(Debug, Clone)]
+pub(crate) struct SetChange<T>(native::SetChange<T>);
+
+impl<T> From<SetChange<T>> for native::SetChange<T> {
+    fn from(val: SetChange<T>) -> Self {
+        val.0
+    }
+}
+
+impl<'a, 'py, T> FromPyObject<'a, 'py> for SetChange<T>
+where
+    T: FromStr + FromPyObjectOwned<'py>,
+    T::Err: std::error::Error + Send + Sync + 'static,
+{
+    type Error = PyErr;
+
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> Result<Self, Self::Error> {
+        // parse string values
+        if let Ok(s) = obj.extract::<String>() {
+            let change = native::SetChange::from_str(&s)
+                .map_err(|e| PyValueError::new_err(e.to_string()))?;
+            return Ok(SetChange(change));
+        }
+
+        // non-string values directly map to `Set`
+        let val = obj.extract::<T>().map_err(Into::into)?;
+        Ok(SetChange(native::SetChange::Set(val)))
+    }
+}
