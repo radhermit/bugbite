@@ -5,16 +5,16 @@ from datetime import datetime
 from bugbite.bugzilla import Comment
 
 
-async def test_eq(server, client):
-    server.respond_every(200, "bugzilla/comment/get/single.json")
+async def test_eq(server, client, testdata_dir):
+    server.respond_every(200, testdata_dir / "bugzilla/comment/get/single.json")
     (comment1,) = await client.comment.get(1)
     (comment2,) = await client.comment.get(1)
     assert comment1 is not comment2
     assert comment1 == comment2
 
 
-async def test_attrs(server, client):
-    server.respond_one(200, "bugzilla/comment/get/single.json")
+async def test_attrs(server, client, testdata_dir):
+    server.respond_one(200, testdata_dir / "bugzilla/comment/get/single.json")
     (comment,) = await client.comment.get(1)
     attrs = comment.to_dict()
     assert attrs == {

@@ -38,8 +38,8 @@ async def test_unexpected_kwargs(server, client):
         await client.create(kwargs="")
 
 
-async def test_create(server, client_with_auth):
+async def test_create(server, client_with_auth, testdata_dir):
     kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
-    server.respond_one(200, "bugzilla/create/creation.json")
+    server.respond_one(200, testdata_dir / "bugzilla/create/creation.json")
     id = await client_with_auth.create(**kwargs)
     assert id == 123

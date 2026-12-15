@@ -5,16 +5,16 @@ from datetime import datetime
 from bugbite.bugzilla import Bug
 
 
-async def test_eq(server, client):
-    server.respond_every(200, "bugzilla/get/single-bug.json")
+async def test_eq(server, client, testdata_dir):
+    server.respond_every(200, testdata_dir / "bugzilla/get/single-bug.json")
     (bug_a,) = await client.get(1)
     (bug_b,) = await client.get(1)
     assert bug_a is not bug_b
     assert bug_a == bug_b
 
 
-async def test_attrs(server, client):
-    server.respond_one(200, "bugzilla/get/all-fields.json")
+async def test_attrs(server, client, testdata_dir):
+    server.respond_one(200, testdata_dir / "bugzilla/get/all-fields.json")
     (bug,) = await client.get(1)
     attrs = bug.to_dict()
     assert attrs == {

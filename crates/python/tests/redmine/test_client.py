@@ -20,23 +20,23 @@ def test_client_repr(cls):
     assert str(client) == "redmine -- https://foo.bar/"
 
 
-async def test_async_context_manager(server):
-    server.respond_one(200, "redmine/get/single.json")
+async def test_async_context_manager(server, testdata_dir):
+    server.respond_one(200, testdata_dir / "redmine/get/single.json")
     async with Redmine(server.url) as client:
         (bug,) = await client.get(1)
         assert bug.id == 1
 
 
-def test_sync_context_manager(server):
-    server.respond_one(200, "redmine/get/single.json")
+def test_sync_context_manager(server, testdata_dir):
+    server.respond_one(200, testdata_dir / "redmine/get/single.json")
     with RedmineSync(server.url) as client:
         (bug,) = client.get(1)
         assert bug.id == 1
 
 
-async def test_conversion(server):
+async def test_conversion(server, testdata_dir):
     """Test converting between async and sync clients."""
-    server.respond_every(200, "redmine/get/single.json")
+    server.respond_every(200, testdata_dir / "redmine/get/single.json")
 
     async_client = Redmine(server.url)
     (issue1,) = await async_client.get(1)

@@ -74,33 +74,37 @@ def test_config(testdata_dir: Path) -> Config:
 
 
 class MockServer:
-    def __init__(self, httpserver: HTTPServer, testdata_dir: Path) -> None:
+    def __init__(self, httpserver: HTTPServer) -> None:
         self._httpserver = httpserver
-        self._testdata_dir = testdata_dir
 
     @property
     def url(self) -> str:
         return self._httpserver.url_for("/")
 
-    def respond_every(self, status: int, path_or_data: str, target: str = ".*") -> None:
+    def respond_every(
+        self, status: int, path_or_data: Path | str, target: str = ".*"
+    ) -> None:
         """Respond to every request for a given target."""
         self._respond(status, path_or_data, target, oneshot=False)
 
-    def respond_one(self, status: int, path_or_data: str, target: str = ".*") -> None:
+    def respond_one(
+        self, status: int, path_or_data: Path | str, target: str = ".*"
+    ) -> None:
         """Respond to one request for a given target."""
         self._respond(status, path_or_data, target, oneshot=True)
 
     def _respond(
         self,
         status: int,
-        path_or_data: str,
+        path_or_data: Path | str,
         target: str = ".*",
         *,
         oneshot: bool = True,
     ) -> None:
         """Register a permanent or oneshot response handler for a given target."""
-        path = self._testdata_dir / path_or_data
-        payload = path.read_text() if os.path.sep in path_or_data else path_or_data
+        payload = (
+            path_or_data.read_text() if isinstance(path_or_data, Path) else path_or_data
+        )
 
         expect = (
             self._httpserver.expect_oneshot_request
@@ -124,7 +128,7 @@ def make_client():
 
 @pytest.fixture
 def server(httpserver: HTTPServer, testdata_dir: Path) -> MockServer:
-    return MockServer(httpserver, testdata_dir)
+    return MockServer(httpserver)
 
 
 @pytest.fixture(autouse=True)

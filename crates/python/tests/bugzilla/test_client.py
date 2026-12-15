@@ -39,23 +39,23 @@ def test_client_repr(cls):
     assert str(client) == "bugzilla -- https://foo.bar/"
 
 
-async def test_async_context_manager(server):
-    server.respond_one(200, "bugzilla/get/single-bug.json")
+async def test_async_context_manager(server, testdata_dir):
+    server.respond_one(200, testdata_dir / "bugzilla/get/single-bug.json")
     async with Bugzilla(server.url) as client:
         (bug,) = await client.get(1)
         assert bug.id == 1
 
 
-def test_sync_context_manager(server):
-    server.respond_one(200, "bugzilla/get/single-bug.json")
+def test_sync_context_manager(server, testdata_dir):
+    server.respond_one(200, testdata_dir / "bugzilla/get/single-bug.json")
     with BugzillaSync(server.url) as client:
         (bug,) = client.get(1)
         assert bug.id == 1
 
 
-async def test_conversion(server):
+async def test_conversion(server, testdata_dir):
     """Test converting between async and sync clients."""
-    server.respond_every(200, "bugzilla/get/single-bug.json")
+    server.respond_every(200, testdata_dir / "bugzilla/get/single-bug.json")
 
     async_client = Bugzilla(server.url)
     (bug1,) = await async_client.get(1)
@@ -72,12 +72,12 @@ async def test_conversion(server):
     assert bug1 == bug2 == bug3 == bug4
 
 
-async def test_from_env(server):
+async def test_from_env(server, testdata_dir):
     # invalid
     with pytest.raises(TypeError, match="unexpected keyword argument"):
         Bugzilla.from_env("http://foo.bar", name="name", key="key")
 
-    server.respond_every(200, "bugzilla/create/creation.json")
+    server.respond_every(200, testdata_dir / "bugzilla/create/creation.json")
     kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
 
     # no auth available
