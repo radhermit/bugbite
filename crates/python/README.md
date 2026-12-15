@@ -38,7 +38,7 @@ async def main():
     (bug,) = await client.get(1)
     print(f"{bug.id}: {bug.summary}")
 
-    bugs = await client.get(1, 2, 3)
+    bugs = await client.get([1, 2, 3])
     for bug in bugs:
         print(f"{bug.id}: {bug.summary}")
 
