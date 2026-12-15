@@ -13,6 +13,11 @@ async def test_no_ids(client):
         await client.update()
 
 
+async def test_multiple_id_params(client):
+    with pytest.raises(TypeError):
+        await client.update(1, 2, 3)
+
+
 async def test_no_parameters(server, client):
     with pytest.raises(BugbiteError, match="no parameters specified"):
         await client.update(1)

@@ -9,6 +9,11 @@ async def test_no_ids(client):
         await client.get()
 
 
+async def test_multiple_id_params(client):
+    with pytest.raises(TypeError):
+        await client.get(1, 2, 3)
+
+
 async def test_nonexistent_bug(server, client):
     server.respond_one(404, "bugzilla/errors/nonexistent-bug.json")
 
