@@ -25,6 +25,13 @@ def test_load(tmp_path):
     with pytest.raises(KeyError):
         config["nonexistent"]
 
+    # no parameters
+    with pytest.raises(TypeError):
+        config.load()
+    # multiple positional parameters
+    with pytest.raises(TypeError):
+        config.load("1", "2")
+
     # load connection from file
     file_path = tmp_path / "conn1.toml"
     file_path.write_text("""
@@ -94,6 +101,9 @@ def test_load(tmp_path):
     assert "non-toml" not in config
     assert config["base"] == config["base"]
     assert config["base"] != config["nested"]
+
+    # load multiple connections
+    config.load([base_path, nested_path])
 
 
 def test_services():

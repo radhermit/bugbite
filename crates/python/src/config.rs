@@ -6,6 +6,7 @@ use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
 use pyo3::types::{PyIterator, PyList};
 
+use crate::args::OneOrMany;
 use crate::service;
 
 #[pyclass(mapping, module = "bugbite.config")]
@@ -36,8 +37,10 @@ impl Config {
     }
 
     /// Load connections from a file or recursively from `*.toml` files in a directory.
-    fn load(&mut self, path: PathBuf) -> PyResult<()> {
-        self.0.load(&path)?;
+    fn load(&mut self, paths: OneOrMany<PathBuf>) -> PyResult<()> {
+        for path in paths {
+            self.0.load(&path)?;
+        }
         Ok(())
     }
 
