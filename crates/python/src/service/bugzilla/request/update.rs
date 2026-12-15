@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use bugbite::service::bugzilla::update;
+use bugbite::service::bugzilla::update as native;
 use bugbite::traits::{Merge, RequestSend, RequestTemplate};
 use bugbite_python_macros::sync_methods;
 use derive_more::Display;
@@ -84,9 +84,9 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
 }
 
 #[derive(Debug, Clone)]
-struct SetChange<T>(update::SetChange<T>);
+struct SetChange<T>(native::SetChange<T>);
 
-impl<T> From<SetChange<T>> for update::SetChange<T> {
+impl<T> From<SetChange<T>> for native::SetChange<T> {
     fn from(val: SetChange<T>) -> Self {
         val.0
     }
@@ -106,33 +106,33 @@ where
                 let val = rest
                     .parse::<T>()
                     .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                update::SetChange::Add(val)
+                native::SetChange::Add(val)
             } else if let Some(rest) = s.strip_prefix('-') {
                 let val = rest
                     .parse::<T>()
                     .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                update::SetChange::Remove(val)
+                native::SetChange::Remove(val)
             } else if let Some(rest) = s.strip_prefix('=') {
                 let val = rest
                     .parse::<T>()
                     .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                update::SetChange::Set(val)
+                native::SetChange::Set(val)
             } else {
                 let val = s
                     .parse::<T>()
                     .map_err(|e| PyValueError::new_err(e.to_string()))?;
-                update::SetChange::Set(val)
+                native::SetChange::Set(val)
             };
             return Ok(SetChange(change));
         }
 
         // 2. Otherwise (e.g. a Python `int` passed for `SetChange<u64>`), extract `T` directly as `Set`
         let val = obj.extract::<T>().map_err(Into::into)?;
-        Ok(SetChange(update::SetChange::Set(val)))
+        Ok(SetChange(native::SetChange::Set(val)))
     }
 }
 
-impl Merge<Params> for update::Parameters {
+impl Merge<Params> for native::Parameters {
     fn merge(&mut self, other: Params) {
         let params = Self {
             alias: other.alias.map(Into::into),
@@ -224,8 +224,8 @@ impl BugChange {
     }
 }
 
-impl From<update::BugChange> for BugChange {
-    fn from(value: update::BugChange) -> Self {
+impl From<native::BugChange> for BugChange {
+    fn from(value: native::BugChange) -> Self {
         Self {
             id: value.id,
             updated: value.updated,
@@ -242,14 +242,14 @@ impl From<update::BugChange> for BugChange {
 /// Represents the before-and-after values for a single modified Bugzilla field.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
-pub(crate) struct FieldChange(update::FieldChange);
+pub(crate) struct FieldChange(native::FieldChange);
 
 #[pymethods]
 impl FieldChange {
     #[new]
     #[pyo3(signature = (added = vec![], removed = vec![]))]
     fn new(added: Vec<String>, removed: Vec<String>) -> Self {
-        Self(update::FieldChange { added, removed })
+        Self(native::FieldChange { added, removed })
     }
 
     /// The values added to the field.

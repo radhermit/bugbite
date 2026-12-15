@@ -37,7 +37,16 @@ async def test_unexpected_kwargs(server, client):
 
 async def test_no_changes(server, client_with_auth, testdata):
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
-    (change,) = await client_with_auth.update(1, os="os")
+    (change,) = await client_with_auth.update(
+        1,
+        os="os",
+        alias="+alias",
+        blocks="-23",
+        cc="=user1@email.com",
+        depends=34,
+        groups=["group1", "group2"],
+        keywords=["-kw1", "+kw2"],
+    )
 
     assert not change
     assert len(change) == 0
