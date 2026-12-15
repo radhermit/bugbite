@@ -62,15 +62,15 @@ def repo_root() -> Path:
 
 
 @pytest.fixture(scope="session")
-def testdata_dir(repo_root: Path) -> Path:
+def testdata(repo_root: Path) -> Path:
     """Fixture for the testdata directory path."""
     return repo_root / "testdata"
 
 
 @pytest.fixture
-def test_config(testdata_dir: Path) -> Config:
+def test_config(testdata: Path) -> Config:
     """Fixture for the bundled test config instance."""
-    return Config(testdata_dir / "config")
+    return Config(testdata / "config")
 
 
 class MockServer:
@@ -127,7 +127,7 @@ def make_client():
 
 
 @pytest.fixture
-def server(httpserver: HTTPServer, testdata_dir: Path) -> MockServer:
+def server(httpserver: HTTPServer) -> MockServer:
     return MockServer(httpserver)
 
 

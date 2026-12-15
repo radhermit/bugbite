@@ -35,8 +35,8 @@ async def test_unexpected_kwargs(server, client):
         await client.update(1, kwargs="")
 
 
-async def test_no_changes(server, client_with_auth, testdata_dir):
-    server.respond_one(200, testdata_dir / "bugzilla/update/no-changes.json")
+async def test_no_changes(server, client_with_auth, testdata):
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
     (change,) = await client_with_auth.update(1, os="os")
 
     assert not change
@@ -47,8 +47,8 @@ async def test_no_changes(server, client_with_auth, testdata_dir):
     assert change.changes == {}
 
 
-async def test_change(server, client_with_auth, testdata_dir):
-    server.respond_one(200, testdata_dir / "bugzilla/update/summary.json")
+async def test_change(server, client_with_auth, testdata):
+    server.respond_one(200, testdata / "bugzilla/update/summary.json")
     (change,) = await client_with_auth.update(1, summary="new summary")
 
     assert change
