@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use camino::{Utf8Path, Utf8PathBuf};
 use include_dir::{Dir, include_dir};
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -22,13 +21,21 @@ pub struct ConfigBuilder {
     dir: Option<PathBuf>,
     bundled: bool,
     env: bool,
-    paths: Vec<Utf8PathBuf>,
+    paths: Vec<PathBuf>,
 }
 
 impl ConfigBuilder {
-    /// Load `bugbite.toml` and `services/` from `dir`.
-    pub fn dir<P: AsRef<Path>>(mut self, dir: P) -> Self {
-        self.dir = Some(dir.as_ref().to_owned());
+    /// Set a custom directory to load the config and services from.
+    pub fn dir<P: Into<PathBuf>>(mut self, dir: P) -> Self {
+        let dir = dir.into();
+
+        // register custom services to be loaded if they exist
+        let services_dir = dir.join("services");
+        if services_dir.exists() {
+            self.paths.push(services_dir);
+        }
+
+        self.dir = Some(dir);
         self
     }
 
@@ -45,8 +52,8 @@ impl ConfigBuilder {
     }
 
     /// Layer an additional service file or directory after `dir/services`.
-    pub fn load<P: AsRef<Utf8Path>>(mut self, path: P) -> Self {
-        self.paths.push(path.as_ref().to_owned());
+    pub fn load<P: Into<PathBuf>>(mut self, path: P) -> Self {
+        self.paths.push(path.into());
         self
     }
 
@@ -54,15 +61,18 @@ impl ConfigBuilder {
     pub fn build(self) -> crate::Result<Config> {
         let mut builder = config::Config::builder();
 
+        // load from the custom config directory
         if let Some(dir) = &self.dir {
             let path = dir.join("bugbite.toml");
             builder = builder.add_source(config::File::from(path.as_path()).required(false));
         }
 
+        // overlay BUGBITE_* environment variables
         if self.env {
             builder = builder.add_source(Config::env_source("BUGBITE"));
         }
 
+        // create the config
         let mut config: Config = builder
             .build()
             .and_then(|c| c.try_deserialize())
@@ -70,17 +80,12 @@ impl ConfigBuilder {
 
         config.use_env = self.env;
 
+        // load bundled services
         if self.bundled {
             config.load_bundled();
         }
 
-        if let Some(dir) = &self.dir {
-            let services_dir = dir.join("services");
-            if services_dir.exists() {
-                config.load(&services_dir)?;
-            }
-        }
-
+        // load custom services
         for path in self.paths {
             config.load(path)?;
         }
