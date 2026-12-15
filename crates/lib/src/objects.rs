@@ -471,7 +471,7 @@ pub enum SetChange<T> {
     Add(T),
     /// Remove an item (`-value`).
     Remove(T),
-    /// Replace the set with an item (`value`).
+    /// Replace the set with an item (`=value` or `value`).
     Set(T),
 }
 
@@ -481,9 +481,9 @@ where
     T::Err: std::error::Error + Send + Sync + 'static,
 {
     fn parse(input: &mut &str) -> ModalResult<Self> {
-        let prefix = opt(alt(('+', '-')))
+        let prefix = opt(alt(('+', '-', '=')))
             .context(StrContext::Expected(StrContextValue::Description(
-                "optional '+' or '-' prefix",
+                "optional '+', '-', or '=' prefix",
             )))
             .parse_next(input)?;
 
@@ -492,7 +492,7 @@ where
         match prefix {
             Some('+') => Ok(Self::Add(value)),
             Some('-') => Ok(Self::Remove(value)),
-            None => Ok(Self::Set(value)),
+            Some('=') | None => Ok(Self::Set(value)),
             Some(_) => unreachable!(),
         }
     }
