@@ -135,3 +135,29 @@ async fn multiple_bugs() {
             .success();
     }
 }
+
+#[tokio::test]
+async fn single_comment() {
+    let server = TestServer::new().await;
+
+    server
+        .respond(200, TEST_DATA.join("comment/get/single.json"))
+        .await;
+    let expected = fs::read_to_string(TEST_OUTPUT.join("comment/get/single")).unwrap();
+
+    cmd!("bite bugzilla comment get 1")
+        .server(&server)
+        .assert()
+        .stdout(predicate::str::diff(expected.clone()))
+        .stderr("")
+        .success();
+
+    // pull id from stdin
+    cmd!("bite bugzilla comment get -")
+        .write_stdin("1\n")
+        .server(&server)
+        .assert()
+        .stdout(predicate::str::diff(expected.clone()))
+        .stderr("")
+        .success();
+}
