@@ -106,7 +106,7 @@ impl RequestSend for Request {
             .service
             .client()
             .get(self.url()?)
-            .auth_optional(&self.service);
+            .auth_optional(&self.service)?;
 
         // send data requests
         let attachments = self.attachments.as_ref().map(|r| r.send());

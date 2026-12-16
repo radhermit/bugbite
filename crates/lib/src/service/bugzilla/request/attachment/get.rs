@@ -80,7 +80,7 @@ impl RequestSend for Request {
             .service
             .client()
             .get(self.url()?)
-            .auth_optional(&self.service);
+            .auth_optional(&self.service)?;
         let response = request.send().await?;
         let mut data: Response = self.service.parse_response(response).await?;
 

@@ -93,9 +93,9 @@ impl RequestSend for Request {
                     .client()
                     .get(u)
                     .auth_optional(&self.service)
-                    .send()
+                    .map(|r| r.send())
             })
-            .collect();
+            .collect::<crate::Result<_>>()?;
 
         let mut issues = vec![];
         for (future, id) in futures.into_iter().zip(&self.ids) {

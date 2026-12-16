@@ -200,7 +200,7 @@ pub(crate) trait InjectAuth: Sized {
     fn auth<W: WebService>(self, service: &W) -> crate::Result<Self>;
 
     /// Authentication optional for request.
-    fn auth_optional<W: WebService>(self, service: &W) -> Self;
+    fn auth_optional<W: WebService>(self, service: &W) -> crate::Result<Self>;
 }
 
 impl InjectAuth for RequestBuilder {
@@ -208,10 +208,8 @@ impl InjectAuth for RequestBuilder {
         service.inject_auth(self, true)
     }
 
-    fn auth_optional<W: WebService>(self, service: &W) -> Self {
-        service
-            .inject_auth(self, false)
-            .expect("failed injecting optional auth")
+    fn auth_optional<W: WebService>(self, service: &W) -> crate::Result<Self> {
+        service.inject_auth(self, false)
     }
 }
 

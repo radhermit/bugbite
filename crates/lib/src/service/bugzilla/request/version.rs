@@ -31,7 +31,11 @@ impl RequestSend for Request {
 
     async fn send(&self) -> crate::Result<Self::Output> {
         let url = self.service.config().base.join("rest/version")?;
-        let request = self.service.client().get(url).auth_optional(&self.service);
+        let request = self
+            .service
+            .client()
+            .get(url)
+            .auth_optional(&self.service)?;
         let response = request.send().await?;
         let data: Response = self.service.parse_response(response).await?;
         Ok(data.version)

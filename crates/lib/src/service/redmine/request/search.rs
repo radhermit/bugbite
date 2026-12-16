@@ -91,7 +91,11 @@ impl RequestPagedStream for Request {
         let mut url = self.service.config().base.join("issues.json")?;
         let query = self.encode()?;
         url.query_pairs_mut().extend_pairs(query.iter());
-        let request = self.service.client().get(url).auth_optional(&self.service);
+        let request = self
+            .service
+            .client()
+            .get(url)
+            .auth_optional(&self.service)?;
         let response = request.send().await?;
         let data: Response = self.service.parse_response(response).await?;
         Ok(data.issues)
