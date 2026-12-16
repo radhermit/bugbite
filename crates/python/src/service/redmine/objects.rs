@@ -1,7 +1,10 @@
 use bugbite::service::redmine as native;
 use bugbite_python_macros::DictSerde;
 use derive_more::Display;
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
+use pythonize::pythonize;
 
 use crate::types::Timestamp;
 
@@ -14,6 +17,11 @@ impl Issue {
     #[getter]
     fn id(&self) -> u64 {
         self.0.id
+    }
+
+    #[getter]
+    fn author(&self) -> Option<&str> {
+        self.0.author.as_deref()
     }
 
     #[getter]
@@ -59,6 +67,13 @@ impl Issue {
     #[getter]
     fn comments(&self) -> Vec<Comment> {
         self.0.comments.iter().cloned().map(Into::into).collect()
+    }
+
+    #[getter]
+    fn custom_fields<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let obj = pythonize(py, &self.0.custom_fields)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        Ok(obj.cast_into()?)
     }
 }
 
