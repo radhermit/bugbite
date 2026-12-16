@@ -10,9 +10,17 @@ updates:
       all-actions:
         patterns:
           - "*"
+        # Exclude taiki-e/install-action so its frequent manifest bumps don't dirty the group PR
+        exclude-patterns:
+          - "taiki-e/install-action"
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Ignore daily patch releases (manifest checksum updates); allow minor/major updates
+      - dependency-name: "taiki-e/install-action"
+        update-types:
+          - "version-update:semver-patch"
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
