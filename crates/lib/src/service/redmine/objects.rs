@@ -3,10 +3,11 @@ use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::ops::Deref;
 
-use indexmap::IndexSet;
+use indexmap::{IndexMap, IndexSet};
 use itertools::Itertools;
 use jiff::Timestamp;
 use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::Value;
 use serde_with::{DefaultOnNull, serde_as, skip_serializing_none};
 use strum::Display;
 
@@ -19,13 +20,14 @@ use crate::traits::RenderSearch;
 #[serde(default)]
 pub struct Issue {
     pub id: u64,
-    pub assigned_to: Option<Person>,
+    pub assigned_to: Option<String>,
     pub subject: Option<String>,
-    pub status: Option<Field>,
-    pub tracker: Option<Field>,
-    pub priority: Option<Field>,
-    pub author: Option<Person>,
-    pub custom_fields: Option<IndexSet<CustomField>>,
+    pub status: Option<String>,
+    pub tracker: Option<String>,
+    pub priority: Option<String>,
+    pub author: Option<String>,
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom_fields: IndexMap<String, Value>,
     pub closed: Option<Timestamp>,
     pub created: Option<Timestamp>,
     pub updated: Option<Timestamp>,
@@ -42,26 +44,26 @@ pub(crate) struct IssueRaw {
     tracker: Option<Field>,
     priority: Option<Field>,
     author: Option<Person>,
-    #[serde(default, deserialize_with = "skip_null_fields")]
-    custom_fields: Option<IndexSet<CustomField>>,
+    #[serde(default, deserialize_with = "deserialize_custom_fields")]
+    custom_fields: IndexMap<String, Value>,
     closed_on: Option<Timestamp>,
     created_on: Option<Timestamp>,
     updated_on: Option<Timestamp>,
 
     description: Option<String>,
-    journals: Vec<Comment>,
+    journals: Vec<CommentRaw>,
 }
 
 impl IssueRaw {
     pub(crate) fn collapse(mut self, fields: &IndexSet<DataField>) -> Issue {
         let mut issue = Issue {
             id: self.id,
-            assigned_to: self.assigned_to,
+            assigned_to: self.assigned_to.map(|x| x.name),
             subject: self.subject,
-            status: self.status,
-            tracker: self.tracker,
-            priority: self.priority,
-            author: self.author,
+            status: self.status.map(|x| x.name),
+            tracker: self.tracker.map(|x| x.name),
+            priority: self.priority.map(|x| x.name),
+            author: self.author.map(|x| x.name),
             custom_fields: self.custom_fields,
             closed: self.closed_on,
             created: self.created_on,
@@ -83,11 +85,15 @@ impl IssueRaw {
             }
 
             // TODO: handle parsing changes within journal data
-            for mut comment in self.journals {
-                if !comment.text.is_empty() {
+            for journal in self.journals {
+                if !journal.notes.is_empty() {
                     count += 1;
-                    comment.count = count;
-                    issue.comments.push(comment);
+                    issue.comments.push(Comment {
+                        count,
+                        text: journal.notes,
+                        user: journal.user.name,
+                        created: journal.created_on,
+                    });
                 }
             }
         }
@@ -125,10 +131,9 @@ impl fmt::Display for Field {
 }
 
 #[derive(Deserialize, Serialize, Debug)]
-pub struct CustomField {
-    id: u64,
-    pub name: String,
-    pub value: CustomFieldValue,
+pub(crate) struct CustomField {
+    name: String,
+    value: Value,
 }
 
 impl PartialEq for CustomField {
@@ -151,34 +156,21 @@ impl Borrow<str> for CustomField {
     }
 }
 
-#[derive(Deserialize, Serialize, Debug, PartialEq)]
-#[serde(untagged)]
-pub enum CustomFieldValue {
-    String(String),
-    Array(Vec<String>),
-    None,
-}
-
-/// Deserializing function for custom fields that skips null values.
-fn skip_null_fields<'de, D>(deserializer: D) -> Result<Option<IndexSet<CustomField>>, D::Error>
+fn deserialize_custom_fields<'de, D>(deserializer: D) -> Result<IndexMap<String, Value>, D::Error>
 where
     D: Deserializer<'de>,
 {
-    let mut fields: Option<IndexSet<CustomField>> = Deserialize::deserialize(deserializer)?;
-
-    if let Some(values) = fields.as_mut() {
-        values.retain(|x| match &x.value {
-            CustomFieldValue::None => false,
-            CustomFieldValue::Array(values) if values.is_empty() => false,
-            CustomFieldValue::String(value) if value.is_empty() => false,
+    let entries = Option::<Vec<CustomField>>::deserialize(deserializer)?.unwrap_or_default();
+    Ok(entries
+        .into_iter()
+        .filter(|f| match &f.value {
+            Value::Null => false,
+            Value::String(s) => !s.is_empty(),
+            Value::Array(a) => !a.is_empty(),
             _ => true,
-        });
-    }
-
-    match fields {
-        Some(set) if !set.is_empty() => Ok(Some(set)),
-        _ => Ok(None),
-    }
+        })
+        .map(|f| (f.name, f.value))
+        .collect())
 }
 
 #[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Clone)]
@@ -194,6 +186,15 @@ impl fmt::Display for Person {
 }
 
 #[serde_as]
+#[derive(Deserialize, Debug, PartialEq, Eq)]
+pub(crate) struct CommentRaw {
+    #[serde_as(deserialize_as = "DefaultOnNull")]
+    #[serde(default)]
+    notes: String,
+    user: Person,
+    created_on: Timestamp,
+}
+
 #[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Clone)]
 pub struct Comment {
     /// The number of the comment local to the issue.
@@ -201,11 +202,8 @@ pub struct Comment {
     /// The description is 0, comments start at 1.
     #[serde(default)]
     pub count: u64,
-    #[serde_as(deserialize_as = "DefaultOnNull")]
-    #[serde(default, rename = "notes")]
     pub text: String,
-    pub user: Person,
-    #[serde(rename = "created_on")]
+    pub user: String,
     pub created: Timestamp,
 }
 

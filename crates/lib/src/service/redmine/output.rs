@@ -39,23 +39,7 @@ impl Render for Issue {
         output_field!(f, "Updated", &self.updated, width);
         writeln!(f, "{:<12} : {}", "ID", self.id)?;
 
-        if let Some(values) = &self.custom_fields {
-            for field in values {
-                match &field.value {
-                    CustomFieldValue::String(value) => {
-                        if !value.is_empty() {
-                            output_field!(f, &field.name, Some(value), width);
-                        }
-                    }
-                    CustomFieldValue::Array(values) => {
-                        if !values.is_empty() {
-                            wrapped_csv(f, &field.name, values, width)?;
-                        }
-                    }
-                    CustomFieldValue::None => (),
-                }
-            }
-        }
+        output_custom_fields(f, &self.custom_fields, width)?;
 
         if !self.comments.is_empty() {
             writeln!(f, "{:<12} : {}", "Comments", self.comments.len())?;

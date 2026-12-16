@@ -196,3 +196,42 @@ where
 
     Ok(())
 }
+
+/// Format and write non-empty custom field key-value pairs to the output writer.
+///
+/// Renders scalar values (`String`, `Number`, `Bool`) via [`output_field!`] and
+/// string arrays as wrapped comma-separated lists via [`wrapped_csv`], skipping
+/// `Null`, empty strings, and empty arrays.
+pub(crate) fn output_custom_fields<'a, W, I, K>(
+    f: &mut W,
+    custom_fields: I,
+    width: usize,
+) -> io::Result<()>
+where
+    W: Write + ?Sized,
+    I: IntoIterator<Item = (K, &'a serde_json::Value)>,
+    K: AsRef<str>,
+{
+    for (name, value) in custom_fields {
+        let name = name.as_ref();
+        match value {
+            serde_json::Value::String(value) if !value.is_empty() => {
+                output_field!(f, name, Some(value), width);
+            }
+            serde_json::Value::Array(values) => {
+                let values: Vec<_> = values.iter().filter_map(|v| v.as_str()).collect();
+                if !values.is_empty() {
+                    wrapped_csv(f, name, &values, width)?;
+                }
+            }
+            serde_json::Value::Number(value) => {
+                output_field!(f, name, Some(value), width);
+            }
+            serde_json::Value::Bool(value) => {
+                output_field!(f, name, Some(value), width);
+            }
+            _ => (),
+        }
+    }
+    Ok(())
+}
