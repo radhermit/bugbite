@@ -69,6 +69,10 @@ password = "bugbite"
 # API key for authentication
 key = "a-random-api-key"
 
+# alternatively, a shell command whose first line of output is the API key
+# (run once, on the first request)
+#key_command = "pass show bugbite/api-key"
+
 # maximum number of results allowed per search request
 max_search_results = 1000
 ....

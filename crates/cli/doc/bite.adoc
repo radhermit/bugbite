@@ -41,6 +41,10 @@ When targeting a service URL environment variable overrides will use the
 `*BUGBITE_<CONNECTION>_KEY*`::
 Set the API key for service access.
 
+`*BUGBITE_<CONNECTION>_KEY_COMMAND*`::
+Set a shell command whose first line of output is the API key for service
+access. Ignored if `BUGBITE_<CONNECTION>_KEY` or `key` is set.
+
 `*BUGBITE_<CONNECTION>_USER*`::
 Set the username for service access.
 

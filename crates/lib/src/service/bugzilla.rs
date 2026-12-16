@@ -15,7 +15,7 @@ use crate::Error;
 use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
 
 pub use super::Authentication;
-use super::{ClientParameters, ServiceKind};
+use super::{AuthCache, ClientParameters, ServiceKind};
 
 mod objects;
 mod output;
@@ -80,6 +80,7 @@ struct Service {
     config: Config,
     client: reqwest::Client,
     _cache: ServiceCache,
+    auth: AuthCache,
 }
 
 #[derive(Debug)]
@@ -118,6 +119,12 @@ impl ServiceBuilder {
         self
     }
 
+    /// Set the shell command used to generate the API key for the service.
+    pub fn key_command(mut self, value: &str) -> Self {
+        self.config.auth.key_command = Some(value.to_string());
+        self
+    }
+
     /// Populate unset authentication fields from environment variables.
     pub fn from_env(mut self) -> crate::Result<Self> {
         self.config.auth.merge_env(self.config.name.as_deref())?;
@@ -137,6 +144,7 @@ impl ServiceBuilder {
             config: self.config,
             client,
             _cache: Default::default(),
+            auth: Default::default(),
         })))
     }
 }
@@ -258,7 +266,7 @@ impl WebService for Bugzilla {
         required: bool,
     ) -> crate::Result<RequestBuilder> {
         let auth = &self.config().auth;
-        if let Some(key) = auth.key.as_ref() {
+        if let Some(key) = auth.resolve_key(&self.0.auth)? {
             Ok(request.query(&[("Bugzilla_api_key", key)]))
         } else if let (Some(user), Some(pass)) = (&auth.user, &auth.password) {
             Ok(request.query(&[("Bugzilla_login", user), ("Bugzilla_password", pass)]))
@@ -552,4 +560,46 @@ impl Api for FilterField {
 pub struct ServiceCache {
     fields: IndexSet<BugzillaField>,
     custom_fields: IndexSet<BugzillaField>,
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use std::assert_matches;
+
+    use wiremock::matchers;
+
+    use crate::test::*;
+    use crate::traits::RequestSend;
+
+    use super::*;
+
+    #[tokio::test]
+    async fn key_command() {
+        let server = TestServer::new().await;
+        server
+            .respond_match(
+                matchers::query_param("Bugzilla_api_key", "generated"),
+                200,
+                TESTDATA_PATH.join("bugzilla/get/single-bug.json"),
+            )
+            .await;
+
+        // generated key is injected into requests
+        let service = Bugzilla::builder(server.uri())
+            .unwrap()
+            .key_command("echo generated")
+            .build()
+            .unwrap();
+        service.get([1]).send().await.unwrap();
+
+        // command failures are propagated
+        let service = Bugzilla::builder(server.uri())
+            .unwrap()
+            .key_command("exit 1")
+            .build()
+            .unwrap();
+        let err = service.get([1]).send().await.unwrap_err();
+        assert_matches!(err, Error::Config(_));
+        assert_err_re!(err, "auth command failed");
+    }
 }
