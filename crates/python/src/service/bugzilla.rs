@@ -41,16 +41,29 @@ impl Bugzilla {
     ///     base (str): Base URL of the Bugzilla instance (e.g., ``"https://example.com"``).
     ///     name (str, optional): Connection profile name used to load stored configuration or credentials.
     ///     key (str, optional): Bugzilla API key for authentication.
+    ///     key_command (str, optional): Shell command whose first line of output is the API key.
     ///     user (str, optional): Bugzilla login username for password-based authentication.
     ///     password (str, optional): Bugzilla password for password-based authentication.
+    ///     password_command (str, optional): Shell command whose first line of output is the password.
     #[new]
-    #[pyo3(signature = (base, *, name=None, key=None, user=None, password=None))]
+    #[pyo3(signature = (
+        base,
+        *,
+        name=None,
+        key=None,
+        key_command=None,
+        user=None,
+        password=None,
+        password_command=None,
+    ))]
     pub(crate) fn new(
         base: &str,
         name: Option<&str>,
         key: Option<&str>,
+        key_command: Option<&str>,
         user: Option<&str>,
         password: Option<&str>,
+        password_command: Option<&str>,
     ) -> PyResult<Self> {
         let mut builder = native::Bugzilla::builder(base)?;
 
@@ -60,11 +73,17 @@ impl Bugzilla {
         if let Some(key) = key {
             builder = builder.key(key);
         }
+        if let Some(command) = key_command {
+            builder = builder.key_command(command);
+        }
         if let Some(user) = user {
             builder = builder.user(user);
         }
         if let Some(password) = password {
             builder = builder.password(password);
+        }
+        if let Some(command) = password_command {
+            builder = builder.password_command(command);
         }
 
         let service = builder.build()?;

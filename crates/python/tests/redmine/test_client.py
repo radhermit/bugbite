@@ -1,5 +1,7 @@
 """Tests for synchronous and asynchronous Redmine client creation."""
 
+import sys
+
 import pytest
 from bugbite import BugbiteError
 from bugbite.redmine import Redmine, RedmineSync
@@ -51,3 +53,28 @@ async def test_conversion(server, testdata):
     (issue4,) = await converted_async.get(1)
 
     assert issue1 == issue2 == issue3 == issue4
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="requires a POSIX shell")
+@pytest.mark.parametrize("cls", CLIENTS)
+async def test_auth_commands(cls, server, httpserver, testdata):
+    async def get(client):
+        result = client.get(1)
+        return await result if client.is_async else result
+
+    server.respond_every(200, testdata / "redmine/get/single.json")
+
+    client = cls(server.url, key_command="printf 'generated\\nignored\\n'")
+    await get(client)
+    request, _ = httpserver.log[-1]
+    assert request.headers["X-Redmine-API-Key"] == "generated"
+
+    client = cls(server.url, user="user", password_command="echo generated")
+    await get(client)
+    request, _ = httpserver.log[-1]
+    assert request.authorization.username == "user"
+    assert request.authorization.password == "generated"
+
+    client = cls(server.url, key_command="exit 1")
+    with pytest.raises(BugbiteError, match="auth command failed"):
+        await get(client)
