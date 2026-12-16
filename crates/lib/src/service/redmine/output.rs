@@ -8,7 +8,7 @@ use crate::service::redmine::objects::*;
 impl Render for Comment {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         if self.count != 0 {
             write!(f, "Comment #{} ", self.count)?;
@@ -26,7 +26,7 @@ impl Render for Comment {
 impl Render for Issue {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         output_field_wrapped!(f, "Subject", &self.subject, width);
         output_field!(f, "Assignee", &self.assigned_to, width);

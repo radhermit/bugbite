@@ -8,7 +8,7 @@ use crate::service::bugzilla::objects::*;
 impl Render for Attachment {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         let obsolete = if self.is_obsolete { " (obsolete)" } else { "" };
         let deleted = if self.is_deleted() { " (deleted)" } else { "" };
@@ -44,7 +44,7 @@ impl Render for Attachment {
 impl Render for Comment {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         if self.count != 0 {
             write!(f, "Comment #{}", self.count)?;
@@ -68,7 +68,7 @@ impl Render for Comment {
 impl Render for Event {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         if !self.changes.is_empty() {
             writeln!(f, "Changes made by {}, {}", self.who, self.when)?;
@@ -84,7 +84,7 @@ impl Render for Event {
 impl Render for Change {
     fn render<W>(&self, f: &mut W, _width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         let name = &self.field_name;
         match (self.removed.as_deref(), self.added.as_deref()) {
@@ -99,7 +99,7 @@ impl Render for Change {
 impl Render for BugUpdate<'_> {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         match self {
             BugUpdate::Comment(comment) => comment.render(f, width),
@@ -111,7 +111,7 @@ impl Render for BugUpdate<'_> {
 impl Render for Bug {
     fn render<W>(&self, f: &mut W, width: usize) -> io::Result<()>
     where
-        W: Write,
+        W: Write + ?Sized,
     {
         output_field_wrapped!(f, "Summary", &self.summary, width);
         output_field!(f, "Assignee", &self.assigned_to, width);

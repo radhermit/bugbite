@@ -40,7 +40,7 @@ pub use verbose;
 
 /// Render an item for output to the terminal.
 pub trait Render {
-    fn render<W: Write>(&self, f: &mut W, width: usize) -> io::Result<()>;
+    fn render<W: Write + ?Sized>(&self, f: &mut W, width: usize) -> io::Result<()>;
 }
 
 /// Implement std::fmt::Display trait for given types using the Render trait.
@@ -72,7 +72,7 @@ pub(crate) fn truncate(data: &str, width: usize) -> Cow<'_, str> {
 /// Output an iterable field in truncated list format.
 pub(crate) fn truncated_list<W, I>(f: &mut W, name: &str, data: I, width: usize) -> io::Result<()>
 where
-    W: Write,
+    W: Write + ?Sized,
     I: IntoIterator,
     I::IntoIter: ExactSizeIterator,
     I::Item: std::fmt::Display,
@@ -102,7 +102,7 @@ pub(crate) fn wrapped_csv<I, W>(f: &mut W, name: &str, data: I, width: usize) ->
 where
     I: IntoIterator,
     I::Item: std::fmt::Display,
-    W: Write,
+    W: Write + ?Sized,
 {
     let rendered = data.into_iter().join(", ");
     if !rendered.is_empty() {
@@ -150,7 +150,7 @@ pub async fn render_search<I, V, T, W>(
 where
     I: Stream<Item = crate::Result<V>>,
     V: RenderSearch<T> + Serialize,
-    W: Write,
+    W: Write + ?Sized,
 {
     let mut count = 0;
 
@@ -180,7 +180,7 @@ pub fn render_items<'a, I, T, W>(f: &mut W, items: I) -> crate::Result<()>
 where
     I: IntoIterator<Item = &'a T>,
     T: Render + 'a,
-    W: IsTerminal + Write,
+    W: IsTerminal + Write + ?Sized,
 {
     // text wrap width
     let width = if is_terminal!(f) && *COLUMNS <= 90 && *COLUMNS >= 50 {
