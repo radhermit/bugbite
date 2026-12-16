@@ -131,6 +131,12 @@ impl ServiceBuilder {
         self
     }
 
+    /// Set the shell command used to generate the user's password for the service.
+    pub fn password_command(mut self, value: &str) -> Self {
+        self.config.auth.password_command = Some(value.to_string());
+        self
+    }
+
     /// Populate unset authentication fields from environment variables.
     pub fn from_env(mut self) -> crate::Result<Self> {
         self.config.auth.merge_env(self.config.name.as_deref())?;
@@ -270,7 +276,9 @@ impl WebService for Redmine {
         let auth = &self.config().auth;
         if let Some(key) = auth.resolve_key(&self.0.auth)? {
             Ok(request.header("X-Redmine-API-Key", key))
-        } else if let (Some(user), Some(pass)) = (&auth.user, &auth.password) {
+        } else if let Some(user) = &auth.user
+            && let Some(pass) = auth.resolve_password(&self.0.auth)?
+        {
             Ok(request.basic_auth(user, Some(pass)))
         } else if !required {
             Ok(request)
@@ -364,5 +372,47 @@ mod tests {
         let err = service.get([1]).send().await.unwrap_err();
         assert_matches!(err, Error::Config(_));
         assert_err_re!(err, "auth command failed");
+    }
+
+    #[tokio::test]
+    async fn password_command() {
+        let server = TestServer::new().await;
+        server
+            .respond_match(
+                matchers::header("Authorization", "Basic dXNlcjpnZW5lcmF0ZWQ="),
+                200,
+                TESTDATA_PATH.join("redmine/get/single.json"),
+            )
+            .await;
+
+        // generated password is injected into requests
+        let service = Redmine::builder(server.uri())
+            .unwrap()
+            .user("user")
+            .password_command("echo generated")
+            .build()
+            .unwrap();
+        service.get([1]).send().await.unwrap();
+
+        // command failures are propagated
+        let service = Redmine::builder(server.uri())
+            .unwrap()
+            .user("user")
+            .password_command("exit 1")
+            .build()
+            .unwrap();
+        let err = service.get([1]).send().await.unwrap_err();
+        assert_matches!(err, Error::Config(_));
+        assert_err_re!(err, "auth command failed");
+
+        // password command isn't run without a user
+        server.reset().await;
+        server.respond(200, TESTDATA_PATH.join("redmine/get/single.json")).await;
+        let service = Redmine::builder(server.uri())
+            .unwrap()
+            .password_command("exit 1")
+            .build()
+            .unwrap();
+        service.get([1]).send().await.unwrap();
     }
 }

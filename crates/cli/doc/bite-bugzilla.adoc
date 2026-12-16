@@ -66,6 +66,10 @@ user = "bugbite@bugbite.test"
 # password for authentication
 password = "bugbite"
 
+# alternatively, a shell command whose first line of output is the password
+# (run once, on the first request that uses password authentication)
+#password_command = "pass show bugbite/password"
+
 # API key for authentication
 key = "a-random-api-key"
 

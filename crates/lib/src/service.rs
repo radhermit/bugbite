@@ -297,6 +297,8 @@ pub struct Authentication {
     pub key_command: Option<String>,
     pub user: Option<String>,
     pub password: Option<String>,
+    /// Shell command whose output is used as the password when `password` is unset.
+    pub password_command: Option<String>,
 }
 
 /// Command output cached as a secret or the error from running the command.
@@ -306,6 +308,7 @@ type CachedSecret = OnceLock<Result<String, String>>;
 #[derive(Debug, Default)]
 pub(crate) struct AuthCache {
     key: CachedSecret,
+    password: CachedSecret,
 }
 
 impl Authentication {
@@ -315,6 +318,18 @@ impl Authentication {
         cache: &'a AuthCache,
     ) -> crate::Result<Option<&'a str>> {
         resolve_secret(self.key.as_deref(), self.key_command.as_deref(), &cache.key)
+    }
+
+    /// Return the password, running `password_command` to generate it if required.
+    pub(crate) fn resolve_password<'a>(
+        &'a self,
+        cache: &'a AuthCache,
+    ) -> crate::Result<Option<&'a str>> {
+        resolve_secret(
+            self.password.as_deref(),
+            self.password_command.as_deref(),
+            &cache.password,
+        )
     }
 
     /// Load authentication fields from `<PREFIX>_*` environment variables.
@@ -345,6 +360,7 @@ impl Merge for Authentication {
         self.key_command = self.key_command.take().or(other.key_command);
         self.user = self.user.take().or(other.user);
         self.password = self.password.take().or(other.password);
+        self.password_command = self.password_command.take().or(other.password_command);
     }
 }
 

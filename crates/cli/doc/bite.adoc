@@ -51,6 +51,10 @@ Set the username for service access.
 `*BUGBITE_<CONNECTION>_PASSWORD*`::
 Set the password for service access.
 
+`*BUGBITE_<CONNECTION>_PASSWORD_COMMAND*`::
+Set a shell command whose first line of output is the password for service
+access. Ignored if `BUGBITE_<CONNECTION>_PASSWORD` or `password` is set.
+
 == Subcommands
 
 linkcmd:bite-bugzilla[1]::
