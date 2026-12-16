@@ -48,7 +48,7 @@ crossterm = "0.29.0"
 enum-as-inner = "0.7.0"
 futures-util = "0.3.34"
 indexmap = { version = "2.15.0", features = ["serde"] }
-indoc = "2.0.8"
+indoc = "2.0.9"
 itertools = "0.16.0"
 libc = "0.2.191"
 serde = { version = "1.0.230", features = ["derive"] }
@@ -59,9 +59,9 @@ strum = { version = "0.28.0", features = ["derive"] }
 textwrap = "0.16.4"
 tokio = { version = "1.54.2", features = ["full"] }
 toml = "1.2.3"
-tracing = "0.1.44"
+tracing = "0.1.45"
 tracing-log = "0.2.0"
-tracing-subscriber = "0.3.23"
+tracing-subscriber = "0.3.24"
 unicode-segmentation = "1.14.0"
 
 [dev-dependencies]

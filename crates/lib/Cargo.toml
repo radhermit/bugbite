@@ -54,11 +54,11 @@ serde_path_to_error = "0.1.20"
 serde_repr = "0.1.21"
 serde_with = { version = "3.25.0", default-features = false, features = ["alloc", "macros"] }
 strum = { version = "0.28.0", features = ["derive"] }
-tar = "0.4.46"
+tar = "0.4.47"
 thiserror = "2.0.21"
 tokio = { version = "1.54.2", features = ["full"] }
 toml = "1.2.3"
-tracing = "0.1.44"
+tracing = "0.1.45"
 url = { version = "2.5.9", features = ["serde"] }
 walkdir = "3.1.1"
 winnow = "1.0.5"
@@ -85,7 +85,7 @@ features = ["cookies", "hickory-dns", "json", "query", "socks"]
 vergen-gitcl = { version = "10.1.0", features = ["build", "cargo", "rustc"] }
 
 [dev-dependencies]
-indoc = "2.0.8"
+indoc = "2.0.9"
 serde_test = "1.0.177"
 
 [package.metadata.git-cliff.git]
