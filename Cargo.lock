@@ -435,7 +435,6 @@ name = "bugbite-tui"
 version = "0.0.1"
 dependencies = [
  "anyhow",
- "bugbite",
  "crossterm",
  "ratatui",
 ]
