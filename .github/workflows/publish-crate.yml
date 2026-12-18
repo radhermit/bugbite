@@ -47,7 +47,7 @@ jobs:
         toolchain: stable
 
     - name: Install cargo-nextest
-      uses: taiki-e/install-action@v2.90.17
+      uses: taiki-e/install-action@v2.91.0
       with:
         tool: nextest
 
