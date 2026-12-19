@@ -87,6 +87,8 @@ impl Bugzilla {
     ///     id: Bug ID, range string (e.g. ``"100..200"``), or sequence of IDs/ranges.
     ///     summary: Substring or match expression, or a sequence of expressions
     ///         combined with logical ``AND``.
+    ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
+    ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
     ///     **kwargs: Custom fields prefixed with ``cf_`` accepting a string,
     ///         a sequence of strings, or ``None`` to match unset fields.
     ///
@@ -99,11 +101,16 @@ impl Bugzilla {
         let mut request = self.0.search();
 
         // load parameters from templates
-        kwargs.take_templates(&mut request)?;
+        let template = kwargs.take_templates(&mut request)?;
 
         // function parameters override template
         let params = Params::try_from(kwargs)?;
         request.params.merge(params);
+
+        // save template if requested
+        if let Some(template) = template {
+            template.save(&request)?;
+        }
 
         Ok(SearchIter::new(request.stream()))
     }

@@ -2,6 +2,7 @@
 
 import re
 from datetime import datetime
+from textwrap import dedent
 
 import pytest
 from bugbite import BugbiteError
@@ -76,3 +77,43 @@ async def test_change(server, client_with_auth, testdata):
         repr(changes["summary"])
         == 'FieldChange(added=["new summary"], removed=["old summary"])'
     )
+
+
+async def test_templates(server, client_with_auth, testdata, tmp_path):
+    """Verify saving, loading, and overriding update parameters via TOML templates."""
+    base_path = tmp_path / "base.toml"
+    merged_path = tmp_path / "merged.toml"
+
+    # Save initial template
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    await client_with_auth.update(
+        123,
+        status="RESOLVED",
+        flags=["review+"],
+        save_template=base_path,
+    )
+    expected = dedent("""
+        status = "RESOLVED"
+
+        [[flags]]
+        name = "review"
+        status = "+"
+    """).strip()
+    assert expected == base_path.read_text().strip()
+
+    # Load saved template, override status, and save merged template
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    await client_with_auth.update(
+        123,
+        load_template=base_path,
+        status="VERIFIED",
+        save_template=merged_path,
+    )
+    expected = dedent("""
+        status = "VERIFIED"
+
+        [[flags]]
+        name = "review"
+        status = "+"
+    """).strip()
+    assert expected == merged_path.read_text().strip()

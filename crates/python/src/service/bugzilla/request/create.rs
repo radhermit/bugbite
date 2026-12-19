@@ -140,8 +140,9 @@ impl Bugzilla {
     ///     url (str, optional): URL associated with the bug.
     ///     version (str, optional): Product version the bug was found in.
     ///     whiteboard (str, optional): Status whiteboard text.
-    ///     template (str | list[str], optional): Load parameters from TOML template file(s).
-    ///     **custom_fields (Any): Additional custom fields (e.g. ``cf_foo_bar="..."``).
+    ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
+    ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
+    ///     **kwargs (str): Custom fields prefixed with ``cf_`` (e.g. ``cf_foo_bar="..."``).
     ///
     /// Returns:
     ///     int: The newly created bug ID.
@@ -155,11 +156,16 @@ impl Bugzilla {
         let mut request = self.0.create();
 
         // load parameters from templates
-        kwargs.take_templates(&mut request)?;
+        let template = kwargs.take_templates(&mut request)?;
 
         // function parameters override template
         let params = Params::try_from(kwargs)?;
         request.params.merge(params);
+
+        // save template if requested
+        if let Some(template) = template {
+            template.save(&request)?;
+        }
 
         future_into_py(py, async move {
             let id = request.send().await?;

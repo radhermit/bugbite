@@ -89,11 +89,16 @@ impl Redmine {
         let mut request = self.0.search();
 
         // load parameters from templates
-        kwargs.take_templates(&mut request)?;
+        let template = kwargs.take_templates(&mut request)?;
 
         // function parameters override template
         let params = Params::try_from(kwargs)?;
         request.params.merge(params);
+
+        // save template if requested
+        if let Some(template) = template {
+            template.save(&request)?;
+        }
 
         Ok(SearchIter::new(request.stream()))
     }

@@ -1,11 +1,19 @@
 use std::path::PathBuf;
 
-use bugbite::template as native;
+use bugbite::template::{self as native, RequestTemplate};
 use pyo3::prelude::*;
 
 /// Wrapper extracting a request template source from a Python ``str`` or ``os.PathLike``.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Template(native::Template);
+
+impl Template {
+    /// Persist `request` parameters to this template target.
+    pub(crate) fn save<T: RequestTemplate>(self, request: &T) -> PyResult<()> {
+        request.save_template(self)?;
+        Ok(())
+    }
+}
 
 impl<'a, 'py> FromPyObject<'a, 'py> for Template {
     type Error = PyErr;

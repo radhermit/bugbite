@@ -72,12 +72,16 @@ impl<'py> Kwargs<'py> {
         Ok(matched)
     }
 
-    /// Extract optional ``template`` argument(s) from keyword arguments and load them into ``request``.
-    pub(crate) fn take_templates<T: RequestTemplate>(&mut self, request: &mut T) -> PyResult<()> {
-        if let Some(templates) = self.take::<OneOrMany<Template>>("template")? {
+    /// Extract optional ``load_template`` and ``save_template`` arguments, loading ``load_template``
+    /// into ``request`` and returning any target template to save after merging kwargs.
+    pub(crate) fn take_templates<T: RequestTemplate>(
+        &mut self,
+        request: &mut T,
+    ) -> PyResult<Option<Template>> {
+        if let Some(templates) = self.take::<OneOrMany<Template>>("load_template")? {
             request.load_templates(templates)?;
         }
-        Ok(())
+        self.take("save_template")
     }
 
     /// Consumes the helper and returns any unconsumed entries as a `PyDict`,
