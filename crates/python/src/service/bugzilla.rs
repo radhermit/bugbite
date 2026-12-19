@@ -133,7 +133,7 @@ pub(crate) mod ext {
     use super::*;
 
     #[pymodule_export]
-    use self::{Bug, Bugzilla, BugzillaSync, Change, Comment, Event};
+    use self::{Attachment, Bug, Bugzilla, BugzillaSync, Change, Comment, Event, Flag};
 
     #[pymodule_export]
     use request::update::{BugChange, FieldChange};
