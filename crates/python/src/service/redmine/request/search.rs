@@ -1,10 +1,10 @@
 use bugbite::service::redmine::search;
-use bugbite::traits::{Merge, RequestTemplate};
+use bugbite::traits::Merge;
 use bugbite_python_macros::{pystream, sync_methods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::args::{ExistsOrValues, OneOrMany, Strings};
+use crate::args::{ExistsOrValues, OneOrMany};
 use crate::kwargs::Kwargs;
 use crate::service::redmine::{Issue, Redmine, RedmineSync};
 use crate::stream::PyStream;
@@ -86,19 +86,13 @@ impl Redmine {
     #[pyo3(signature = (**kwargs))]
     fn search(&self, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<SearchIter> {
         let mut kwargs = Kwargs::try_from(kwargs)?;
-        let template: Option<Strings> = kwargs.take("template")?;
-        let params = Params::try_from(kwargs)?;
-
         let mut request = self.0.search();
 
-        // merge attributes from templates
-        if let Some(values) = template {
-            for value in values {
-                request.load_template(&value)?;
-            }
-        }
+        // load parameters from templates
+        kwargs.take_templates(&mut request)?;
 
         // function parameters override template
+        let params = Params::try_from(kwargs)?;
         request.params.merge(params);
 
         Ok(SearchIter::new(request.stream()))

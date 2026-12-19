@@ -1,8 +1,8 @@
 use std::fs;
 
 use bugbite::test::bugzilla::get_existing_bug;
-use camino_tempfile::NamedUtf8TempFile;
 use predicates::prelude::*;
+use tempfile::NamedTempFile;
 
 use bugbite::test::cmd;
 
@@ -10,9 +10,9 @@ use bugbite::test::cmd;
 async fn single_attachment_to_single_bug() -> anyhow::Result<()> {
     let id = get_existing_bug().await?;
 
-    let file = NamedUtf8TempFile::new()?;
+    let file = NamedTempFile::new()?;
     fs::write(&file, "test")?;
-    let path = file.path();
+    let path = file.path().to_str().unwrap();
 
     cmd!("bite bugzilla attachment create {id} -v")
         .arg(path)

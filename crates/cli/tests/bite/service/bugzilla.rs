@@ -1,9 +1,9 @@
 use std::env;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 use std::time::Duration;
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
-use camino::Utf8PathBuf;
 use predicates::prelude::*;
 use wiremock::{ResponseTemplate, matchers};
 
@@ -18,9 +18,9 @@ mod update;
 mod user;
 mod version;
 
-static TEST_DATA: LazyLock<Utf8PathBuf> =
+static TEST_DATA: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("bugbite/bugzilla"));
-static TEST_OUTPUT: LazyLock<Utf8PathBuf> =
+static TEST_OUTPUT: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("output/bugzilla"));
 
 #[test]

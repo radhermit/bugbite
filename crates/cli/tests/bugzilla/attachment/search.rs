@@ -4,10 +4,10 @@ use std::{fs, thread};
 use bugbite::service::bugzilla::attachment::create::Attachment;
 use bugbite::test::bugzilla::{SERVICE, create_bug};
 use bugbite::traits::RequestSend;
-use camino_tempfile::NamedUtf8TempFile;
 use itertools::Itertools;
 use jiff::Timestamp;
 use predicates::prelude::*;
+use tempfile::NamedTempFile;
 use uuid::Uuid;
 
 use bugbite::test::cmd;
@@ -17,8 +17,8 @@ async fn filters() -> anyhow::Result<()> {
     let bug_id = create_bug("attachment-search").await?;
 
     // create files for attachments
-    let file1 = NamedUtf8TempFile::new()?;
-    let file2 = NamedUtf8TempFile::new()?;
+    let file1 = NamedTempFile::new()?;
+    let file2 = NamedTempFile::new()?;
     fs::write(&file1, "test1")?;
     fs::write(&file2, "test2")?;
     let path1 = file1.path();

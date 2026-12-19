@@ -5,6 +5,7 @@ mod config;
 mod kwargs;
 mod service;
 mod stream;
+mod template;
 mod types;
 
 /// Python library for bugbite.

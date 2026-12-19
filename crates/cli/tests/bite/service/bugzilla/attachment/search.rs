@@ -1,4 +1,4 @@
-use camino_tempfile::tempdir;
+use tempfile::tempdir;
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
 use predicates::prelude::*;
@@ -52,7 +52,7 @@ async fn template() {
 
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
-    let path = path.as_str();
+    let path = path.to_str().unwrap();
 
     // save template to a specific path
     cmd!("bite bugzilla attachment search -c 1d -n")

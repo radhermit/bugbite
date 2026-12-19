@@ -6,7 +6,7 @@ use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::attachment::search::*;
 use bugbite::service::bugzilla::search::Match;
 use bugbite::time::TimeSpanOrPoint;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
+use bugbite::traits::{Merge, RequestSend};
 use clap::Args;
 
 use crate::service::TemplateOptions;
@@ -138,20 +138,14 @@ impl Command {
     {
         let mut request = service.attachment().search();
 
-        // read attributes from templates
-        if let Some(values) = &self.template.from {
-            for value in values {
-                request.load_template(value)?;
-            }
-        }
+        // load parameters from templates
+        self.template.load(&mut request)?;
 
         // command line parameters override template
         request.params.merge(self.params);
 
-        // write attributes to template
-        if let Some(value) = &self.template.to {
-            request.save_template(value)?;
-        }
+        // save parameters to template
+        self.template.save(&request)?;
 
         if !self.template.dry_run {
             let attachments = request.send().await?;

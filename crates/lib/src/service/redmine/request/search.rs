@@ -14,8 +14,9 @@ use crate::objects::{Range, RangeOp, RangeOrValue};
 use crate::query::{Order, Query};
 use crate::service::redmine::Redmine;
 use crate::service::redmine::objects::Issue;
+use crate::template::RequestTemplate;
 use crate::time::TimeSpanOrPoint;
-use crate::traits::{Api, InjectAuth, Merge, ParseResponse, RequestPagedStream, RequestTemplate};
+use crate::traits::{Api, InjectAuth, Merge, ParseResponse, RequestPagedStream};
 
 impl Redmine {
     pub fn search(&self) -> Request {

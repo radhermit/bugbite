@@ -1,9 +1,13 @@
 use std::borrow::Cow;
 
+use bugbite::template::RequestTemplate;
 use indexmap::IndexMap;
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
+
+use crate::args::OneOrMany;
+use crate::template::Template;
 
 /// Helper for extracting typed keyword arguments from a Python `**kwargs` dict
 /// while tracking unconsumed keys (such as dynamic custom fields).
@@ -66,6 +70,14 @@ impl<'py> Kwargs<'py> {
 
         self.remaining = leftover;
         Ok(matched)
+    }
+
+    /// Extract optional ``template`` argument(s) from keyword arguments and load them into ``request``.
+    pub(crate) fn take_templates<T: RequestTemplate>(&mut self, request: &mut T) -> PyResult<()> {
+        if let Some(templates) = self.take::<OneOrMany<Template>>("template")? {
+            request.load_templates(templates)?;
+        }
+        Ok(())
     }
 
     /// Consumes the helper and returns any unconsumed entries as a `PyDict`,

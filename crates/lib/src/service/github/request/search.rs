@@ -8,7 +8,8 @@ use tracing::debug;
 use crate::query::{Order, Query};
 use crate::service::github::Github;
 use crate::service::github::objects::Issue;
-use crate::traits::{Api, Merge, RequestSend, RequestTemplate};
+use crate::template::RequestTemplate;
+use crate::traits::{Api, Merge, RequestSend};
 
 impl Github {
     pub fn search(&self) -> Request {

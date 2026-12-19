@@ -39,8 +39,6 @@ test-bugzilla = ["bugbite/test", "bugbite/test-bugzilla"]
 anyhow = "1.0.105"
 bugbite = { path = "../lib", version = "0.0.18", features = ["output"] }
 byte-unit = "5.2.6"
-camino = { version = "1.2.6", features = ["serde1"] }
-camino-tempfile = "1.4.1"
 clap = { version = "4.6.10", features = ["cargo", "derive", "env", "wrap_help"] }
 clap_complete = "4.6.12"
 clap-verbosity-flag = "3.0.4"
@@ -56,6 +54,7 @@ serde_json = "1.0.157"
 serde_with = { version = "3.25.0", default-features = false, features = ["macros"] }
 shlex = "2.0.1"
 strum = { version = "0.28.0", features = ["derive"] }
+tempfile = "3.27.0"
 textwrap = "0.16.4"
 tokio = { version = "1.54.2", features = ["full"] }
 toml = "1.2.3"

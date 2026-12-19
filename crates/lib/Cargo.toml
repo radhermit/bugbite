@@ -34,8 +34,6 @@ test-bugzilla = []
 async-stream = "0.3.6"
 byte-unit = { version = "5.2.6", features = ["serde"] }
 bytes = "1.12.2"
-camino = { version = "1.2.6", features = ["serde1"] }
-camino-tempfile = "1.4.1"
 config = { version = "0.15.27", default-features = false, features = ["toml", "convert-case", "async"] }
 const_format = "0.2.37"
 dirs = "7.0.0"
@@ -55,6 +53,7 @@ serde_repr = "0.1.21"
 serde_with = { version = "3.25.0", default-features = false, features = ["alloc", "base64", "macros"] }
 strum = { version = "0.28.0", features = ["derive"] }
 tar = "0.4.47"
+tempfile = "3.27.0"
 thiserror = "2.0.21"
 tokio = { version = "1.54.2", features = ["full"] }
 toml = "1.2.3"

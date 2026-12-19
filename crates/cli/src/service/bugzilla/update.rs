@@ -1,5 +1,6 @@
 use std::fs;
 use std::io::{IsTerminal, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::Context;
@@ -7,11 +8,10 @@ use bugbite::args::{MaybeStdin, MaybeStdinVec};
 use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::update::*;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
-use camino::Utf8PathBuf;
-use camino_tempfile::NamedUtf8TempFile;
+use bugbite::traits::{Merge, RequestSend};
 use clap::{Args, ValueHint};
 use itertools::Itertools;
+use tempfile::NamedTempFile;
 
 use crate::service::TemplateOptions;
 use crate::utils::{confirm, launch_editor};
@@ -71,7 +71,7 @@ struct Params {
         value_name = "PATH",
         value_hint = ValueHint::FilePath,
     )]
-    comment_from: Option<Utf8PathBuf>,
+    comment_from: Option<PathBuf>,
 
     /// enable comment privacy
     #[arg(short = 'P', long, num_args = 0, default_missing_value = "true")]
@@ -293,7 +293,7 @@ async fn get_reply(
 
 /// Interactively edit a comment.
 fn edit_comment(data: &str) -> anyhow::Result<String> {
-    let temp_file = NamedUtf8TempFile::new()?;
+    let temp_file = NamedTempFile::new()?;
     if !data.is_empty() {
         fs::write(&temp_file, data).context("failed saving comment file")?;
     }
@@ -319,20 +319,14 @@ impl Command {
         let ids = self.ids.into_iter().flatten();
         let mut request = service.update(ids);
 
-        // read attributes from templates
-        if let Some(values) = &self.template.from {
-            for value in values {
-                request.load_template(value)?;
-            }
-        }
+        // load parameters from templates
+        self.template.load(&mut request)?;
 
         // command line parameters override template
         request.params.merge(self.params.into());
 
-        // write attributes to template
-        if let Some(value) = &self.template.to {
-            request.save_template(value)?;
-        }
+        // save parameters to template
+        self.template.save(&request)?;
 
         // interactively create reply or comment
         if let Some(mut values) = self.options.reply {

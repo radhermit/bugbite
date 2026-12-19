@@ -142,7 +142,8 @@ mod tests {
                 match Command::try_parse_from(args) {
                     Err(e) => {
                         panic!(
-                            "failed parsing: {cmd}\nfile: {name}, line {}\n{e}",
+                            "failed parsing: {cmd}\nfile: {}, line {}\n{e}",
+                            name.display(),
                             lineno + 1
                         );
                     }

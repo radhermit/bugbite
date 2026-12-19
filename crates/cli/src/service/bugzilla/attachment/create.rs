@@ -1,4 +1,5 @@
 use std::io::{IsTerminal, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use bugbite::args::CsvOrStdin;
@@ -7,7 +8,6 @@ use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::attachment::create::*;
 use bugbite::traits::RequestSend;
 use byte_unit::Byte;
-use camino::Utf8PathBuf;
 use clap::builder::{PossibleValuesParser, TypedValueParser};
 use clap::{Args, ValueHint};
 use itertools::Itertools;
@@ -115,7 +115,7 @@ struct Arguments {
         required = true,
         value_hint = ValueHint::FilePath,
     )]
-    files: Vec<Utf8PathBuf>,
+    files: Vec<PathBuf>,
 }
 
 #[derive(Args, Debug)]
@@ -157,7 +157,10 @@ impl Command {
         let item_ids = self.args.ids.iter().join(", ");
         for (file, ids) in self.args.files.iter().zip(attachment_ids.iter()) {
             let ids = ids.iter().map(|x| x.to_string()).join(", ");
-            let line = format!("{file}: attached to bug(s): {item_ids} (attachment ID(s) {ids})");
+            let line = format!(
+                "{}: attached to bug(s): {item_ids} (attachment ID(s) {ids})",
+                file.display()
+            );
             verbose!(f, "{line}")?;
         }
 

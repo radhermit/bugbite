@@ -1,8 +1,8 @@
 use std::ffi::OsStr;
 use std::fs;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
-use camino::Utf8Path;
 use wiremock::{Match, Mock, MockServer, ResponseTemplate, matchers};
 
 use crate::args::maybe_stdin::STDIN_HAS_BEEN_USED;
@@ -22,11 +22,11 @@ pub fn reset_stdin() {
 }
 
 /// Path to the bundled test data.
-pub static TESTDATA_PATH: std::sync::LazyLock<camino::Utf8PathBuf> =
+pub static TESTDATA_PATH: std::sync::LazyLock<PathBuf> =
     std::sync::LazyLock::new(|| build_path!(env!("CARGO_MANIFEST_DIR"), "testdata"));
 
 /// Path to the bundled test config dir.
-pub static TEST_CONFIG_DIR: std::sync::LazyLock<camino::Utf8PathBuf> =
+pub static TEST_CONFIG_DIR: std::sync::LazyLock<PathBuf> =
     std::sync::LazyLock::new(|| TESTDATA_PATH.join("config"));
 
 /// Config object for the bundled test config dir.
@@ -56,10 +56,11 @@ impl TestServer {
     pub async fn respond_match<M, P>(&self, matcher: M, status: u16, path: P)
     where
         M: 'static + Match,
-        P: AsRef<Utf8Path>,
+        P: AsRef<Path>,
     {
         let path = path.as_ref();
-        let json = fs::read_to_string(path).unwrap_or_else(|e| panic!("invalid path: {path}: {e}"));
+        let json = fs::read_to_string(path)
+            .unwrap_or_else(|e| panic!("invalid path: {}: {e}", path.display()));
         let template =
             ResponseTemplate::new(status).set_body_raw(json.as_bytes(), "application/json");
         Mock::given(matcher)
@@ -68,7 +69,7 @@ impl TestServer {
             .await;
     }
 
-    pub async fn respond<P: AsRef<Utf8Path>>(&self, status: u16, path: P) {
+    pub async fn respond<P: AsRef<Path>>(&self, status: u16, path: P) {
         self.respond_match(matchers::any(), status, path).await
     }
 
@@ -87,11 +88,11 @@ impl TestServer {
     }
 }
 
-/// Build a [`Utf8PathBuf`] path from a base and components.
+/// Build a [`PathBuf`] path from a base and components.
 #[macro_export]
 macro_rules! build_path {
     ($base:expr, $($segment:expr),+) => {{
-        let mut base: ::camino::Utf8PathBuf = $base.into();
+        let mut base: ::std::path::PathBuf = $base.into();
         $(base.push($segment);)*
         base
     }}

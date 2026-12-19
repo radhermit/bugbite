@@ -1,8 +1,8 @@
 use std::fs;
 
 use bugbite::test::{TestServer, build_path};
-use camino_tempfile::tempdir;
 use itertools::Itertools;
+use tempfile::tempdir;
 
 use crate::TEST_DATA_PATH;
 use bugbite::test::cmd;

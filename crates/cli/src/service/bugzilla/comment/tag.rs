@@ -5,7 +5,7 @@ use bugbite::args::MaybeStdinVec;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::comment::tag::*;
 use bugbite::time::TimeSpanOrPoint;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
+use bugbite::traits::{Merge, RequestSend};
 use clap::Args;
 
 use crate::service::TemplateOptions;
@@ -84,22 +84,16 @@ impl Command {
         let mut request = service.comment().tag(&ids);
         let untag = self.params.untag.unwrap_or_default();
 
-        // read attributes from templates
-        if let Some(values) = &self.template.from {
-            for value in values {
-                request.load_template(value)?;
-            }
-        }
+        // load parameters from templates
+        self.template.load(&mut request)?;
 
         // command line parameters override template
         request.params.merge(self.params.into());
         // unset tags on untag request
         request = request.untag(untag);
 
-        // write attributes to template
-        if let Some(value) = &self.template.to {
-            request.save_template(value)?;
-        }
+        // save parameters to template
+        self.template.save(&request)?;
 
         request.send().await?;
 

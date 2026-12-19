@@ -1,19 +1,15 @@
+use std::fmt;
 use std::future::Future;
-use std::io::{Write, stdout};
-use std::{fmt, fs};
 
 use async_stream::try_stream;
-use camino::Utf8PathBuf;
 use futures_util::{Stream, StreamExt, TryStreamExt, stream};
 use reqwest::RequestBuilder;
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
 use tracing::{Level, debug, enabled, trace};
 use winnow::error::{ContextError, ParseError};
 use winnow::prelude::*;
 
 use crate::Error;
-use crate::utils::config_dir;
 
 /// Return true if a type contains a given object, otherwise false.
 pub trait Contains<T> {
@@ -122,78 +118,6 @@ pub(crate) trait RequestPagedStream: Clone {
     }
 }
 
-pub trait RequestTemplate: Serialize {
-    type Params: for<'a> Deserialize<'a> + Merge;
-    const TYPE: &'static str;
-
-    /// Name of the service connection if it exists.
-    fn connection_name(&self) -> Option<&str>;
-
-    /// Parameters for the related request.
-    fn params(&mut self) -> &mut Self::Params;
-
-    /// Return the config path for a template file.
-    fn config_path(&self, value: &str) -> crate::Result<Utf8PathBuf> {
-        if value.contains(std::path::is_separator) {
-            return Ok(Utf8PathBuf::from(value));
-        }
-
-        match (self.connection_name(), config_dir()?) {
-            (Some(name), Some(dir)) => {
-                Ok(dir.join(format!("templates/{name}/{}/{value}", Self::TYPE)))
-            }
-            _ => Ok(Utf8PathBuf::from(value)),
-        }
-    }
-
-    /// Load a request template from a given name or path.
-    fn load_template(&mut self, value: &str) -> crate::Result<&mut Self> {
-        if value.trim().is_empty() {
-            return Err(Error::InvalidValue(format!(
-                "invalid template name: {value:?}"
-            )));
-        }
-
-        let path = self.config_path(value)?;
-        let data = fs::read_to_string(&path)
-            .map_err(|e| Error::InvalidValue(format!("failed loading template: {value}: {e}")))?;
-        let params = toml::from_str(&data)
-            .map_err(|e| Error::InvalidValue(format!("failed parsing template: {value}: {e}")))?;
-        self.params().merge(params);
-
-        Ok(self)
-    }
-
-    /// Save a request template to a given name or path.
-    fn save_template(&self, value: &str) -> crate::Result<()> {
-        if value.trim().is_empty() {
-            return Err(Error::InvalidValue(format!(
-                "invalid template name: {value:?}"
-            )));
-        }
-
-        let data = toml::to_string(self)
-            .map_err(|e| Error::InvalidValue(format!("failed serializing template: {e}")))?;
-        if data.trim().is_empty() {
-            return Err(Error::InvalidValue(format!(
-                "empty request template: {value}"
-            )));
-        }
-
-        if value == "-" {
-            write!(stdout(), "{data}")?;
-        } else {
-            let path = self.config_path(value)?;
-            fs::create_dir_all(path.parent().expect("invalid template path"))
-                .map_err(|e| Error::IO(format!("failed creating template dir: {e}")))?;
-            fs::write(&path, data)
-                .map_err(|e| Error::IO(format!("failed saving template: {value}: {e}")))?;
-        }
-
-        Ok(())
-    }
-}
-
 /// Inject service authentication data into a request.
 pub(crate) trait InjectAuth: Sized {
     /// Authentication required for request.
@@ -279,103 +203,4 @@ pub(crate) trait WebService: ParseResponse + fmt::Display {
     /// Inject authentication into a request before it's sent.
     fn inject_auth(&self, request: RequestBuilder, required: bool)
     -> crate::Result<RequestBuilder>;
-}
-
-#[cfg(test)]
-mod tests {
-    use std::env;
-
-    use camino_tempfile::tempdir;
-
-    use crate::service::bugzilla::Bugzilla;
-    use crate::test::*;
-
-    use super::*;
-
-    #[tokio::test]
-    async fn request_template() {
-        let server = TestServer::new().await;
-        let service = Bugzilla::new(server.uri()).unwrap();
-        let mut request1 = service.search();
-        let mut request2 = service.search();
-
-        // invalid names
-        for name in [" ", "", "\t"] {
-            let err = request1.save_template(name).unwrap_err();
-            assert_err_re!(err, "invalid template name: ");
-            let err = request2.load_template(name).unwrap_err();
-            assert_err_re!(err, "invalid template name: ");
-        }
-
-        // empty template
-        let err = request1.save_template("test").unwrap_err();
-        assert_err_re!(err, "empty request template: test");
-
-        // create temporary config dir
-        let dir = tempdir().unwrap();
-        env::set_current_dir(dir.path()).unwrap();
-        let path = dir.path().join("dir/template");
-
-        let time = "1d".parse().unwrap();
-        request1 = request1.created(time);
-
-        // save to specific path
-        request1.save_template(path.as_str()).unwrap();
-        assert_eq!(
-            fs::read_to_string(&path).unwrap().trim(),
-            r#"created = "1d""#
-        );
-        assert_ne!(request1, request2);
-        request2.load_template(path.as_str()).unwrap();
-        assert_eq!(request1, request2);
-
-        // unnamed services save to current working directory
-        request1.save_template("test").unwrap();
-        assert_eq!(
-            fs::read_to_string("test").unwrap().trim(),
-            r#"created = "1d""#
-        );
-        request2.load_template("test").unwrap();
-        assert_eq!(request1, request2);
-
-        // named services save to config dir path
-        let service = Bugzilla::builder(server.uri())
-            .unwrap()
-            .name("service")
-            .build()
-            .unwrap();
-        let time = "2d".parse().unwrap();
-        let request1 = service.search().created(time);
-        let mut request2 = service.search();
-
-        // depends on linux specific config dir handling
-        if cfg!(target_os = "linux") {
-            // $XDG_CONFIG_HOME takes precedence over $HOME
-            unsafe {
-                env::set_var("HOME", dir.path());
-                env::set_var("XDG_CONFIG_HOME", dir.path());
-            }
-            request1.save_template("test").unwrap();
-            assert_eq!(
-                fs::read_to_string("bugbite/templates/service/search/test")
-                    .unwrap()
-                    .trim(),
-                r#"created = "2d""#
-            );
-            request2.load_template("test").unwrap();
-            assert_eq!(request1, request2);
-
-            // $HOME is used when $XDG_CONFIG_HOME is unset
-            unsafe { env::remove_var("XDG_CONFIG_HOME") };
-            request1.save_template("test").unwrap();
-            assert_eq!(
-                fs::read_to_string(".config/bugbite/templates/service/search/test")
-                    .unwrap()
-                    .trim(),
-                r#"created = "2d""#
-            );
-            request2.load_template("test").unwrap();
-            assert_eq!(request1, request2);
-        }
-    }
 }

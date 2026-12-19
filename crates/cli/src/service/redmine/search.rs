@@ -8,7 +8,7 @@ use bugbite::query::Order;
 use bugbite::service::redmine::search::*;
 use bugbite::service::redmine::{IssueField, Redmine};
 use bugbite::time::TimeSpanOrPoint;
-use bugbite::traits::{Merge, RequestTemplate};
+use bugbite::traits::Merge;
 use clap::Args;
 
 use crate::service::TemplateOptions;
@@ -197,21 +197,15 @@ impl Command {
     {
         let mut request = service.search();
 
-        // read attributes from templates
-        if let Some(values) = &self.template.from {
-            for value in values {
-                request.load_template(value)?;
-            }
-        }
+        // load parameters from templates
+        self.template.load(&mut request)?;
 
         // command line parameters override template
         let fields = self.params.query.fields.clone();
         request.params.merge(self.params.into());
 
-        // write attributes to template
-        if let Some(value) = &self.template.to {
-            request.save_template(value)?;
-        }
+        // save parameters to template
+        self.template.save(&request)?;
 
         if self.options.browser {
             let url = request.search_url()?;

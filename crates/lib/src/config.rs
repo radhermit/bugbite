@@ -311,7 +311,7 @@ fn connection_env_prefix(valid_name: &str) -> String {
 mod tests {
     use std::env;
 
-    use camino_tempfile::tempdir;
+    use tempfile::tempdir;
 
     use crate::service::bugzilla::Bugzilla;
     use crate::service::redmine::Redmine;

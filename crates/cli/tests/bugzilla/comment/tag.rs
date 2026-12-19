@@ -1,8 +1,8 @@
 use bugbite::test::assert_ordered_eq;
 use bugbite::test::bugzilla::{SERVICE, create_bug};
 use bugbite::traits::RequestSend;
-use camino_tempfile::tempdir;
 use indexmap::IndexSet;
+use tempfile::tempdir;
 
 use bugbite::test::cmd;
 
@@ -59,6 +59,7 @@ async fn from_template() -> anyhow::Result<()> {
     let id = create_bug("comment-create").await?;
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
+    let path = path.to_str().unwrap();
 
     // add tags
     cmd!("bite bugzilla comment tag -t +foo,+bar {id}")

@@ -1,15 +1,15 @@
 use std::fs::{self, File};
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fmt, io, str};
 
 use byte_unit::Byte;
 use bytes::Bytes;
-use camino::{Utf8Path, Utf8PathBuf};
-use camino_tempfile::tempdir;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use serde_with::{base64::Base64, serde_as, skip_serializing_none};
 use strum::{Display, EnumIter, EnumString, VariantNames};
+use tempfile::tempdir;
 use url::Url;
 
 use crate::Error;
@@ -42,12 +42,15 @@ impl Compression {
         }
     }
 
-    fn run(&self, path: &Utf8Path, tempdir: &Utf8Path) -> crate::Result<String> {
+    fn run(&self, path: &Path, tempdir: &Path) -> crate::Result<String> {
         let file_name = path
             .file_name()
-            .ok_or_else(|| Error::InvalidValue(format!("src missing file name: {path}")))?;
+            .map(|s| s.to_string_lossy())
+            .ok_or_else(|| {
+                Error::InvalidValue(format!("src missing file name: {}", path.display()))
+            })?;
         let src = File::open(path)
-            .map_err(|e| Error::InvalidValue(format!("invalid src: {path}: {e}")))?;
+            .map_err(|e| Error::InvalidValue(format!("invalid src: {}: {e}", path.display())))?;
 
         let name = format!("{file_name}.{self}");
         let dest = File::create(tempdir.join(&name))
@@ -59,13 +62,16 @@ impl Compression {
         match cmd.status() {
             Ok(status) if status.success() => Ok(name),
             Ok(_) => Err(Error::InvalidValue(format!(
-                "failed compressing file: {path}"
+                "failed compressing file: {}",
+                path.display()
             ))),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Err(Error::InvalidValue(format!(
-                "failed compressing file: {path}: {tool} not available"
+                "failed compressing file: {}: {tool} not available",
+                path.display()
             ))),
             Err(e) => Err(Error::InvalidValue(format!(
-                "failed compressing file: {path}: {e}"
+                "failed compressing file: {}: {e}",
+                path.display()
             ))),
         }
     }
@@ -73,7 +79,7 @@ impl Compression {
 
 /// Try to detect data content type use `file` then via `infer, and finally falling back to
 /// generic text-based vs binary data.
-fn get_mime_type<P: AsRef<Utf8Path>>(path: P, data: &[u8]) -> String {
+fn get_mime_type<P: AsRef<Path>>(path: P, data: &[u8]) -> String {
     if let Ok(value) = crate::utils::get_mime_type(path) {
         value
     } else if let Some(kind) = infer::get(data) {
@@ -88,29 +94,30 @@ fn get_mime_type<P: AsRef<Utf8Path>>(path: P, data: &[u8]) -> String {
 /// Create a tarball from a given source directory into a given destination file path.
 fn tar<P1, P2>(src: P1, dest_dir: P2) -> crate::Result<String>
 where
-    P1: AsRef<Utf8Path>,
-    P2: AsRef<Utf8Path>,
+    P1: AsRef<Path>,
+    P2: AsRef<Path>,
 {
     let src = src.as_ref();
     let dest_dir = dest_dir.as_ref();
-    let src = src
-        .canonicalize_utf8()
-        .map_err(|e| Error::InvalidValue(format!("invalid tarball source: {src}: {e}")))?;
+    let src = src.canonicalize().map_err(|e| {
+        Error::InvalidValue(format!("invalid tarball source: {}: {e}", src.display()))
+    })?;
     let src_file_name = src
         .file_name()
-        .ok_or_else(|| Error::InvalidValue(format!("invalid tarball source: {src}")))?;
-    let dest_file_name = format!("{src_file_name}.tar");
+        .ok_or_else(|| Error::InvalidValue(format!("invalid tarball source: {}", src.display())))?;
+    let dest_file_name = format!("{}.tar", src_file_name.to_string_lossy());
     let dest = dest_dir.join(&dest_file_name);
 
     // create destination tar file
-    let tar_file = File::create(&dest)
-        .map_err(|e| Error::InvalidValue(format!("failed creating tarball: {dest}: {e}")))?;
+    let tar_file = File::create(&dest).map_err(|e| {
+        Error::InvalidValue(format!("failed creating tarball: {}: {e}", dest.display()))
+    })?;
 
     // recursively add all files inside src directory to tarball
     let mut archive = tar::Builder::new(tar_file);
-    archive
-        .append_dir_all(src_file_name, &src)
-        .map_err(|e| Error::InvalidValue(format!("failed writing tarball: {dest}: {e}")))?;
+    archive.append_dir_all(src_file_name, &src).map_err(|e| {
+        Error::InvalidValue(format!("failed writing tarball: {}: {e}", dest.display()))
+    })?;
 
     // finalize tarball
     archive
@@ -124,7 +131,7 @@ where
 #[derive(Debug, Default)]
 pub struct Attachment {
     /// Path to the attachment.
-    path: Utf8PathBuf,
+    path: PathBuf,
 
     /// Comment related to the attachment.
     pub comment: Option<String>,
@@ -159,7 +166,7 @@ pub struct Attachment {
 
 impl Attachment {
     /// Create a new attachment using a given path.
-    pub fn new<P: AsRef<Utf8Path>>(path: P) -> Self {
+    pub fn new<P: AsRef<Path>>(path: P) -> Self {
         Self {
             path: path.as_ref().to_path_buf(),
             ..Default::default()
@@ -240,14 +247,16 @@ impl Attachment {
     fn build<'a>(
         &'a self,
         ids: &'a [String],
-        temp_dir_path: &Utf8Path,
+        temp_dir_path: &Path,
     ) -> crate::Result<RequestAttachment<'a>> {
         let path_is_dir = self.path.is_dir();
         let mut path = self.path.clone();
         let mut file_name = path
             .file_name()
-            .map(|s| s.to_string())
-            .ok_or_else(|| Error::InvalidValue(format!("attachment missing file name: {path}")))?;
+            .map(|s| s.to_string_lossy().into_owned())
+            .ok_or_else(|| {
+                Error::InvalidValue(format!("attachment missing file name: {}", path.display()))
+            })?;
 
         // create directory tarball
         let is_patch = self.is_patch.unwrap_or_default();
@@ -266,7 +275,8 @@ impl Attachment {
 
             if path.read_dir()?.next().is_none() {
                 return Err(Error::InvalidValue(format!(
-                    "empty directory target: {path}"
+                    "empty directory target: {}",
+                    path.display()
                 )));
             }
 
@@ -274,10 +284,17 @@ impl Attachment {
             path = temp_dir_path.join(&file_name);
         }
 
-        let mut data = fs::read(&path)
-            .map_err(|e| Error::InvalidValue(format!("failed reading attachment: {path}: {e}")))?;
+        let mut data = fs::read(&path).map_err(|e| {
+            Error::InvalidValue(format!(
+                "failed reading attachment: {}: {e}",
+                path.display()
+            ))
+        })?;
         if data.is_empty() {
-            return Err(Error::InvalidValue(format!("empty attachment: {path}")));
+            return Err(Error::InvalidValue(format!(
+                "empty attachment: {}",
+                path.display()
+            )));
         }
         let mut mime_type = get_mime_type(&path, &data);
 
@@ -295,7 +312,7 @@ impl Attachment {
         {
             path = temp_dir_path.join(&file_name);
             let s = String::from_utf8(data).map_err(|e| {
-                Error::InvalidValue(format!("invalid attachment file: {path}: {e}"))
+                Error::InvalidValue(format!("invalid attachment file: {}: {e}", path.display()))
             })?;
             let content: Vec<_> = s.lines().rev().take(count).collect();
             data = content.into_iter().rev().join("\n").into_bytes();

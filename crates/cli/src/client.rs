@@ -1,5 +1,6 @@
+use std::path::PathBuf;
+
 use bugbite::service::{ClientParameters, Proxy};
-use camino::Utf8PathBuf;
 use clap::Args;
 
 #[derive(Args, Debug)]
@@ -11,7 +12,7 @@ pub(crate) struct ClientOptions {
 
     /// custom root certificate
     #[arg(long, value_name = "PATH", conflicts_with = "insecure")]
-    certificate: Option<Utf8PathBuf>,
+    certificate: Option<PathBuf>,
 
     /// ignore invalid certificates
     #[arg(

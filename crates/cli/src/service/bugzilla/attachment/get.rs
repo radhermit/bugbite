@@ -1,12 +1,12 @@
 use std::fs;
 use std::io::{IsTerminal, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use anyhow::{Context, anyhow};
 use bugbite::args::MaybeStdinVec;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::traits::RequestSend;
-use camino::Utf8PathBuf;
 use clap::Args;
 use itertools::Itertools;
 
@@ -44,7 +44,7 @@ struct Options {
         default_value = ".",
         conflicts_with_all = ["list", "file"],
     )]
-    dir: Utf8PathBuf,
+    dir: PathBuf,
 }
 
 #[derive(Args, Debug)]
@@ -130,12 +130,15 @@ impl Command {
                 // allow overwrites when forcing or with confirmation
                 if !self.force
                     && path.exists()
-                    && !confirm(format!("{path}: file exists, overwrite?"), false)?
+                    && !confirm(
+                        format!("{}: file exists, overwrite?", path.display()),
+                        false,
+                    )?
                 {
-                    anyhow::bail!("file exists: {path}");
+                    anyhow::bail!("file exists: {}", path.display());
                 }
 
-                writeln!(f, "Saving attachment: {path}")?;
+                writeln!(f, "Saving attachment: {}", path.display())?;
                 fs::write(&path, attachment).context("failed saving attachment")?;
             }
         }

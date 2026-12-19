@@ -1,13 +1,13 @@
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use bugbite::test::cmd;
-use camino::Utf8PathBuf;
 use predicates::prelude::*;
 
 mod get;
 mod search;
 
-static TEST_DATA: LazyLock<Utf8PathBuf> =
+static TEST_DATA: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("bugbite/redmine"));
 
 #[test]

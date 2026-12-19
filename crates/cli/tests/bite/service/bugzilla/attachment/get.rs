@@ -1,8 +1,8 @@
 use std::{env, fs};
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
-use camino_tempfile::{NamedUtf8TempFile, tempdir};
 use predicates::prelude::*;
+use tempfile::{NamedTempFile, tempdir};
 
 use crate::service::bugzilla::{TEST_DATA, TEST_OUTPUT};
 
@@ -204,8 +204,8 @@ async fn output_plain_text() {
             .success();
 
         // file target
-        let file = NamedUtf8TempFile::new().unwrap();
-        let path = file.path().as_str();
+        let file = NamedTempFile::new().unwrap();
+        let path = file.path().to_str().unwrap();
         cmd!("bite bugzilla attachment get 123")
             .args([opt, path])
             .server(&server)
@@ -252,7 +252,7 @@ async fn save_single_existing_error() {
         .await;
 
     let dir = tempdir().unwrap();
-    let prefix = dir.path().as_str();
+    let prefix = dir.path().to_str().unwrap();
 
     cmd!("bite bugzilla attachment get 123 -d {prefix}")
         .server(&server)

@@ -1,8 +1,8 @@
 use std::fs;
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
-use camino_tempfile::NamedUtf8TempFile;
 use predicates::prelude::*;
+use tempfile::NamedTempFile;
 use wiremock::matchers;
 
 use crate::service::bugzilla::TEST_DATA;
@@ -98,8 +98,8 @@ async fn no_changes() {
 async fn template() {
     let server = TestServer::new().await;
 
-    let file = NamedUtf8TempFile::new().unwrap();
-    let path = file.path().as_str();
+    let file = NamedTempFile::new().unwrap();
+    let path = file.path().to_str().unwrap();
 
     // create template
     cmd!("bite bugzilla update --dry-run")
@@ -411,8 +411,8 @@ async fn comment_from() {
             .failure()
             .code(1);
 
-        let file = NamedUtf8TempFile::new().unwrap();
-        let path = file.path().as_str();
+        let file = NamedTempFile::new().unwrap();
+        let path = file.path().to_str().unwrap();
 
         // empty file
         cmd!("bite bugzilla update 1")
@@ -472,8 +472,8 @@ async fn comment_privacy() {
         .failure()
         .code(1);
 
-    let file = NamedUtf8TempFile::new().unwrap();
-    let path = file.path().as_str();
+    let file = NamedTempFile::new().unwrap();
+    let path = file.path().to_str().unwrap();
 
     // various values for targeted comments and comment ranges
     for arg in ["1", "1,2", "..", "1,2:false", "2..=5:true"] {

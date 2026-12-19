@@ -1,10 +1,10 @@
 use std::borrow::Cow;
 use std::hash::Hash;
 use std::ops::Deref;
+use std::path::PathBuf;
 use std::str::FromStr;
 use std::{fmt, fs};
 
-use camino::Utf8PathBuf;
 use indexmap::{IndexMap, IndexSet};
 use itertools::Itertools;
 use jiff::Timestamp;
@@ -19,7 +19,8 @@ use crate::objects::{Range, SetChanges};
 use crate::serde::comma_space_separated;
 pub use crate::service::bugzilla::Bugzilla;
 pub use crate::service::bugzilla::objects::Flag;
-use crate::traits::{Contains, InjectAuth, Merge, ParseResponse, RequestSend, RequestTemplate};
+use crate::template::RequestTemplate;
+use crate::traits::{Contains, InjectAuth, Merge, ParseResponse, RequestSend};
 
 impl Bugzilla {
     /// Create a request to update the specified bugs.
@@ -280,10 +281,16 @@ impl Request {
             });
         } else if let Some(path) = &self.params.comment_from {
             let data = fs::read_to_string(path).map_err(|e| {
-                Error::InvalidValue(format!("failed reading comment file: {path}: {e}"))
+                Error::InvalidValue(format!(
+                    "failed reading comment file: {}: {e}",
+                    path.display()
+                ))
             })?;
             if data.trim().is_empty() {
-                return Err(Error::InvalidValue(format!("empty comment file: {path}")));
+                return Err(Error::InvalidValue(format!(
+                    "empty comment file: {}",
+                    path.display()
+                )));
             }
             params.comment = Some(Comment {
                 body: Cow::Owned(data),
@@ -420,7 +427,7 @@ pub struct Parameters {
     pub blocks: Option<Vec<SetChange<u64>>>,
     pub cc: Option<Vec<SetChange<String>>>,
     pub comment: Option<String>,
-    pub comment_from: Option<Utf8PathBuf>,
+    pub comment_from: Option<PathBuf>,
     pub comment_is_private: Option<bool>,
     pub comment_privacy: Option<CommentPrivacy<usize>>,
     pub component: Option<String>,

@@ -8,7 +8,8 @@ use serde_with::skip_serializing_none;
 use crate::Error;
 use crate::service::bugzilla::Bugzilla;
 use crate::service::bugzilla::objects::Bug;
-use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend, RequestTemplate};
+use crate::template::RequestTemplate;
+use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
 
 pub use crate::service::bugzilla::objects::Flag;
 

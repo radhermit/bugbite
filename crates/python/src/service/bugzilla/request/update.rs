@@ -1,5 +1,5 @@
 use bugbite::service::bugzilla::update as native;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
+use bugbite::traits::{Merge, RequestSend};
 use bugbite_python_macros::sync_methods;
 use derive_more::Display;
 use indexmap::IndexMap;
@@ -8,7 +8,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDateTime, PyDict, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany, Strings};
+use crate::args::{ItemId, OneOrMany};
 use crate::kwargs::Kwargs;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 use crate::types::SetChange;
@@ -267,19 +267,13 @@ impl Bugzilla {
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut kwargs = Kwargs::try_from(kwargs)?;
-        let template: Option<Strings> = kwargs.take("template")?;
-        let params = Params::try_from(kwargs)?;
-
         let mut request = self.0.update(ids);
 
-        // merge attributes from templates
-        if let Some(values) = template {
-            for value in values {
-                request.load_template(&value)?;
-            }
-        }
+        // load parameters from templates
+        kwargs.take_templates(&mut request)?;
 
         // function parameters override template
+        let params = Params::try_from(kwargs)?;
         request.params.merge(params);
 
         future_into_py(py, async move {

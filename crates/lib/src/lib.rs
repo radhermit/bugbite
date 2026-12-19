@@ -7,6 +7,7 @@ pub mod output;
 pub mod query;
 pub mod serde;
 pub mod service;
+pub mod template;
 #[cfg(feature = "test")]
 pub mod test;
 pub mod time;

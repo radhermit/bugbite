@@ -4,8 +4,9 @@ use serde_with::skip_serializing_none;
 use crate::args::ExistsOrValues;
 use crate::service::bugzilla::objects::Attachment;
 use crate::service::bugzilla::{BugField, Bugzilla, search};
+use crate::template::RequestTemplate;
 use crate::time::TimeSpanOrPoint;
-use crate::traits::{Merge, RequestPagedStream, RequestSend, RequestTemplate};
+use crate::traits::{Merge, RequestPagedStream, RequestSend};
 
 pub use crate::objects::RangeOrValue;
 pub use crate::service::bugzilla::search::Match;

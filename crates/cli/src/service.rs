@@ -1,3 +1,4 @@
+use bugbite::template::RequestTemplate;
 use clap::Args;
 
 pub(crate) mod bugzilla;
@@ -26,4 +27,22 @@ pub(super) struct TemplateOptions {
     /// write attributes to template
     #[arg(long, value_name = "NAME")]
     to: Option<String>,
+}
+
+impl TemplateOptions {
+    /// Load templates specified by CLI options into a request.
+    pub(crate) fn load<T: RequestTemplate>(&self, request: &mut T) -> bugbite::Result<()> {
+        if let Some(values) = &self.from {
+            request.load_templates(values.iter().map(String::as_str))?;
+        }
+        Ok(())
+    }
+
+    /// Save request parameters to a template specified by CLI options.
+    pub(crate) fn save<T: RequestTemplate>(&self, request: &T) -> bugbite::Result<()> {
+        if let Some(value) = &self.to {
+            request.save_template(value.as_str())?;
+        }
+        Ok(())
+    }
 }

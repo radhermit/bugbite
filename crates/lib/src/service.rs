@@ -1,11 +1,11 @@
 use std::convert::Infallible;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::str::FromStr;
 use std::sync::OnceLock;
 use std::time::Duration;
 use std::{fmt, fs};
 
-use camino::Utf8PathBuf;
 use enum_as_inner::EnumAsInner;
 use serde::{Deserialize, Serialize};
 use serde_with::{DeserializeFromStr, SerializeDisplay};
@@ -223,7 +223,7 @@ impl From<Proxy> for String {
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct ClientParameters {
     /// Path to an additional root CA certificate.
-    pub certificate: Option<Utf8PathBuf>,
+    pub certificate: Option<PathBuf>,
 
     /// Maximum idle connections kept per host (defaults to `3`).
     pub concurrent: Option<usize>,
@@ -275,10 +275,14 @@ impl ClientParameters {
 
         if let Some(path) = &self.certificate {
             let data = fs::read(path).map_err(|e| {
-                Error::InvalidValue(format!("failed reading certificate: {path}: {e}"))
+                Error::InvalidValue(format!(
+                    "failed reading certificate: {}: {e}",
+                    path.display()
+                ))
             })?;
-            let cert = reqwest::tls::Certificate::from_pem(&data)
-                .map_err(|e| Error::InvalidValue(format!("invalid certificate: {path}: {e}")))?;
+            let cert = reqwest::tls::Certificate::from_pem(&data).map_err(|e| {
+                Error::InvalidValue(format!("invalid certificate: {}: {e}", path.display()))
+            })?;
             builder = builder.add_root_certificate(cert);
         }
 

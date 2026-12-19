@@ -1,6 +1,6 @@
 use bugbite::test::{TestCommandExt, TestServer, cmd};
-use camino_tempfile::tempdir;
 use predicates::prelude::*;
+use tempfile::tempdir;
 use wiremock::matchers;
 
 use crate::service::bugzilla::TEST_DATA;
@@ -134,7 +134,7 @@ async fn template() {
 
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
-    let path = path.as_str();
+    let path = path.to_str().unwrap();
 
     // create template
     default_cmd!()

@@ -1,5 +1,5 @@
 use bugbite::service::bugzilla::create::Parameters;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
+use bugbite::traits::{Merge, RequestSend};
 use bugbite_python_macros::sync_methods;
 use indexmap::IndexMap;
 use pyo3::prelude::*;
@@ -149,19 +149,13 @@ impl Bugzilla {
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut kwargs = Kwargs::try_from(kwargs)?;
-        let template: Option<Strings> = kwargs.take("template")?;
-        let params = Params::try_from(kwargs)?;
-
         let mut request = self.0.create();
 
-        // merge attributes from templates
-        if let Some(values) = template {
-            for value in values {
-                request.load_template(&value)?;
-            }
-        }
+        // load parameters from templates
+        kwargs.take_templates(&mut request)?;
 
         // function parameters override template
+        let params = Params::try_from(kwargs)?;
         request.params.merge(params);
 
         future_into_py(py, async move {

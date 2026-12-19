@@ -1,7 +1,7 @@
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::{fs, io};
 
-use camino::Utf8PathBuf;
 use clap::{Args, CommandFactory, ValueEnum};
 use clap_complete::{Shell, generate, generate_to};
 
@@ -10,7 +10,7 @@ use clap_complete::{Shell, generate, generate_to};
 pub(crate) struct Command {
     /// Target directory for completion files
     #[arg(short, long, exclusive = true)]
-    dir: Option<Utf8PathBuf>,
+    dir: Option<PathBuf>,
 
     /// Target shell
     #[arg(required_unless_present = "dir")]

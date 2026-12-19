@@ -1,5 +1,5 @@
 use bugbite::test::bugzilla::get_existing_bug;
-use camino_tempfile::tempdir;
+use tempfile::tempdir;
 
 use bugbite::test::cmd;
 
@@ -19,6 +19,7 @@ async fn from_template() -> anyhow::Result<()> {
     let id = get_existing_bug().await?;
     let dir = tempdir()?;
     let path = dir.path().join("template");
+    let path = path.to_str().unwrap();
 
     // create template from bug
     cmd!("bite bugzilla create --from-bug {id} --to {path} --dry-run")

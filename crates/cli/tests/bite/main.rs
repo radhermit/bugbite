@@ -1,8 +1,8 @@
 use std::env;
+use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use bugbite::test::{build_path, cmd};
-use camino::Utf8PathBuf;
 use predicates::prelude::*;
 
 mod completion;
@@ -10,7 +10,7 @@ mod doc;
 mod service;
 mod show;
 
-pub(crate) static TEST_DATA_PATH: LazyLock<Utf8PathBuf> =
+pub(crate) static TEST_DATA_PATH: LazyLock<PathBuf> =
     LazyLock::new(|| build_path!(env!("CARGO_MANIFEST_DIR"), "testdata"));
 
 #[test]

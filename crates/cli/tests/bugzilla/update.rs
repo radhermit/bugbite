@@ -1,7 +1,7 @@
 use bugbite::test::bugzilla::{SERVICE, get_existing_bug};
 use bugbite::traits::RequestSend;
-use camino_tempfile::tempdir;
 use itertools::Itertools;
+use tempfile::tempdir;
 
 use bugbite::test::cmd;
 
@@ -10,6 +10,7 @@ async fn from_template() -> anyhow::Result<()> {
     let id = get_existing_bug().await?;
     let dir = tempdir().unwrap();
     let path = dir.path().join("template");
+    let path = path.display();
 
     // create template
     cmd!("bite bugzilla update -S new-summary --to {path} --dry-run")

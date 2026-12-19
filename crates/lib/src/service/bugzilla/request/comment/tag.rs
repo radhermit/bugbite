@@ -6,8 +6,9 @@ use crate::Error;
 pub use crate::objects::{SetChange, SetChanges};
 use crate::service::bugzilla::Bugzilla;
 use crate::service::bugzilla::objects::Comment;
+use crate::template::RequestTemplate;
 use crate::time::TimeSpanOrPoint;
-use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend, RequestTemplate};
+use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct Request {

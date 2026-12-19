@@ -1,8 +1,7 @@
 use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{env, str};
-
-use camino::{Utf8Path, Utf8PathBuf};
 
 use crate::Error;
 
@@ -11,12 +10,12 @@ use crate::Error;
 /// Uses `BUGBITE_CONFIG_DIR` if set; an empty value disables user config loading. Otherwise appends
 /// `bugbite` to the platform config directory (`XDG_CONFIG_HOME` or `$HOME/.config` on Linux,
 /// `Application Support` on macOS, Roaming `AppData` on Windows).
-pub fn config_dir() -> crate::Result<Option<Utf8PathBuf>> {
+pub fn config_dir() -> crate::Result<Option<PathBuf>> {
     config_dir_from(env::var_os("BUGBITE_CONFIG_DIR"))
 }
 
 /// Resolve the config directory from an explicit override value instead of reading the environment.
-fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<Utf8PathBuf>> {
+fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<PathBuf>> {
     let path = match override_val {
         Some(val) if val.is_empty() => return Ok(None),
         Some(val) => val.into(),
@@ -25,15 +24,13 @@ fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<Utf8P
             .join("bugbite"),
     };
 
-    Utf8PathBuf::from_path_buf(path)
-        .map(Some)
-        .map_err(|e| Error::InvalidValue(format!("invalid bugbite config directory: {e:?}")))
+    Ok(Some(path))
 }
 
-/// Get the current working directory as an absolute [`Utf8PathBuf`].
-pub fn current_dir() -> crate::Result<Utf8PathBuf> {
-    Utf8PathBuf::from(".")
-        .canonicalize_utf8()
+/// Get the current working directory as an absolute [`PathBuf`].
+pub fn current_dir() -> crate::Result<PathBuf> {
+    PathBuf::from(".")
+        .canonicalize()
         .map_err(|e| Error::InvalidValue(format!("invalid current working directory: {e}")))
 }
 
@@ -41,7 +38,7 @@ pub fn current_dir() -> crate::Result<Utf8PathBuf> {
 ///
 /// Note that `file` can misidentify plain text file types as various text/* subtypes depending
 /// on formatting within the file.
-pub(crate) fn get_mime_type<P: AsRef<Utf8Path>>(path: P) -> crate::Result<String> {
+pub(crate) fn get_mime_type<P: AsRef<Path>>(path: P) -> crate::Result<String> {
     let output = Command::new("file")
         .args(["-b", "--mime-type"])
         .arg(path.as_ref())
@@ -81,14 +78,12 @@ mod tests {
         let dir = config_dir_from(Some(OsString::from("/tmp/custom-bugbite")))
             .unwrap()
             .unwrap();
-        assert_eq!(dir, Utf8PathBuf::from("/tmp/custom-bugbite"));
+        assert_eq!(dir, PathBuf::from("/tmp/custom-bugbite"));
     }
 
     #[test]
     fn config_dir_none_override_appends_bugbite() {
-        if let Some(expected_base) = dirs::config_dir()
-            && let Ok(expected_base) = Utf8PathBuf::from_path_buf(expected_base)
-        {
+        if let Some(expected_base) = dirs::config_dir() {
             let dir = config_dir_from(None).unwrap().unwrap();
             assert_eq!(dir, expected_base.join("bugbite"));
         }
@@ -96,13 +91,10 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn config_dir_non_utf8_override_errors() {
+    fn config_dir_non_utf8() {
         use std::os::unix::ffi::OsStringExt;
 
-        let bad = OsString::from_vec(vec![0xff, 0xfe]);
-        assert!(matches!(
-            config_dir_from(Some(bad)),
-            Err(Error::InvalidValue(_))
-        ));
+        let non_utf8 = OsString::from_vec(vec![0xff, 0xfe]);
+        assert!(config_dir_from(Some(non_utf8)).is_ok());
     }
 }

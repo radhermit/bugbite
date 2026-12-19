@@ -24,10 +24,9 @@ use crate::objects::{Range, RangeOp};
 use crate::query::{Order, Query};
 use crate::service::bugzilla::objects::Bug;
 use crate::service::bugzilla::{BugField, Bugzilla, FilterField};
+use crate::template::RequestTemplate;
 use crate::time::TimeSpanOrPoint;
-use crate::traits::{
-    Api, InjectAuth, Merge, Parse, ParseResponse, RequestPagedStream, RequestTemplate,
-};
+use crate::traits::{Api, InjectAuth, Merge, Parse, ParseResponse, RequestPagedStream};
 
 impl Bugzilla {
     /// Create a request to search for bugs.

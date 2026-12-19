@@ -1,8 +1,8 @@
 use std::{env, fs};
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
-use camino_tempfile::{NamedUtf8TempFile, tempdir};
 use predicates::prelude::*;
+use tempfile::{NamedTempFile, tempdir};
 
 use crate::service::bugzilla::TEST_DATA;
 
@@ -45,9 +45,9 @@ fn required_args() {
 #[tokio::test]
 async fn auth_required() {
     let server = TestServer::new().await;
-    let file = NamedUtf8TempFile::new().unwrap();
+    let file = NamedTempFile::new().unwrap();
     fs::write(&file, "test").unwrap();
-    let path = file.path();
+    let path = file.path().to_str().unwrap();
 
     cmd!("bite bugzilla attachment create 1 {path}")
         .server(&server)
@@ -61,8 +61,8 @@ async fn auth_required() {
 #[tokio::test]
 async fn empty_file() {
     let server = TestServer::new().await;
-    let file = NamedUtf8TempFile::new().unwrap();
-    let path = file.path();
+    let file = NamedTempFile::new().unwrap();
+    let path = file.path().to_str().unwrap();
 
     cmd!("bite bugzilla attachment create 1 {path}")
         .server(&server)
@@ -99,9 +99,9 @@ async fn single_bug() {
         .respond(200, TEST_DATA.join("attachment/create/single.json"))
         .await;
 
-    let file = NamedUtf8TempFile::new().unwrap();
+    let file = NamedTempFile::new().unwrap();
     fs::write(&file, "test").unwrap();
-    let path = file.path();
+    let path = file.path().to_str().unwrap();
 
     cmd!("bite bugzilla attachment create 1 {path}")
         .server_with_auth(&server)
@@ -137,9 +137,9 @@ async fn multiple_bugs() {
         .respond(200, TEST_DATA.join("attachment/create/multiple.json"))
         .await;
 
-    let file = NamedUtf8TempFile::new().unwrap();
+    let file = NamedTempFile::new().unwrap();
     fs::write(&file, "test").unwrap();
-    let path = file.path();
+    let path = file.path().to_str().unwrap();
 
     // invalid command -- ID args must be in a single comma-separated string
     cmd!("bite bugzilla attachment create 1 2 {path}")

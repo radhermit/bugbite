@@ -5,7 +5,7 @@ use bugbite::args::MaybeStdinVec;
 use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::create::*;
-use bugbite::traits::{Merge, RequestSend, RequestTemplate};
+use bugbite::traits::{Merge, RequestSend};
 use bugbite::utils::is_terminal;
 use clap::Args;
 use itertools::Itertools;
@@ -188,12 +188,11 @@ impl Command {
     {
         let mut request = service.create();
 
-        // merge attributes from templates or bug
-        if let Some(values) = &self.template.from {
-            for value in values {
-                request.load_template(value)?;
-            }
-        } else if let Some(id) = self.options.from_bug {
+        // load parameters from templates
+        self.template.load(&mut request)?;
+
+        // read attributes from an existing bug
+        if let Some(id) = self.options.from_bug {
             let bug = service
                 .get([id])
                 .send()
@@ -207,10 +206,8 @@ impl Command {
         // command line parameters override template
         request.params.merge(self.params.into());
 
-        // write attributes to template
-        if let Some(value) = &self.template.to {
-            request.save_template(value)?;
-        }
+        // save parameters to template
+        self.template.save(&request)?;
 
         if !self.template.dry_run {
             let id = request.send().await?;
