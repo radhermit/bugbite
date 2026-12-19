@@ -6,9 +6,9 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
-      - "crates/bugbite/**"
-      - "crates/python/**"
-      - "crates/python-macros/**"
+      - "crates/bugbite/**/*.rs"
+      - "crates/lib/testdata/**"
+      - "crates/python*/**"
       - "docker/*"
       - ".ci/python-versions"
       - ".github/workflows/python-ci.yml"
@@ -16,9 +16,9 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
-      - "crates/bugbite/**"
-      - "crates/python/**"
-      - "crates/python-macros/**"
+      - "crates/bugbite/**/*.rs"
+      - "crates/lib/testdata/**"
+      - "crates/python*/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

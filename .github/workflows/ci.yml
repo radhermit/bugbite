@@ -6,7 +6,9 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
-      - "**/*.rs"
+      - "crates/cli/**/*.rs"
+      - "crates/lib/**/*.rs"
+      - "crates/tui/**/*.rs"
       - "crates/*/doc/**"  # command examples from docs are tested
       - "crates/*/testdata/**"
       - "!crates/python*/**"  # ignore python-related crates
@@ -18,9 +20,12 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
+      - "crates/cli/**/*.rs"
+      - "crates/lib/**/*.rs"
+      - "crates/tui/**/*.rs"
       - "crates/*/doc/**"
-      - "crates/*/src/**"
-      - "!crates/python/**"
+      - "crates/*/testdata/**"
+      - "!crates/python*/**"  # ignore python-related crates
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
