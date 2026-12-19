@@ -18,7 +18,7 @@ pub use crate::objects::SetChange;
 use crate::objects::{Range, SetChanges};
 use crate::serde::comma_space_separated;
 pub use crate::service::bugzilla::Bugzilla;
-pub use crate::service::bugzilla::objects::Flag;
+pub use crate::service::bugzilla::objects::FlagChange;
 use crate::template::RequestTemplate;
 use crate::traits::{Contains, InjectAuth, Merge, ParseResponse, RequestSend};
 
@@ -433,7 +433,7 @@ pub struct Parameters {
     pub component: Option<String>,
     pub depends: Option<Vec<SetChange<u64>>>,
     pub duplicate_of: Option<u64>,
-    pub flags: Option<Vec<Flag>>,
+    pub flags: Option<Vec<FlagChange>>,
     pub groups: Option<Vec<SetChange<String>>>,
     pub keywords: Option<Vec<SetChange<String>>>,
     pub os: Option<String>,
@@ -556,7 +556,7 @@ struct RequestParameters<'a> {
     component: Option<&'a str>,
     depends_on: Option<SetChanges<&'a u64>>,
     dupe_of: Option<u64>,
-    flags: Option<&'a [Flag]>,
+    flags: Option<&'a [FlagChange]>,
     groups: Option<Changes<&'a String>>,
     keywords: Option<SetChanges<&'a String>>,
     op_sys: Option<&'a str>,

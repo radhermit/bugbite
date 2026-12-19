@@ -105,7 +105,7 @@ struct Params {
 
     /// add/remove flags
     #[arg(short, long, value_name = "VALUE[,...]", value_delimiter = ',')]
-    flags: Option<Vec<Flag>>,
+    flags: Option<Vec<FlagChange>>,
 
     /// add/remove groups
     #[arg(short, long, value_name = "VALUE[,...]", value_delimiter = ',')]

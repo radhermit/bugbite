@@ -14,7 +14,7 @@ use url::Url;
 
 use crate::Error;
 use crate::service::bugzilla::Bugzilla;
-pub use crate::service::bugzilla::objects::Flag;
+pub use crate::service::bugzilla::objects::FlagChange;
 use crate::traits::{InjectAuth, ParseResponse, RequestSend};
 
 /// Compression variants supported by attachments.
@@ -140,7 +140,7 @@ pub struct Attachment {
     pub description: Option<String>,
 
     /// Attachment flags.
-    pub flags: Option<Vec<Flag>>,
+    pub flags: Option<Vec<FlagChange>>,
 
     /// MIME type of the attachment.
     mime_type: Option<String>,
@@ -182,7 +182,7 @@ impl Attachment {
     /// Set the attachment description.
     pub fn flags<I>(mut self, value: Option<I>) -> Self
     where
-        I: IntoIterator<Item = Flag>,
+        I: IntoIterator<Item = FlagChange>,
     {
         self.flags = value.map(|i| i.into_iter().collect());
         self
@@ -364,7 +364,7 @@ struct RequestAttachment<'a> {
     comment: &'a str,
     is_patch: bool,
     is_private: bool,
-    flags: Option<&'a [Flag]>,
+    flags: Option<&'a [FlagChange]>,
 }
 
 #[derive(Debug)]

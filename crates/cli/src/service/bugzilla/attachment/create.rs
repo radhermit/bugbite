@@ -26,7 +26,7 @@ struct Options {
 
     /// attachment flags
     #[arg(short, long, value_name = "VALUE[,...]", value_delimiter = ',')]
-    flags: Option<Vec<Flag>>,
+    flags: Option<Vec<FlagChange>>,
 
     /// attachment MIME type
     #[arg(

@@ -71,7 +71,7 @@ pub struct Attachment {
     /// Flags of the attachment.
     #[serde_as(deserialize_as = "DefaultOnNull")]
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub flags: Vec<BugFlag>,
+    pub flags: Vec<Flag>,
 
     /// Attachment data.
     #[serde_as(as = "Base64")]
@@ -187,6 +187,7 @@ pub struct Change {
     pub attachment_id: Option<u64>,
 }
 
+/// Status value for a Bugzilla flag.
 #[derive(
     Display,
     EnumString,
@@ -200,23 +201,30 @@ pub struct Change {
     Copy,
 )]
 pub enum FlagStatus {
+    /// Flag is granted (`+`).
     #[strum(serialize = "+")]
     Granted,
+    /// Flag is denied (`-`).
     #[strum(serialize = "-")]
     Denied,
+    /// Flag is requested (`?`).
     #[strum(serialize = "?")]
     Requested,
+    /// Remove an existing flag (`X`, request-only).
     #[strum(serialize = "X")]
     Remove,
 }
 
+/// Flag modification specification used when creating or updating bugs and attachments.
 #[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash, Clone)]
-pub struct Flag {
+pub struct FlagChange {
+    /// Flag name (e.g., `"review"` or `"needinfo"`).
     pub name: String,
+    /// Target flag status (`+`, `-`, `?`, or `X` to remove).
     pub status: FlagStatus,
 }
 
-impl FromStr for Flag {
+impl FromStr for FlagChange {
     type Err = Error;
 
     fn from_str(s: &str) -> crate::Result<Self> {
@@ -237,26 +245,32 @@ impl FromStr for Flag {
     }
 }
 
-impl fmt::Display for Flag {
+impl fmt::Display for FlagChange {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{}{}", self.name, self.status)
     }
 }
 
+/// Flag metadata set on a bug or attachment.
 #[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash, Clone)]
-pub struct BugFlag {
-    #[serde(flatten)]
-    pub flag: Flag,
+pub struct Flag {
+    /// Flag name (e.g., `"review"` or `"needinfo"`).
+    pub name: String,
+    /// Current flag status (`+`, `-`, or `?`).
+    pub status: FlagStatus,
+    /// Login identifier of the user who set the flag.
     pub setter: String,
+    /// Creation timestamp of the flag.
     #[serde(alias = "creation_date")]
     pub created: Timestamp,
+    /// Last modification timestamp of the flag.
     #[serde(alias = "modification_date")]
     pub updated: Timestamp,
 }
 
-impl fmt::Display for BugFlag {
+impl fmt::Display for Flag {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", self.flag)
+        write!(f, "{}{}", self.name, self.status)
     }
 }
 
@@ -348,7 +362,7 @@ pub struct Bug {
     pub duplicate_of: Option<u64>,
     #[serde_as(deserialize_as = "DefaultOnNull")]
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub flags: Vec<BugFlag>,
+    pub flags: Vec<Flag>,
     #[serde_as(deserialize_as = "DefaultOnNull")]
     #[serde(skip_serializing_if = "IndexSet::is_empty")]
     pub tags: IndexSet<String>,

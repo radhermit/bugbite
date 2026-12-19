@@ -20,7 +20,7 @@ struct Params {
 
     /// update flags
     #[arg(short, long, value_name = "VALUE[,...]", value_delimiter = ',')]
-    flags: Option<Vec<Flag>>,
+    flags: Option<Vec<FlagChange>>,
 
     /// update MIME type
     #[arg(short, long, value_name = "TYPE", conflicts_with_all = ["patch"])]

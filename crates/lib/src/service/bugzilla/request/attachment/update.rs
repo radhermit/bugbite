@@ -11,7 +11,7 @@ use crate::serde::non_empty_str;
 use crate::service::bugzilla::Bugzilla;
 use crate::traits::{InjectAuth, ParseResponse, RequestSend};
 
-pub use crate::service::bugzilla::objects::Flag;
+pub use crate::service::bugzilla::objects::FlagChange;
 
 #[derive(Debug)]
 pub struct Request {
@@ -196,7 +196,7 @@ pub struct Parameters {
     pub description: Option<String>,
 
     /// Attachment flags.
-    pub flags: Option<Vec<Flag>>,
+    pub flags: Option<Vec<FlagChange>>,
 
     /// MIME type of the attachment.
     pub mime_type: Option<String>,
@@ -226,7 +226,7 @@ struct RequestParameters<'a> {
     is_patch: Option<bool>,
     is_private: Option<bool>,
     is_obsolete: Option<bool>,
-    flags: Option<&'a [Flag]>,
+    flags: Option<&'a [FlagChange]>,
 }
 
 #[cfg(test)]

@@ -53,7 +53,7 @@ struct Params {
 
     /// set flags
     #[arg(short = 'F', long, value_name = "VALUE[,...]", value_delimiter = ',')]
-    flags: Option<Vec<Flag>>,
+    flags: Option<Vec<FlagChange>>,
 
     /// set groups
     #[arg(

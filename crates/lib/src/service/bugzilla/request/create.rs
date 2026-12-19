@@ -11,7 +11,7 @@ use crate::service::bugzilla::objects::Bug;
 use crate::template::RequestTemplate;
 use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
 
-pub use crate::service::bugzilla::objects::Flag;
+pub use crate::service::bugzilla::objects::FlagChange;
 
 impl Bugzilla {
     /// Create a request to create a bug.
@@ -205,7 +205,7 @@ impl Request {
 
     pub fn flags<I>(mut self, value: I) -> Self
     where
-        I: IntoIterator<Item = Flag>,
+        I: IntoIterator<Item = FlagChange>,
     {
         self.params.flags = Some(value.into_iter().collect());
         self
@@ -369,7 +369,7 @@ pub struct Parameters {
     pub component: Option<String>,
     pub depends: Option<Vec<String>>,
     pub description: Option<String>,
-    pub flags: Option<Vec<Flag>>,
+    pub flags: Option<Vec<FlagChange>>,
     pub groups: Option<Vec<String>>,
     pub keywords: Option<Vec<String>>,
     pub os: Option<String>,
@@ -462,7 +462,7 @@ struct RequestParameters<'a> {
     blocks: Option<&'a [String]>,
     cc: Option<&'a [String]>,
     depends_on: Option<&'a [String]>,
-    flags: Option<&'a [Flag]>,
+    flags: Option<&'a [FlagChange]>,
     groups: Option<&'a [String]>,
     keywords: Option<&'a [String]>,
     qa_contact: Option<&'a str>,
@@ -566,9 +566,9 @@ mod tests {
         request().description("description").send().await.unwrap();
 
         // flags
-        let flag1 = Flag::from_str("flag1+").unwrap();
-        let flag2 = Flag::from_str("flag2-").unwrap();
-        let flag3 = Flag::from_str("flag3?").unwrap();
+        let flag1 = FlagChange::from_str("flag1+").unwrap();
+        let flag2 = FlagChange::from_str("flag2-").unwrap();
+        let flag3 = FlagChange::from_str("flag3?").unwrap();
         request().flags([flag1, flag2, flag3]).send().await.unwrap();
 
         // groups
