@@ -6,7 +6,7 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
-      - "crates/bugbite/**/*.rs"
+      - "crates/lib/**/*.rs"
       - "crates/lib/testdata/**"
       - "crates/python*/**"
       - "docker/*"
@@ -16,7 +16,7 @@ on:
     paths:
       - "Cargo.toml"
       - "Cargo.lock"
-      - "crates/bugbite/**/*.rs"
+      - "crates/lib/**/*.rs"
       - "crates/lib/testdata/**"
       - "crates/python*/**"
 
