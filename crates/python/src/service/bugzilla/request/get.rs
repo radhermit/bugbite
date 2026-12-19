@@ -14,20 +14,27 @@ impl Bugzilla {
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to retrieve.
+    ///     attachments (bool, optional): Include bug attachments in the response. Defaults to ``False``.
     ///     comments (bool, optional): Include bug comments in the response. Defaults to ``False``.
     ///     history (bool, optional): Include bug change history in the response. Defaults to ``False``.
     ///
     /// Returns:
     ///     list[Bug]: Matching bug objects.
-    #[pyo3(signature = (ids, *, comments=false, history=false))]
+    #[pyo3(signature = (ids, *, attachments=false, comments=false, history=false))]
     fn get<'py>(
         &self,
         py: Python<'py>,
         ids: OneOrMany<ItemId>,
+        attachments: bool,
         comments: bool,
         history: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let request = self.0.get(ids).comments(comments).history(history);
+        let request = self
+            .0
+            .get(ids)
+            .attachments(attachments)
+            .comments(comments)
+            .history(history);
 
         future_into_py(py, async move {
             let bugs = request.send().await?;

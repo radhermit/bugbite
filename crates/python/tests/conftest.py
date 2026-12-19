@@ -111,7 +111,8 @@ class MockServer:
             if oneshot
             else self._httpserver.expect_request
         )
-        expect(re.compile(target)).respond_with_data(
+        pattern = re.compile(rf"^(?:{target})$")
+        expect(pattern).respond_with_data(
             payload,
             status=status,
             content_type="application/json",

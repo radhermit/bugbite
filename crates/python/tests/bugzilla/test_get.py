@@ -33,9 +33,36 @@ async def test_invalid_response(server, client, testdata):
 
 @pytest.mark.parametrize("id", [1, "1", [1], ["1"]], ids=repr)
 async def test_get_single(server, client, testdata, id):
-    server.respond_one(200, testdata / "bugzilla/get/single-bug.json")
+    server.respond_every(
+        200, testdata / "bugzilla/get/single-bug.json", target="/rest/bug/1"
+    )
+    server.respond_every(
+        200,
+        testdata / "bugzilla/attachment/get/bug-with-attachments.json",
+        target="/rest/bug/1/attachment",
+    )
+    server.respond_every(
+        200,
+        testdata / "bugzilla/comment/get/single-bug.json",
+        target="/rest/bug/1/comment",
+    )
+    server.respond_every(
+        200, testdata / "bugzilla/history/single-bug.json", target="/rest/bug/1/history"
+    )
+
+    # bug fields only, no extra data
     (bug,) = await client.get(id)
     assert bug.id == 1
+    assert not bug.attachments
+    assert not bug.comments
+    assert not bug.history
+
+    # bug with all extra data
+    (bug,) = await client.get(id, attachments=True, comments=True, history=True)
+    assert bug.id == 1
+    assert len(bug.attachments) == 2
+    assert len(bug.comments) == 7
+    assert len(bug.history) == 3
 
 
 async def test_get_multiple(server, client, testdata):

@@ -1,5 +1,6 @@
 use bugbite::service::bugzilla as native;
 use bugbite_python_macros::DictSerde;
+use bytes::Bytes;
 use derive_more::Display;
 use indexmap::IndexSet;
 use pyo3::exceptions::PyValueError;
@@ -8,6 +9,101 @@ use pyo3::types::PyDict;
 use pythonize::pythonize;
 
 use crate::types::{FrozenSet, Timestamp};
+
+#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[display("{}: {} ({})", _0.id, _0.file_name, _0.summary)]
+pub(crate) struct Attachment(native::Attachment);
+
+#[pymethods]
+impl Attachment {
+    #[getter]
+    fn id(&self) -> u64 {
+        self.0.id
+    }
+
+    #[getter]
+    fn bug_id(&self) -> u64 {
+        self.0.bug_id
+    }
+
+    #[getter]
+    fn file_name(&self) -> &str {
+        &self.0.file_name
+    }
+
+    #[getter]
+    fn summary(&self) -> &str {
+        &self.0.summary
+    }
+
+    #[getter]
+    fn size(&self) -> u64 {
+        self.0.size.as_u64()
+    }
+
+    #[getter]
+    fn creator(&self) -> &str {
+        &self.0.creator
+    }
+
+    #[getter]
+    fn content_type(&self) -> &str {
+        &self.0.content_type
+    }
+
+    #[getter]
+    fn is_private(&self) -> bool {
+        self.0.is_private
+    }
+
+    #[getter]
+    fn is_obsolete(&self) -> bool {
+        self.0.is_obsolete
+    }
+
+    #[getter]
+    fn is_patch(&self) -> bool {
+        self.0.is_patch
+    }
+
+    #[getter]
+    fn created(&self) -> Timestamp {
+        Timestamp(self.0.created)
+    }
+
+    #[getter]
+    fn updated(&self) -> Timestamp {
+        Timestamp(self.0.updated)
+    }
+
+    /// Raw attachment payload (`bytes`).
+    #[getter]
+    fn data(&self) -> Bytes {
+        self.0.data.clone()
+    }
+
+    /// Support `bytes(attachment)` in Python.
+    fn __bytes__(&self) -> Bytes {
+        self.0.data.clone()
+    }
+
+    /// Return `True` if the attachment has no data loaded.
+    fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Return `True` if the attachment has been deleted.
+    fn is_deleted(&self) -> bool {
+        self.0.is_deleted()
+    }
+}
+
+impl From<native::Attachment> for Attachment {
+    fn from(value: native::Attachment) -> Self {
+        Self(value)
+    }
+}
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, DictSerde)]
@@ -156,13 +252,18 @@ impl Bug {
     }
 
     #[getter]
-    fn comments(&self) -> Vec<Comment> {
-        self.0.comments.iter().cloned().map(Into::into).collect()
+    fn description(&self) -> Option<&str> {
+        self.0.description()
     }
 
     #[getter]
-    fn description(&self) -> Option<&str> {
-        self.0.description()
+    fn attachments(&self) -> Vec<Attachment> {
+        self.0.attachments.iter().cloned().map(Into::into).collect()
+    }
+
+    #[getter]
+    fn comments(&self) -> Vec<Comment> {
+        self.0.comments.iter().cloned().map(Into::into).collect()
     }
 
     #[getter]
