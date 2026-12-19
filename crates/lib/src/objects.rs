@@ -2,7 +2,6 @@ use std::fmt;
 use std::ops::RangeBounds;
 use std::str::FromStr;
 
-use base64::prelude::*;
 use serde::Serialize;
 use serde_with::{DeserializeFromStr, SerializeDisplay, skip_serializing_none};
 use strum::{Display, EnumIter, EnumString, IntoEnumIterator, IntoStaticStr};
@@ -15,39 +14,6 @@ use winnow::token::{rest, take_until};
 
 use crate::Error;
 use crate::traits::{Contains, Parse};
-
-/// Raw binary data encoded as Base64.
-#[derive(DeserializeFromStr, SerializeDisplay, Default, Debug, PartialEq, Eq, Hash)]
-pub(crate) struct Base64(pub(crate) Vec<u8>);
-
-impl FromStr for Base64 {
-    type Err = Error;
-
-    fn from_str(s: &str) -> crate::Result<Self> {
-        let data = BASE64_STANDARD
-            .decode(s)
-            .map_err(|e| Error::InvalidValue(format!("failed decoding base64 data: {e}")))?;
-        Ok(Self(data))
-    }
-}
-
-impl fmt::Display for Base64 {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{}", BASE64_STANDARD.encode(&self.0))
-    }
-}
-
-impl AsRef<[u8]> for Base64 {
-    fn as_ref(&self) -> &[u8] {
-        &self.0
-    }
-}
-
-impl Base64 {
-    pub(crate) fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-}
 
 macro_rules! stringify {
     ($field:expr) => {

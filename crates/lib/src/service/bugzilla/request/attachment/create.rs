@@ -3,16 +3,16 @@ use std::process::Command;
 use std::{fmt, io, str};
 
 use byte_unit::Byte;
+use bytes::Bytes;
 use camino::{Utf8Path, Utf8PathBuf};
 use camino_tempfile::tempdir;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
-use serde_with::skip_serializing_none;
+use serde_with::{base64::Base64, serde_as, skip_serializing_none};
 use strum::{Display, EnumIter, EnumString, VariantNames};
 use url::Url;
 
 use crate::Error;
-use crate::objects::Base64;
 use crate::service::bugzilla::Bugzilla;
 pub use crate::service::bugzilla::objects::Flag;
 use crate::traits::{InjectAuth, ParseResponse, RequestSend};
@@ -321,7 +321,7 @@ impl Attachment {
 
         Ok(RequestAttachment {
             ids,
-            data: Base64(data),
+            data: data.into(),
             content_type: self.mime_type.clone().unwrap_or(mime_type),
             file_name: self.name.clone().unwrap_or(file_name.clone()),
             summary: self.description.clone().unwrap_or(file_name),
@@ -334,11 +334,13 @@ impl Attachment {
 }
 
 /// Attachment object used for request submission.
+#[serde_as]
 #[skip_serializing_none]
 #[derive(Serialize, Debug)]
 struct RequestAttachment<'a> {
     ids: &'a [String],
-    data: Base64,
+    #[serde_as(as = "Base64")]
+    data: Bytes,
     file_name: String,
     content_type: String,
     summary: String,

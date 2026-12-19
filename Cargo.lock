@@ -325,8 +325,8 @@ version = "0.0.18"
 dependencies = [
  "assert_cmd",
  "async-stream",
- "base64 0.23.1",
  "byte-unit",
+ "bytes",
  "camino",
  "camino-tempfile",
  "config",

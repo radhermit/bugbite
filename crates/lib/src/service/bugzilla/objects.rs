@@ -4,26 +4,27 @@ use std::hash::{Hash, Hasher};
 use std::str::FromStr;
 
 use byte_unit::Byte;
+use bytes::Bytes;
 use indexmap::{IndexMap, IndexSet};
 use itertools::{Either, Itertools};
 use jiff::{Timestamp, civil::Date};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use serde_with::{
-    BoolFromInt, DefaultOnError, DefaultOnNull, DeserializeFromStr, SerializeDisplay, serde_as,
-    skip_serializing_none,
+    BoolFromInt, DefaultOnError, DefaultOnNull, DeserializeFromStr, SerializeDisplay,
+    base64::Base64, serde_as, skip_serializing_none,
 };
 use strum::{Display, EnumString};
 
 use crate::Error;
-use crate::objects::{Base64, stringify};
+use crate::objects::stringify;
 use crate::serde::{byte_object, non_empty_str};
 use crate::service::bugzilla::{BugField, FilterField, GroupField, UNSET_VALUES};
 use crate::traits::RenderSearch;
 
 /// A file attachment on a bug.
 #[serde_as]
-#[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash)]
+#[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash, Clone)]
 pub struct Attachment {
     /// Unique attachment identifier.
     pub id: u64,
@@ -73,8 +74,9 @@ pub struct Attachment {
     pub flags: Vec<BugFlag>,
 
     /// Attachment data.
+    #[serde_as(as = "Base64")]
     #[serde(default)]
-    data: Base64,
+    pub data: Bytes,
 }
 
 impl AsRef<[u8]> for Attachment {
@@ -241,7 +243,7 @@ impl fmt::Display for Flag {
     }
 }
 
-#[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash)]
+#[derive(Deserialize, Serialize, Debug, PartialEq, Eq, Hash, Clone)]
 pub struct BugFlag {
     #[serde(flatten)]
     pub flag: Flag,
