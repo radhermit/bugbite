@@ -6,9 +6,9 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemIds, Strings};
+use crate::args::{ItemIds, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::{Bugzilla, BugzillaSync};
+use crate::service::bugzilla::{Bugzilla, BugzillaSync, FlagChange};
 
 struct Params {
     alias: Option<Strings>,
@@ -18,6 +18,7 @@ struct Params {
     component: Option<String>,
     depends: Option<ItemIds>,
     description: Option<String>,
+    flags: Option<OneOrMany<FlagChange>>,
     groups: Option<Strings>,
     keywords: Option<Strings>,
     os: Option<String>,
@@ -49,6 +50,7 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
             component: kw.take("component")?,
             depends: kw.take("depends")?,
             description: kw.take("description")?,
+            flags: kw.take("flags")?,
             groups: kw.take("groups")?,
             keywords: kw.take("keywords")?,
             os: kw.take("os")?,
@@ -84,6 +86,7 @@ impl Merge<Params> for Parameters {
             component: other.component,
             depends: other.depends.map(Into::into),
             description: other.description,
+            flags: other.flags.map(Into::into),
             groups: other.groups.map(Into::into),
             keywords: other.keywords.map(Into::into),
             os: other.os,
@@ -101,7 +104,6 @@ impl Merge<Params> for Parameters {
             version: other.version,
             whiteboard: other.whiteboard,
             custom_fields: other.custom_fields,
-            ..Default::default()
         };
 
         self.merge(params)
@@ -121,6 +123,7 @@ impl Bugzilla {
     ///     component (str, optional): Name of a valid component within the target product.
     ///     depends (int | list[int], optional): Bug ID(s) that this bug depends on.
     ///     description (str, optional): Initial detailed description (first comment) of the bug.
+    ///     flags (str | list[str], optional): Flag change(s) to apply (e.g. ``"review+"`` or ``"needinfo?"``).
     ///     groups (str | list[str], optional): Group name(s) to put the bug into.
     ///     keywords (str | list[str], optional): Keyword(s) to attach to the bug.
     ///     os (str, optional): Operating system (e.g. ``"Linux"``, ``"All"``).

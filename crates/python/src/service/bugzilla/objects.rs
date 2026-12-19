@@ -458,3 +458,23 @@ impl From<native::Flag> for Flag {
         Self(value)
     }
 }
+
+/// Python extractor for `native::FlagChange` (parses strings like ``"review+"``).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct FlagChange(native::FlagChange);
+
+impl<'a, 'py> FromPyObject<'a, 'py> for FlagChange {
+    type Error = PyErr;
+
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
+        let s: String = obj.extract()?;
+        let flag = s.parse()?;
+        Ok(Self(flag))
+    }
+}
+
+impl From<FlagChange> for native::FlagChange {
+    fn from(value: FlagChange) -> Self {
+        value.0
+    }
+}
