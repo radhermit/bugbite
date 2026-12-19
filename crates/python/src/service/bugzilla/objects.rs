@@ -77,6 +77,11 @@ impl Attachment {
         Timestamp(self.0.updated)
     }
 
+    #[getter]
+    fn flags(&self) -> Vec<Flag> {
+        self.0.flags.iter().cloned().map(Into::into).collect()
+    }
+
     /// Raw attachment payload (`bytes`).
     #[getter]
     fn data(&self) -> Bytes {
@@ -242,6 +247,11 @@ impl Bug {
     }
 
     #[getter]
+    fn flags(&self) -> Vec<Flag> {
+        self.0.flags.iter().cloned().map(Into::into).collect()
+    }
+
+    #[getter]
     fn blocks(&self) -> FrozenSet<&IndexSet<u64>> {
         FrozenSet(&self.0.blocks)
     }
@@ -401,6 +411,50 @@ impl Change {
 
 impl From<native::Change> for Change {
     fn from(value: native::Change) -> Self {
+        Self(value)
+    }
+}
+
+/// Flag metadata attached to a Bugzilla bug or attachment.
+#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+pub(crate) struct Flag(native::Flag);
+
+#[pymethods]
+impl Flag {
+    /// str: Flag name (e.g., ``"review"`` or ``"needinfo"``).
+    #[getter]
+    fn name(&self) -> &str {
+        &self.0.name
+    }
+
+    /// str: Flag status symbol (``"+"``, ``"-"``, or ``"?"``).
+    #[getter]
+    fn status(&self) -> String {
+        self.0.status.to_string()
+    }
+
+    /// str: Login identifier of the user who set the flag.
+    #[getter]
+    fn setter(&self) -> &str {
+        &self.0.setter
+    }
+
+    /// datetime.datetime: Creation timestamp of the flag.
+    #[getter]
+    fn created(&self) -> Timestamp {
+        Timestamp(self.0.created)
+    }
+
+    /// datetime.datetime: Last modification timestamp of the flag.
+    #[getter]
+    fn updated(&self) -> Timestamp {
+        Timestamp(self.0.updated)
+    }
+}
+
+impl From<native::Flag> for Flag {
+    fn from(value: native::Flag) -> Self {
         Self(value)
     }
 }
