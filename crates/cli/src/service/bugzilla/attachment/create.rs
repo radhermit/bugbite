@@ -6,14 +6,14 @@ use bugbite::args::CsvOrStdin;
 use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::attachment::create::*;
-use bugbite::traits::RequestSend;
+use bugbite::traits::{Merge, RequestSend};
 use byte_unit::Byte;
 use clap::builder::{PossibleValuesParser, TypedValueParser};
 use clap::{Args, ValueHint};
 use itertools::Itertools;
 use strum::VariantNames;
 
-#[derive(Args, Debug)]
+#[derive(Args, Debug, Clone)]
 #[clap(next_help_heading = "Attachment options")]
 struct Options {
     /// attachment comment
@@ -63,11 +63,7 @@ struct Options {
         hide_possible_values = true,
     )]
     private: Option<bool>,
-}
 
-#[derive(Args, Debug)]
-#[clap(next_help_heading = "Compression options")]
-struct CompressionOptions {
     /// compress attachment
     #[arg(
         short = 'C',
@@ -102,6 +98,24 @@ struct CompressionOptions {
     auto_truncate: Option<usize>,
 }
 
+impl From<Options> for Attachment {
+    fn from(value: Options) -> Self {
+        Self {
+            path: Default::default(),
+            comment: value.comment,
+            description: value.description,
+            flags: value.flags,
+            mime_type: value.mime,
+            name: value.name,
+            compress: value.compress,
+            auto_compress: value.auto_compress,
+            auto_truncate: value.auto_truncate,
+            is_patch: value.patch,
+            is_private: value.private,
+        }
+    }
+}
+
 #[derive(Args, Debug)]
 #[clap(next_help_heading = "Arguments")]
 struct Arguments {
@@ -124,9 +138,6 @@ pub(super) struct Command {
     options: Options,
 
     #[clap(flatten)]
-    compression: CompressionOptions,
-
-    #[clap(flatten)]
     args: Arguments,
 }
 
@@ -139,17 +150,9 @@ impl Command {
             .attachment()
             .create(&self.args.ids)
             .attachments(self.args.files.iter().map(|file| {
-                Attachment::new(file)
-                    .comment(self.options.comment.as_deref())
-                    .description(self.options.description.as_deref())
-                    .flags(self.options.flags.clone())
-                    .mime_type(self.options.mime.as_deref())
-                    .name(self.options.name.as_deref())
-                    .compress(self.compression.compress)
-                    .auto_compress(self.compression.auto_compress)
-                    .auto_truncate(self.compression.auto_truncate)
-                    .is_patch(self.options.patch)
-                    .is_private(self.options.private)
+                let mut attachment = Attachment::new(file);
+                attachment.merge(self.options.clone().into());
+                attachment
             }))
             .send()
             .await?;

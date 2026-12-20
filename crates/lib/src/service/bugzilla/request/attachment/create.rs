@@ -15,7 +15,7 @@ use url::Url;
 use crate::Error;
 use crate::service::bugzilla::Bugzilla;
 pub use crate::service::bugzilla::objects::FlagChange;
-use crate::traits::{InjectAuth, ParseResponse, RequestSend};
+use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
 
 /// Compression variants supported by attachments.
 #[derive(
@@ -131,7 +131,7 @@ where
 #[derive(Debug, Default)]
 pub struct Attachment {
     /// Path to the attachment.
-    path: PathBuf,
+    pub path: PathBuf,
 
     /// Comment related to the attachment.
     pub comment: Option<String>,
@@ -143,7 +143,7 @@ pub struct Attachment {
     pub flags: Option<Vec<FlagChange>>,
 
     /// MIME type of the attachment.
-    mime_type: Option<String>,
+    pub mime_type: Option<String>,
 
     /// Attachment file name, by default the submitted file name is used.
     pub name: Option<String>,
@@ -161,7 +161,25 @@ pub struct Attachment {
     pub auto_compress: Option<Byte>,
 
     /// Automatically truncate plain text attachments if exceeding a number of lines.
-    auto_truncate: Option<usize>,
+    pub auto_truncate: Option<usize>,
+}
+
+impl Merge for Attachment {
+    fn merge(&mut self, other: Self) {
+        *self = Self {
+            path: self.path.merge(other.path),
+            comment: self.comment.merge(other.comment),
+            description: self.description.merge(other.description),
+            flags: self.flags.merge(other.flags),
+            mime_type: self.mime_type.merge(other.mime_type),
+            name: self.name.merge(other.name),
+            is_patch: self.is_patch.merge(other.is_patch),
+            is_private: self.is_private.merge(other.is_private),
+            compress: self.compress.merge(other.compress),
+            auto_compress: self.auto_compress.merge(other.auto_compress),
+            auto_truncate: self.auto_truncate.merge(other.auto_truncate),
+        }
+    }
 }
 
 impl Attachment {

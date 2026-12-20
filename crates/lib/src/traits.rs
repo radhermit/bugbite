@@ -1,5 +1,6 @@
 use std::fmt;
 use std::future::Future;
+use std::path::PathBuf;
 
 use async_stream::try_stream;
 use futures_util::{Stream, StreamExt, TryStreamExt, stream};
@@ -48,6 +49,16 @@ impl<T: Api> Api for &T {
 
 pub trait Merge<T = Self, Output = ()> {
     fn merge(&mut self, other: T) -> Output;
+}
+
+impl Merge<PathBuf, PathBuf> for PathBuf {
+    fn merge(&mut self, other: PathBuf) -> PathBuf {
+        if self.is_empty() {
+            other
+        } else {
+            std::mem::take(self)
+        }
+    }
 }
 
 impl<T> Merge<Option<T>, Option<T>> for Option<T> {
