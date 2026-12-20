@@ -24,8 +24,8 @@ async fn filters() -> anyhow::Result<()> {
     let path1 = file1.path();
     let path2 = file2.path();
 
-    let attachment1 = Attachment::new(path1).name(Some("test1"));
-    let attachment2 = Attachment::new(path2).name(Some("test2"));
+    let attachment1 = Attachment::new(path1).name("test1");
+    let attachment2 = Attachment::new(path2).name("test2");
 
     let (id1, id2) = SERVICE
         .attachment()

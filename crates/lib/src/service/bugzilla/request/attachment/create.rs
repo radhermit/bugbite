@@ -192,72 +192,72 @@ impl Attachment {
     }
 
     /// Set the attachment comment.
-    pub fn comment<S: fmt::Display>(mut self, value: Option<S>) -> Self {
-        self.comment = value.map(|s| s.to_string());
+    pub fn comment<S: fmt::Display>(mut self, value: S) -> Self {
+        self.comment = Some(value.to_string());
         self
     }
 
     /// Set the attachment description.
-    pub fn flags<I>(mut self, value: Option<I>) -> Self
+    pub fn flags<I>(mut self, value: I) -> Self
     where
         I: IntoIterator<Item = FlagChange>,
     {
-        self.flags = value.map(|i| i.into_iter().collect());
+        self.flags = Some(value.into_iter().collect());
         self
     }
 
     /// Set the attachment description.
-    pub fn description<S: fmt::Display>(mut self, value: Option<S>) -> Self {
-        self.description = value.map(|s| s.to_string());
+    pub fn description<S: fmt::Display>(mut self, value: S) -> Self {
+        self.description = Some(value.to_string());
         self
     }
 
     /// Set the attachment MIME type.
-    pub fn mime_type<S: fmt::Display>(mut self, value: Option<S>) -> Self {
-        self.mime_type = value.map(|s| s.to_string());
+    pub fn mime_type<S: fmt::Display>(mut self, value: S) -> Self {
+        self.mime_type = Some(value.to_string());
         self
     }
 
     /// Set the attachment name.
-    pub fn name<S: fmt::Display>(mut self, value: Option<S>) -> Self {
-        self.name = value.map(|s| s.to_string());
+    pub fn name<S: fmt::Display>(mut self, value: S) -> Self {
+        self.name = Some(value.to_string());
         self
     }
 
     /// Compress the attachment using a given compression type.
-    pub fn compress(mut self, value: Option<Compression>) -> Self {
-        self.compress = value;
+    pub fn compress(mut self, value: Compression) -> Self {
+        self.compress = Some(value);
         self
     }
 
     /// Automatically compress the attachment if it exceeds a given size in MB.
-    pub fn auto_compress(mut self, value: Option<Byte>) -> Self {
-        self.auto_compress = value;
+    pub fn auto_compress(mut self, value: Byte) -> Self {
+        self.auto_compress = Some(value);
         self
     }
 
     /// Conditionally truncate a text attachment to the last count of lines.
     ///
     /// If the attachment MIME type does not match text/* this setting is ignored.
-    pub fn auto_truncate(mut self, value: Option<usize>) -> Self {
+    pub fn auto_truncate(mut self, value: usize) -> Self {
         // inject file size compression trigger if none was specified
-        if value.is_some() && self.auto_compress.is_none() {
+        if self.auto_compress.is_none() {
             let size = "1000KiB".parse().unwrap();
             self.auto_compress = Some(size);
         }
-        self.auto_truncate = value;
+        self.auto_truncate = Some(value);
         self
     }
 
     /// Attachment is a patch file.
-    pub fn is_patch(mut self, value: Option<bool>) -> Self {
-        self.is_patch = value;
+    pub fn is_patch(mut self, value: bool) -> Self {
+        self.is_patch = Some(value);
         self
     }
 
     /// Mark the attachment private on creation.
-    pub fn is_private(mut self, value: Option<bool>) -> Self {
-        self.is_private = value;
+    pub fn is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
         self
     }
 
