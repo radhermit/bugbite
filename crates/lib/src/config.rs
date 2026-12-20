@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 
 use include_dir::{Dir, include_dir};
 use serde::{Deserialize, Serialize};
-use url::Url;
 use walkdir::WalkDir;
 
 use crate::Error;
@@ -254,12 +253,14 @@ impl Config {
                     config.kind()
                 )));
             }
-            (Cow::Borrowed(config), connection_env_prefix(connection))
-        } else if Url::parse(connection).is_ok() {
-            (
-                Cow::Owned(service::Config::new(kind, connection)?),
-                "BUGBITE_CONNECTION".to_string(),
-            )
+
+            let env_prefix = format!(
+                "BUGBITE_{}",
+                connection.replace('-', "_").to_ascii_uppercase()
+            );
+            (Cow::Borrowed(config), env_prefix)
+        } else if let Ok(config) = service::Config::new(kind, connection) {
+            (Cow::Owned(config), "BUGBITE_CONNECTION".to_string())
         } else {
             return Err(Error::InvalidValue(format!(
                 "unknown connection: {connection}"
@@ -268,7 +269,7 @@ impl Config {
 
         let mut builder = config::Config::builder()
             .add_source(config::Config::try_from(&self.client).unwrap())
-            .add_source(config::Config::try_from(&*base).unwrap());
+            .add_source(config::Config::try_from(&base).unwrap());
 
         if self.use_env {
             builder = builder.add_source(Self::env_source(&env_prefix));
@@ -294,17 +295,6 @@ impl Config {
     pub fn services(&self) -> &BTreeMap<String, service::Config> {
         &self.services
     }
-}
-
-/// Build the `BUGBITE_<CONNECTION>` environment variable prefix.
-///
-/// Expects a name accepted by [`validate_connection_name`]; mapping `-` to `_`
-/// and uppercasing is 1:1 for valid names.
-fn connection_env_prefix(valid_name: &str) -> String {
-    format!(
-        "BUGBITE_{}",
-        valid_name.replace('-', "_").to_ascii_uppercase()
-    )
 }
 
 #[cfg(test)]
