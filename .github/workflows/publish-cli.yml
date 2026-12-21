@@ -6,6 +6,7 @@ on:
     branches: ['**']
     paths:
       - "Cross.toml"
+      - ".ci/vendor-release"
       - ".github/workflows/publish-cli.yml"
   workflow_dispatch:
 
