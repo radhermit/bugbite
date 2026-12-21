@@ -72,7 +72,7 @@ wiremock = { version = "0.6.5" }
 [package.metadata.binstall]
 pkg-url = "{ repo }/releases/download/{ name }-{ version }/{ name }-{ version }-{ target }{ archive-suffix }"
 bin-dir = "{ bin }{ binary-ext }"
-pkg-fmt = "txz"
+pkg-fmt = "tzst"
 disabled-strategies = ["quick-install", "compile"]
 
 [package.metadata.vendor-filter]

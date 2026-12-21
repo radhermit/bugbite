@@ -164,14 +164,14 @@ jobs:
     - name: Create archive
       run: |
         tar -C target/${{ matrix.target }}/release-strip \
-          -cv -I "xz -9 -T0" -f ${PKG}-${{ matrix.target }}.tar.xz \
+          -cv -I "zstd -19 -T0" -f ${PKG}-${{ matrix.target }}.tar.zst \
           ${BIN_NAME}
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
       with:
         name: release-${{ env.PKG }}-${{ matrix.target }}
-        path: ${{ env.PKG }}-${{ matrix.target }}.tar.xz
+        path: ${{ env.PKG }}-${{ matrix.target }}.tar.zst
         if-no-files-found: error
         retention-days: 1
 
@@ -195,13 +195,13 @@ jobs:
     - name: Create archive
       run: |
         cd target/release-strip
-        zip $GITHUB_WORKSPACE/${PKG}-macos.zip ${BIN_NAME}
+        tar -cf - "${BIN_NAME}" | zstd -19 -T0 -o "${GITHUB_WORKSPACE}/${PKG}-macos.tar.zst"
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
       with:
         name: release-${{ env.PKG }}-macos
-        path: ${{ env.PKG }}-macos.zip
+        path: ${{ env.PKG }}-macos.tar.zst
         if-no-files-found: error
         retention-days: 1
 
