@@ -1,6 +1,6 @@
 [package]
 name = "bugbite"
-version = "0.0.18"
+version = "0.0.19-dev"
 description = "library for bug, issue, and ticket mangling"
 documentation = "https://github.com/radhermit/bugbite"
 repository = "https://github.com/radhermit/bugbite"

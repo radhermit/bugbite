@@ -1,6 +1,6 @@
 [package]
 name = "bugbite-tui"
-version = "0.0.1"
+version = "0.0.19-dev"
 description = "terminal application for bug, issue, and ticket mangling"
 documentation = "https://github.com/radhermit/bugbite"
 repository = "https://github.com/radhermit/bugbite"
