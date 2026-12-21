@@ -9,6 +9,7 @@ readme = "README.md"
 authors = [{name = "Tim Harder", email = "radhermit@gmail.com"}]
 requires-python = ">=3.12"
 classifiers = [
+  "Programming Language :: Rust",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.12",
@@ -17,8 +18,14 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
 ]
 keywords = ["bugs"]
-license = {text = "MIT"}
+license = "MIT"
 dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/radhermit/bugbite/tree/main/crates/python"
+Repository = "https://github.com/radhermit/bugbite"
+Issues = "https://github.com/radhermit/bugbite/issues"
+Changelog = "https://github.com/radhermit/bugbite/blob/main/crates/python/CHANGELOG.md"
 
 [tool.maturin]
 module-name = "bugbite"
