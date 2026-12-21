@@ -7,12 +7,6 @@ set -euo pipefail
 REPO_DIR="${PWD}"
 PACKAGE="${1:?Usage: $0 <package-name>}"
 
-# Detect if HEAD is a tagged release (works both locally and in GitHub Actions)
-IS_TAG=false
-if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]] || git describe --exact-match --tags HEAD >/dev/null 2>&1; then
-  IS_TAG=true
-fi
-
 # clean any previous packaged artifacts
 rm -rf target/package "${PACKAGE}"-[0-9]*
 
@@ -30,27 +24,9 @@ tar -zxf "${RELEASE}.crate"
 
 pushd "${RELEASE}" >/dev/null
 
-# on non-tag builds, point local workspace crates to the repo
-if [[ "$IS_TAG" == "false" ]]; then
-  cat >> Cargo.toml <<-EOF
-	[patch.crates-io]
-	bugbite = { path = "${REPO_DIR}/crates/lib" }
-	EOF
-
-  # refresh the Cargo.lock baked into the .crate archive so it resolves
-  # the local workspace crate and its transitive dependencies before vendoring
-  cargo update -p bugbite
-fi
-
 # vendor dependencies (reads [package.metadata.vendor-filter] from Cargo.toml)
 mkdir -p .cargo
 cargo vendor-filterer > .cargo/config.toml
-
-# on non-tag builds, repoint the patch to the vendored copy so the directory is self-contained
-if [[ "$IS_TAG" == "false" ]]; then
-  sed -i "s|${REPO_DIR}/crates/lib|vendor/bugbite|g" Cargo.toml
-  cargo update -p bugbite --offline
-fi
 
 popd >/dev/null
 

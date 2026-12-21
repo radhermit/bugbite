@@ -3,11 +3,6 @@ name: publish-cli
 on:
   push:
     tags: [bugbite-cli-*]
-    branches: ['**']
-    paths:
-      - "Cross.toml"
-      - ".ci/vendor-release"
-      - ".github/workflows/publish-cli.yml"
   workflow_dispatch:
 
 env:
@@ -100,9 +95,10 @@ jobs:
 
     - name: Run tests for vendored release
       run: |
-        # copy vendored release outside of the workspace to avoid cargo errors
+        # copy vendored release outside of the workspace and cd into it so cargo
+        # discovers .cargo/config.toml and uses the vendored dependencies offline
         cp -a "${PKG}" "${HOME}/${PKG}"
-        cargo nextest run --manifest-path "${HOME}/${PKG}/Cargo.toml" --features test --tests
+        (cd "${HOME}/${PKG}" && cargo nextest run --features test --tests --offline)
         rm -rf "${HOME}/${PKG}"
 
     - name: Download generated man pages
