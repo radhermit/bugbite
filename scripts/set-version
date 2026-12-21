@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Set workspace crate versions for development (-dev) or release.
+#
+# Requires: cargo-edit (`cargo install cargo-edit`)
+#
+# Usage:
+#   scripts/set-version [--dev|--release] [version]
+#   scripts/set-version -p <pkg> [--dev|--release] [version]
+
+set -euo pipefail
+
+if ! cargo set-version --version >/dev/null 2>&1; then
+  echo "error: cargo-edit is required (install via: cargo install cargo-edit)" >&2
+  exit 1
+fi
+
+PKG_ARGS=(--workspace)
+if [[ "${1:-}" == "-p" ]]; then
+  PKG_ARGS=(-p "${2:?Package name required after -p}")
+  shift 2
+fi
+
+MODE="${1:?Usage: $0 [-p <pkg>] <--dev|--release> [version]}"
+VER_ARG="${2:-}"
+
+case "${MODE}" in
+  --dev)
+    if [[ -n "${VER_ARG}" ]]; then
+      VERSION="${VER_ARG%-dev}-dev"
+    else
+      CURRENT=$(cargo pkgid -p bugbite | sed -E 's/.*[#@]([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+      IFS='.' read -r MAJOR MINOR PATCH <<< "${CURRENT}"
+      VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))-dev"
+    fi
+    cargo set-version "${PKG_ARGS[@]}" "${VERSION}"
+    ;;
+  --release)
+    if [[ -n "${VER_ARG}" ]]; then
+      cargo set-version "${PKG_ARGS[@]}" "${VER_ARG%-dev}"
+    else
+      cargo set-version "${PKG_ARGS[@]}" --bump release
+    fi
+    ;;
+  *)
+    echo "error: unknown mode '${MODE}' (expected --dev or --release)" >&2
+    exit 1
+    ;;
+esac
