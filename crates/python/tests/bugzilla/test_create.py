@@ -26,10 +26,10 @@ async def test_empty_required_fields(client, field):
         await client.create(**kwargs)
 
 
-async def test_authentication_required(server, client):
+async def test_authentication_required(server, client_no_auth):
     kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
     with pytest.raises(BugbiteError, match="authentication required"):
-        await client.create(**kwargs)
+        await client_no_auth.create(**kwargs)
 
 
 async def test_unexpected_kwargs(server, client):
@@ -39,21 +39,21 @@ async def test_unexpected_kwargs(server, client):
         await client.create(kwargs="")
 
 
-async def test_create(server, client_with_auth, testdata):
+async def test_create(server, client, testdata):
     kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
-    id = await client_with_auth.create(**kwargs)
+    id = await client.create(**kwargs)
     assert id == 123
 
 
-async def test_templates(server, client_with_auth, testdata, tmp_path):
+async def test_templates(server, client, testdata, tmp_path):
     """Verify saving, loading, and overriding create parameters via TOML templates."""
     base_path = tmp_path / "base.toml"
     merged_path = tmp_path / "merged.toml"
 
     # Save initial template
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
-    await client_with_auth.create(
+    await client.create(
         summary="Test bug",
         product="Product",
         description="desc",
@@ -70,7 +70,7 @@ async def test_templates(server, client_with_auth, testdata, tmp_path):
 
     # Load saved template, override summary, and save merged template
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
-    await client_with_auth.create(
+    await client.create(
         load_template=base_path,
         summary="Overridden summary",
         save_template=merged_path,

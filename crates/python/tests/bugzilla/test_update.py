@@ -24,9 +24,9 @@ async def test_no_parameters(server, client):
         await client.update(1)
 
 
-async def test_authentication_required(server, client):
+async def test_authentication_required(server, client_no_auth):
     with pytest.raises(BugbiteError, match="authentication required"):
-        await client.update(1, comment="comment")
+        await client_no_auth.update(1, comment="comment")
 
 
 async def test_unexpected_kwargs(server, client):
@@ -36,9 +36,9 @@ async def test_unexpected_kwargs(server, client):
         await client.update(1, kwargs="")
 
 
-async def test_no_changes(server, client_with_auth, testdata):
+async def test_no_changes(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
-    (change,) = await client_with_auth.update(
+    (change,) = await client.update(
         1,
         os="os",
         alias="+alias",
@@ -57,9 +57,9 @@ async def test_no_changes(server, client_with_auth, testdata):
     assert change.changes == {}
 
 
-async def test_change(server, client_with_auth, testdata):
+async def test_change(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/update/summary.json")
-    (change,) = await client_with_auth.update(1, summary="new summary")
+    (change,) = await client.update(1, summary="new summary")
 
     assert change
     assert len(change) == 1
@@ -79,14 +79,14 @@ async def test_change(server, client_with_auth, testdata):
     )
 
 
-async def test_templates(server, client_with_auth, testdata, tmp_path):
+async def test_templates(server, client, testdata, tmp_path):
     """Verify saving, loading, and overriding update parameters via TOML templates."""
     base_path = tmp_path / "base.toml"
     merged_path = tmp_path / "merged.toml"
 
     # Save initial template
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
-    await client_with_auth.update(
+    await client.update(
         123,
         status="RESOLVED",
         flags=["review+"],
@@ -103,7 +103,7 @@ async def test_templates(server, client_with_auth, testdata, tmp_path):
 
     # Load saved template, override status, and save merged template
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
-    await client_with_auth.update(
+    await client.update(
         123,
         load_template=base_path,
         status="VERIFIED",
