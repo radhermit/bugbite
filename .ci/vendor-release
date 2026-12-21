@@ -30,30 +30,26 @@ tar -zxf "${RELEASE}.crate"
 
 pushd "${RELEASE}" >/dev/null
 
-# on non-tag builds, temporarily point local workspace crates to the repo
-# so vendoring succeeds before they are published to crates.io
+# on non-tag builds, point local workspace crates to the repo
 if [[ "$IS_TAG" == "false" ]]; then
-  cp Cargo.toml Cargo.toml.bak
-  cat >> Cargo.toml <<EOF
+  cat >> Cargo.toml <<-EOF
+	[patch.crates-io]
+	bugbite = { path = "${REPO_DIR}/crates/lib" }
+	EOF
 
-[patch.crates-io]
-bugbite = { path = "${REPO_DIR}/crates/lib" }
-EOF
+  # refresh the Cargo.lock baked into the .crate archive so it resolves
+  # the local workspace crate and its transitive dependencies before vendoring
+  cargo update -p bugbite
 fi
 
 # vendor dependencies (reads [package.metadata.vendor-filter] from Cargo.toml)
 mkdir -p .cargo
 cargo vendor-filterer > .cargo/config.toml
 
-# restore original Cargo.toml and copy the local `bugbite` crate into vendor/
-if [[ -f Cargo.toml.bak ]]; then
-  mv Cargo.toml.bak Cargo.toml
-
-  (cd "${REPO_DIR}" && cargo package --no-verify --allow-dirty -p bugbite)
-  LIB_CRATE=( "${REPO_DIR}/target/package/bugbite-"[0-9]*.crate )
-  tar -zxf "${LIB_CRATE[0]}" -C vendor/
-  mv vendor/bugbite-[0-9]* vendor/bugbite
-  echo '{"files":{}}' > vendor/bugbite/.cargo-checksum.json
+# on non-tag builds, repoint the patch to the vendored copy so the directory is self-contained
+if [[ "$IS_TAG" == "false" ]]; then
+  sed -i "s|${REPO_DIR}/crates/lib|vendor/bugbite|g" Cargo.toml
+  cargo update -p bugbite --offline
 fi
 
 popd >/dev/null
