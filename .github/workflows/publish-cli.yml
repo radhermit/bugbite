@@ -176,7 +176,7 @@ jobs:
         retention-days: 1
 
   macos:
-    needs: metadata
+    needs: [metadata, man, shell]
     env:
       PKG: ${{ needs.metadata.outputs.pkg }}
     runs-on: macos-latest
@@ -192,10 +192,24 @@ jobs:
     - name: Build binary
       run: cargo build --profile release-strip -p ${PKG_NAME}
 
+    - name: Download generated man pages
+      uses: actions/download-artifact@v8.0.2
+      with:
+        name: man
+        path: man
+
+    - name: Download generated shell completion
+      uses: actions/download-artifact@v8.0.2
+      with:
+        name: shell
+        path: shell
+
     - name: Create archive
       run: |
-        cd target/release-strip
-        tar -cf - "${BIN_NAME}" | zstd -19 -T0 -o "${GITHUB_WORKSPACE}/${PKG}-macos.tar.zst"
+        mkdir -p "${PKG}"
+        cp "target/release-strip/${BIN_NAME}" "${PKG}/"
+        mv man shell "${PKG}/"
+        tar -cf - "${PKG}" | zstd -19 -T0 -o "${GITHUB_WORKSPACE}/${PKG}-macos.tar.zst"
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
