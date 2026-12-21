@@ -47,9 +47,11 @@ impl<'a, 'py> FromPyObject<'a, 'py> for ItemId {
     type Error = PyErr;
 
     fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
+        // don't allow bool values that would otherwise get extracted as an int
         if ob.is_instance_of::<PyBool>() {
             return Err(PyTypeError::new_err("item ID cannot be a bool"));
         }
+
         if let Ok(id) = ob.extract::<u64>() {
             Ok(Self::Int(id))
         } else if let Ok(id) = ob.extract::<String>() {

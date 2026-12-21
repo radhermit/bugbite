@@ -14,6 +14,12 @@ async def test_multiple_id_params(client):
         await client.get(1, 2, 3)
 
 
+async def test_invalid_id(client):
+    for value in [True, False, object()]:
+        with pytest.raises(TypeError):
+            await client.get(value)
+
+
 async def test_nonexistent_bug(server, client, testdata):
     server.respond_one(404, testdata / "bugzilla/errors/nonexistent-bug.json")
 
