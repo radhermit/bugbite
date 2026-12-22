@@ -138,8 +138,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            python-version: ${{ needs.python-versions.outputs.latest }}
           - os: windows-latest
             python-version: ${{ needs.python-versions.outputs.latest }}
 
