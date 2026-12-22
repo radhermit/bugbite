@@ -133,7 +133,7 @@ jobs:
     needs: metadata
     env:
       PKG: ${{ needs.metadata.outputs.pkg }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         target:
@@ -152,12 +152,30 @@ jobs:
       uses: dtolnay/rust-toolchain@stable
       with:
         toolchain: stable
+        targets: ${{ matrix.target }}
 
-    - name: Install cross
-      run: cargo install cross --git https://github.com/cross-rs/cross
+    - name: Install zig
+      run: |
+        TARBALL=$(curl -fsSL https://ziglang.org/download/index.json | jq -r '[to_entries[] | select(.key != "master")][0].value."x86_64-linux".tarball')
+        sudo mkdir -p /usr/local/zig
+        curl -fsSL "$TARBALL" | sudo tar -xJ --strip-components=1 -C /usr/local/zig
+        echo "/usr/local/zig" >> "$GITHUB_PATH"
+
+    - name: Install cargo-zigbuild
+      uses: taiki-e/install-action@v2.91.0
+      with:
+        tool: cargo-zigbuild
 
     - name: Build binary
-      run: cross build --target ${{ matrix.target }} --profile release-strip -p ${PKG_NAME}
+      run: |
+        TARGET="${{ matrix.target }}"
+
+        # Pin glibc to 2.34 for *-gnu targets so binaries don't link against the
+        # runner's newer host glibc and remain compatible with older distros.
+        [[ "$TARGET" == *-gnu ]] && TARGET="${TARGET}.2.34"
+
+        # cross-compile release binary using Zig as the C compiler and linker
+        cargo zigbuild --target "${TARGET}" --profile release-strip -p ${PKG_NAME}
 
     - name: Create archive
       run: |
