@@ -55,7 +55,7 @@ strum = { version = "0.28.0", features = ["derive"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-tokio = { version = "1.54.2", features = ["full"] }
+tokio = { version = "1.55.0", features = ["full"] }
 toml = "1.2.3"
 tracing = "0.1.45"
 url = { version = "2.5.9", features = ["serde"] }
