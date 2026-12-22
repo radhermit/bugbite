@@ -216,8 +216,40 @@ jobs:
         if-no-files-found: error
         retention-days: 1
 
+  windows:
+    needs: metadata
+    env:
+      PKG: ${{ needs.metadata.outputs.pkg }}
+    runs-on: windows-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7.0.1
+
+    - name: Set up rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: stable
+
+    - name: Build binary
+      run: cargo build --profile release-strip -p ${PKG_NAME}
+
+    - name: Create archive
+      shell: bash
+      run: |
+        mkdir -p "${PKG}"
+        cp "target/release-strip/${BIN_NAME}.exe" "${PKG}/"
+        7z a "${GITHUB_WORKSPACE}/${PKG}-windows-x86_64.zip" "${PKG}"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: release-${{ env.PKG }}-windows
+        path: ${{ env.PKG }}-windows-x86_64.zip
+        if-no-files-found: error
+        retention-days: 1
+
   publish:
-    needs: [source, linux, macos]
+    needs: [source, linux, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
