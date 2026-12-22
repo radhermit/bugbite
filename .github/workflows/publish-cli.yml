@@ -12,6 +12,10 @@ env:
   PKG_NAME: bugbite-cli
   BIN_NAME: bite
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
@@ -255,7 +259,6 @@ jobs:
       run: cargo build --profile release-strip -p ${PKG_NAME}
 
     - name: Create archive
-      shell: bash
       run: |
         mkdir -p "${PKG}"
         cp "target/release-strip/${BIN_NAME}.exe" "${PKG}/"
