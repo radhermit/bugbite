@@ -3,6 +3,9 @@ name: publish-cli
 on:
   push:
     tags: [bugbite-cli-*]
+    branches: ['**']
+    paths:
+      - ".github/workflows/publish-cli.yml"
   workflow_dispatch:
 
 env:
