@@ -107,11 +107,13 @@ impl Redmine {
         config.clone().try_into()
     }
 
+    /// Return the service configuration.
     #[getter]
     fn config(&self) -> Config {
         self.0.config().clone().into()
     }
 
+    /// Return the configured service name, if set.
     #[getter]
     fn name(&self) -> Option<&str> {
         self.0.name()
