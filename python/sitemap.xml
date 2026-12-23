@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://radhermit.github.io/bugbite/python/</loc>
+      </url>
+      <url>
+        <loc>https://radhermit.github.io/bugbite/python/api/bugzilla/</loc>
+      </url>
+      <url>
+        <loc>https://radhermit.github.io/bugbite/python/api/config/</loc>
+      </url>
+      <url>
+        <loc>https://radhermit.github.io/bugbite/python/api/redmine/</loc>
+      </url>
+</urlset>
