@@ -22,10 +22,15 @@ def test_client_repr(cls):
     assert str(client) == "redmine -- https://foo.bar/"
 
 
-def test_config():
-    """Test bugzilla service config support."""
+def test_config(server):
+    """Test service config support."""
     with pytest.raises(ValueError, match="missing field `base`"):
         Config.from_dict({})
+
+    # verify conversion to and from dict
+    data = {"base": server.url}
+    config = Config.from_dict(data)
+    assert data == config.to_dict()
 
 
 async def test_async_context_manager(server, testdata):

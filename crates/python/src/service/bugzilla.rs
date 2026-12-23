@@ -1,5 +1,5 @@
 use bugbite::service::bugzilla as native;
-use bugbite_python_macros::{sync_client, sync_methods};
+use bugbite_python_macros::{DictSerde, sync_client, sync_methods};
 use pyo3::prelude::*;
 
 pub(crate) mod objects;
@@ -7,7 +7,7 @@ pub(crate) mod request;
 
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, DictSerde)]
 pub(crate) struct Config(native::Config);
 
 impl From<native::Config> for Config {
