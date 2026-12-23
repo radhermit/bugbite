@@ -101,7 +101,7 @@ impl Redmine {
         Ok(Self(service))
     }
 
-    /// Create a client from a Bugzilla service configuration.
+    /// Create a client from a service configuration.
     #[staticmethod]
     fn from_config(config: &Config) -> PyResult<Self> {
         config.clone().try_into()
