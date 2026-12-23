@@ -16,6 +16,7 @@ pub use super::Authentication;
 use super::{AuthCache, ClientParameters, ServiceKind};
 
 mod objects;
+#[cfg(feature = "output")]
 mod output;
 mod request;
 
