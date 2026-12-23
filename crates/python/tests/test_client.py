@@ -42,6 +42,8 @@ async def test_from_env(cls, server, testdata):
     # invalid
     with pytest.raises(TypeError, match="unexpected keyword argument"):
         cls.from_env("http://foo.bar", name="name", key="key")
+    with pytest.raises(BugbiteError, match="invalid connection name"):
+        cls.from_env("http://foo.bar", name="invalid_name")
 
     # no auth available
     client = cls.from_env(server.url)
