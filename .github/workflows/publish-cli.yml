@@ -43,14 +43,19 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7.0.1
 
+    - name: Install just
+      uses: taiki-e/install-action@v2.91.0
+      with:
+        tool: just
+
     - name: Build docs
-      run: make -C crates/cli/doc man
+      run: just cli man
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
       with:
         name: man
-        path: crates/cli/doc/build/man
+        path: target/cli/doc/man
         if-no-files-found: error
         retention-days: 1
 

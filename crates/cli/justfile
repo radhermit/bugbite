@@ -1,0 +1,20 @@
+docdir := source_directory() + "/doc"
+default_destdir := source_directory() + "/../../target/cli/doc"
+options := "-I . -a docdir=" + docdir + " -r adoc_exts --failure-level WARNING"
+
+# Build all CLI documentation (HTML and manpages)
+docs destdir=default_destdir: (html destdir) (man destdir)
+
+# Build HTML5 documentation
+[working-directory: 'doc']
+html destdir=default_destdir:
+    asciidoctor {{options}} -b html5 -D "{{destdir}}/html" *.adoc
+
+# Build manpages for bite* commands
+[working-directory: 'doc']
+man destdir=default_destdir:
+    asciidoctor {{options}} -b manpage -D "{{destdir}}/man" bite*.adoc
+
+# Clean doc build artifacts
+clean destdir=default_destdir:
+    rm -rf "{{destdir}}"

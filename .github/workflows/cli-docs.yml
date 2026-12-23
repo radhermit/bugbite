@@ -26,18 +26,23 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
 
+      - name: Install just
+        uses: taiki-e/install-action@v2.91.0
+        with:
+          tool: just
+
       - name: Build docs
         run: |
-          make -C crates/cli/doc
+          just cli html
           # notify github this isn't a jekyll site
-          touch crates/cli/doc/build/html/.nojekyll
+          touch target/cli/doc/html/.nojekyll
 
       - name: Upload artifact
         if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: cli-docs
-          path: crates/cli/doc/build/html
+          path: target/cli/doc/html
           include-hidden-files: true
           retention-days: 1
 
