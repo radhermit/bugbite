@@ -8,7 +8,7 @@ use std::{fmt, fs};
 
 use enum_as_inner::EnumAsInner;
 use serde::{Deserialize, Serialize};
-use serde_with::{DeserializeFromStr, SerializeDisplay};
+use serde_with::{DeserializeFromStr, SerializeDisplay, skip_serializing_none};
 use strum::{AsRefStr, Display, EnumIter, EnumString, VariantNames};
 use url::Url;
 use winnow::combinator::repeat;
@@ -216,6 +216,7 @@ impl From<Proxy> for String {
 }
 
 /// Configuration parameters for building an HTTP client.
+#[skip_serializing_none]
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct ClientParameters {
     /// Path to an additional root CA certificate.
@@ -289,6 +290,7 @@ impl ClientParameters {
 }
 
 /// Service authentication information.
+#[skip_serializing_none]
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct Authentication {
     /// API key
