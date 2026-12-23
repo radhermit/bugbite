@@ -116,172 +116,205 @@ pub(crate) struct Bug(native::Bug);
 
 #[pymethods]
 impl Bug {
+    /// Unique numeric identifier of the bug.
     #[getter]
     fn id(&self) -> u64 {
         self.0.id
     }
 
+    /// Unique string aliases assigned to the bug.
     #[getter]
     fn alias(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.alias)
     }
 
+    /// Login identifier of the user the bug is assigned to.
     #[getter]
     fn assigned_to(&self) -> Option<&str> {
         self.0.assigned_to.as_deref()
     }
 
+    /// Timestamp when the bug was created.
     #[getter]
     fn created(&self) -> Option<Timestamp> {
         self.0.created.map(Timestamp)
     }
 
+    /// Timestamp when the bug was last modified.
     #[getter]
     fn updated(&self) -> Option<Timestamp> {
         self.0.updated.map(Timestamp)
     }
 
+    /// Login identifier of the user who reported the bug.
     #[getter]
     fn creator(&self) -> Option<&str> {
         self.0.creator.as_deref()
     }
 
+    /// Short summary or title of the bug.
     #[getter]
     fn summary(&self) -> Option<&str> {
         self.0.summary.as_deref()
     }
 
+    /// Current workflow status of the bug (e.g., ``"NEW"``, ``"RESOLVED"``).
     #[getter]
     fn status(&self) -> Option<&str> {
         self.0.status.as_deref()
     }
 
+    /// Resolution state if the bug is closed (e.g., ``"FIXED"``, ``"DUPLICATE"``).
     #[getter]
     fn resolution(&self) -> Option<&str> {
         self.0.resolution.as_deref()
     }
 
+    /// Free-form status whiteboard text.
     #[getter]
     fn whiteboard(&self) -> Option<&str> {
         self.0.whiteboard.as_deref()
     }
 
+    /// Name of the product the bug is filed against.
     #[getter]
     fn product(&self) -> Option<&str> {
         self.0.product.as_deref()
     }
 
+    /// Name of the product component the bug is filed against.
     #[getter]
     fn component(&self) -> Option<&str> {
         self.0.component.as_deref()
     }
 
+    /// Product version associated with the bug.
     #[getter]
     fn version(&self) -> Option<&str> {
         self.0.version.as_deref()
     }
 
+    /// Hardware platform the bug was reported on (e.g., ``"x86_64"``, ``"All"``).
     #[getter]
     fn platform(&self) -> Option<&str> {
         self.0.platform.as_deref()
     }
 
+    /// Operating system the bug was reported on (e.g., ``"Linux"``, ``"Windows"``).
     #[getter]
     fn op_sys(&self) -> Option<&str> {
         self.0.op_sys.as_deref()
     }
 
+    /// Target milestone scheduled for resolving the bug.
     #[getter]
     fn target(&self) -> Option<&str> {
         self.0.target.as_deref()
     }
 
+    /// Priority level assigned to the bug (e.g., ``"P1"``, ``"High"``).
     #[getter]
     fn priority(&self) -> Option<&str> {
         self.0.priority.as_deref()
     }
 
+    /// Login identifier of the QA contact for the bug.
     #[getter]
     fn qa_contact(&self) -> Option<&str> {
         self.0.qa_contact.as_deref()
     }
 
+    /// Severity level of the bug (e.g., ``"normal"``, ``"critical"``).
     #[getter]
     fn severity(&self) -> Option<&str> {
         self.0.severity.as_deref()
     }
 
+    /// Security or access control groups restricting visibility of the bug.
     #[getter]
     fn groups(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.groups)
     }
 
+    /// Bugzilla keywords attached to the bug.
     #[getter]
     fn keywords(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.keywords)
     }
 
+    /// Login identifiers of users on the CC list.
     #[getter]
     fn cc(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.cc)
     }
 
+    /// Personal or shared tags applied to the bug.
     #[getter]
     fn tags(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.tags)
     }
 
+    /// External URLs or cross-tracker references linked to the bug.
     #[getter]
     fn see_also(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.see_also)
     }
 
+    /// URL associated with the bug.
     #[getter]
     fn url(&self) -> Option<&str> {
         self.0.url.as_deref()
     }
 
+    /// ID of the bug this bug is marked as a duplicate of.
     #[getter]
     fn duplicate_of(&self) -> Option<u64> {
         self.0.duplicate_of
     }
 
+    /// Flags set on the bug.
     #[getter]
     fn flags(&self) -> Vec<Flag> {
         self.0.flags.iter().cloned().map(Into::into).collect()
     }
 
+    /// IDs of bugs that this bug blocks.
     #[getter]
     fn blocks(&self) -> FrozenSet<&IndexSet<u64>> {
         FrozenSet(&self.0.blocks)
     }
 
+    /// IDs of bugs that this bug depends on.
     #[getter]
     fn depends_on(&self) -> FrozenSet<&IndexSet<u64>> {
         FrozenSet(&self.0.depends_on)
     }
 
+    /// Initial description text (comment 0) of the bug.
     #[getter]
     fn description(&self) -> Option<&str> {
         self.0.description()
     }
 
+    /// Attachments uploaded to the bug.
     #[getter]
     fn attachments(&self) -> Vec<Attachment> {
         self.0.attachments.iter().cloned().map(Into::into).collect()
     }
 
+    /// Comments posted on the bug.
     #[getter]
     fn comments(&self) -> Vec<Comment> {
         self.0.comments.iter().cloned().map(Into::into).collect()
     }
 
+    /// Audit log of historical changes made to the bug.
     #[getter]
     fn history(&self) -> Vec<Event> {
         self.0.history.clone().into_iter().map(Into::into).collect()
     }
 
-    /// Custom fields (`cf_*`) attached to the bug.
+    /// Custom fields (``cf_*``) attached to the bug.
     #[getter]
     fn custom_fields<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let obj = pythonize(py, &self.0.custom_fields)
