@@ -17,66 +17,79 @@ pub(crate) struct Attachment(native::Attachment);
 
 #[pymethods]
 impl Attachment {
+    /// Unique numeric identifier of the attachment.
     #[getter]
     fn id(&self) -> u64 {
         self.0.id
     }
 
+    /// ID of the bug this attachment belongs to.
     #[getter]
     fn bug_id(&self) -> u64 {
         self.0.bug_id
     }
 
+    /// Name of the attached file.
     #[getter]
     fn file_name(&self) -> &str {
         &self.0.file_name
     }
 
+    /// Short description or summary of the attachment.
     #[getter]
     fn summary(&self) -> &str {
         &self.0.summary
     }
 
+    /// Size of the attachment payload in bytes.
     #[getter]
     fn size(&self) -> u64 {
         self.0.size.as_u64()
     }
 
+    /// Login identifier of the user who uploaded the attachment.
     #[getter]
     fn creator(&self) -> &str {
         &self.0.creator
     }
 
+    /// MIME content type of the attachment (e.g., ``"text/plain"``).
     #[getter]
     fn content_type(&self) -> &str {
         &self.0.content_type
     }
 
+    /// Whether the attachment is restricted to private visibility.
     #[getter]
     fn is_private(&self) -> bool {
         self.0.is_private
     }
 
+    /// Whether the attachment has been marked as obsolete.
     #[getter]
     fn is_obsolete(&self) -> bool {
         self.0.is_obsolete
     }
 
+    /// Whether the attachment is a patch file.
     #[getter]
     fn is_patch(&self) -> bool {
         self.0.is_patch
     }
 
+    /// Timestamp when the attachment was created.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
+    /// Timestamp when the attachment was last modified.
     #[getter]
     fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)
     }
 
+    /// Flags set on the attachment.
     #[getter]
     fn flags(&self) -> Vec<Flag> {
         self.0.flags.iter().cloned().map(Into::into).collect()
