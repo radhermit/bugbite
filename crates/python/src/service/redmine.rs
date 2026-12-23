@@ -62,43 +62,28 @@ impl Redmine {
         password: Option<&str>,
         password_command: Option<&str>,
     ) -> PyResult<Self> {
-        let mut builder = native::Redmine::builder(base)?;
-
-        if let Some(name) = name {
-            builder = builder.name(name);
-        }
-        if let Some(key) = key {
-            builder = builder.key(key);
-        }
-        if let Some(command) = key_command {
-            builder = builder.key_command(command);
-        }
-        if let Some(user) = user {
-            builder = builder.user(user);
-        }
-        if let Some(password) = password {
-            builder = builder.password(password);
-        }
-        if let Some(command) = password_command {
-            builder = builder.password_command(command);
-        }
-
-        let service = builder.build()?;
-        Ok(Self(service))
+        Ok(Self(
+            native::Redmine::builder(base)?
+                .maybe_name(name)
+                .maybe_key(key)
+                .maybe_key_command(key_command)
+                .maybe_user(user)
+                .maybe_password(password)
+                .maybe_password_command(password_command)
+                .build()?,
+        ))
     }
 
     /// Create a new service client using credentials from environment variables.
     #[staticmethod]
     #[pyo3(signature = (base, *, name=None))]
     pub(crate) fn from_env(base: &str, name: Option<&str>) -> PyResult<Self> {
-        let mut builder = native::Redmine::builder(base)?;
-
-        if let Some(name) = name {
-            builder = builder.name(name);
-        }
-
-        let service = builder.from_env()?.build()?;
-        Ok(Self(service))
+        Ok(Self(
+            native::Redmine::builder(base)?
+                .maybe_name(name)
+                .from_env()?
+                .build()?,
+        ))
     }
 
     /// Create a client from a service configuration.
