@@ -354,6 +354,13 @@ impl Authentication {
         self.merge(auth);
         Ok(())
     }
+
+    /// Return true if the service has authentication credentials available.
+    pub fn is_authenticated(&self) -> bool {
+        self.user.is_some()
+            && ((self.key.is_some() || self.key_command.is_some())
+                || (self.password.is_some() || self.password_command.is_some()))
+    }
 }
 
 impl Merge for Authentication {
