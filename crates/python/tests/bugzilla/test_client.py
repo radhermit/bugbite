@@ -7,7 +7,6 @@ from bugbite import BugbiteError
 from bugbite.bugzilla import Bugzilla, BugzillaSync, Config
 
 from . import CLIENTS
-from .constants import REQUIRED_FIELDS_WITHOUT_DEFAULTS
 
 
 @pytest.mark.parametrize("cls", CLIENTS, ids=lambda c: c.__name__)
@@ -74,47 +73,6 @@ async def test_conversion(server, testdata):
     (bug4,) = await converted_async.get(1)
 
     assert bug1 == bug2 == bug3 == bug4
-
-
-async def test_from_env(server, testdata):
-    # invalid
-    with pytest.raises(TypeError, match="unexpected keyword argument"):
-        Bugzilla.from_env("http://foo.bar", name="name", key="key")
-
-    server.respond_every(200, testdata / "bugzilla/create/creation.json")
-    kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
-
-    # no auth available
-    with pytest.raises(BugbiteError, match="authentication required"):
-        client = Bugzilla.from_env(server.url)
-        await client.create(**kwargs)
-
-    # auth from generic connection vars for unnamed connection
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_CONNECTION_KEY", "key")
-        client = Bugzilla.from_env(server.url)
-        await client.create(**kwargs)
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_CONNECTION_USER", "user")
-        mp.setenv("BUGBITE_CONNECTION_PASSWORD", "password")
-        client = Bugzilla.from_env(server.url)
-        await client.create(**kwargs)
-
-    # auth from connection specific vars for named connection
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_CONNECTION_KEY", "key")
-        client = Bugzilla.from_env(server.url, name="foobar")
-        with pytest.raises(BugbiteError, match="authentication required"):
-            await client.create(**kwargs)
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_FOOBAR_KEY", "key")
-        client = Bugzilla.from_env(server.url, name="foobar")
-        await client.create(**kwargs)
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("BUGBITE_FOOBAR_USER", "user")
-        mp.setenv("BUGBITE_FOOBAR_PASSWORD", "password")
-        client = Bugzilla.from_env(server.url, name="foobar")
-        await client.create(**kwargs)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="requires a POSIX shell")

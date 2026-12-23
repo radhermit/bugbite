@@ -103,4 +103,10 @@ impl Redmine {
     fn name(&self) -> Option<&str> {
         self.0.name()
     }
+
+    /// Return true if the service has authentication credentials available.
+    #[getter]
+    fn is_authenticated(&self) -> bool {
+        self.0.is_authenticated()
+    }
 }
