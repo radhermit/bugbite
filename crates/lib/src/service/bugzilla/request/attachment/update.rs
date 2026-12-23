@@ -155,8 +155,6 @@ struct AttachmentChanges {
 }
 
 /// Bugzilla REST API response to an attachment update request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/attachment.html#update-attachment
 #[derive(Deserialize, Debug)]
 struct Response {
     attachments: Vec<AttachmentChanges>,

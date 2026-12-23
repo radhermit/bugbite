@@ -439,9 +439,6 @@ impl From<Bug> for Parameters {
 }
 
 /// Internal bug creation request parameters.
-///
-/// See https://bugzilla.readthedocs.io/en/latest/api/core/v1/bug.html#update-bug for more
-/// information.
 #[skip_serializing_none]
 #[derive(Serialize)]
 struct RequestParameters<'a> {

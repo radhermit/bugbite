@@ -1063,9 +1063,6 @@ impl Merge for Parameters {
 }
 
 /// Construct a search query.
-///
-/// See https://bugzilla.readthedocs.io/en/latest/api/core/v1/bug.html#search-bugs for more
-/// information.
 #[derive(Debug)]
 struct QueryBuilder<'a> {
     service: &'a Bugzilla,

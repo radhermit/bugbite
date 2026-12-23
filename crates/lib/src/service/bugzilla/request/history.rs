@@ -83,9 +83,7 @@ struct BugHistory {
     history: Vec<Event>,
 }
 
-/// Bugzilla REST API response to a comment get request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/comment.html#get-comments
+/// Bugzilla REST API response to a history request.
 #[derive(Deserialize, Debug)]
 struct Response {
     bugs: Vec<BugHistory>,

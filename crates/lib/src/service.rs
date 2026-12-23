@@ -50,16 +50,16 @@ static USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_V
 #[strum(serialize_all = "kebab-case")]
 pub enum ServiceKind {
     /// Targets the REST API v1 provided by bugzilla-5.0 and up.
-    /// API docs: https://bugzilla.readthedocs.io/en/latest/api/core/v1/
+    /// API docs: <https://bugzilla.readthedocs.io/en/latest/api/core/v1/>
     #[default]
     Bugzilla,
 
     /// Targets the GitHub REST API version 2022-11-28.
-    /// API docs: https://docs.github.com/en/rest/about-the-rest-api
+    /// API docs: <https://docs.github.com/en/rest/about-the-rest-api>
     Github,
 
     /// Targets the REST API using the JSON format.
-    /// API docs: https://www.redmine.org/projects/redmine/wiki/rest_api
+    /// API docs: <https://www.redmine.org/projects/redmine/wiki/rest_api>
     Redmine,
 }
 

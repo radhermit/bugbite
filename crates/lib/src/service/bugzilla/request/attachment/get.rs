@@ -65,8 +65,6 @@ impl Request {
 }
 
 /// Bugzilla REST API response to an attachment get request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/attachment.html#get-attachment
 #[derive(Deserialize, Debug)]
 struct Response {
     attachments: IndexMap<u64, Attachment>,

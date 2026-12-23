@@ -49,8 +49,6 @@ impl Request {
 }
 
 /// Bugzilla REST API response to a comment get request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/comment.html#get-comments
 #[derive(Deserialize, Debug)]
 struct Response {
     comments: IndexMap<u64, Comment>,

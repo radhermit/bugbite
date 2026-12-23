@@ -55,8 +55,6 @@ struct BugComments {
 }
 
 /// Bugzilla REST API response to a comment get request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/comment.html#get-comments
 #[derive(Deserialize, Debug)]
 struct Response {
     bugs: IndexMap<u64, BugComments>,

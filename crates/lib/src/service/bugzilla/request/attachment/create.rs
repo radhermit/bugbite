@@ -437,8 +437,6 @@ impl Request {
 }
 
 /// Bugzilla REST API response to an attachment create request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/attachment.html#create-attachment
 #[derive(Deserialize, Debug)]
 struct Response {
     ids: Vec<u64>,

@@ -180,9 +180,6 @@ impl Merge for Parameters {
 }
 
 /// Internal comment tag request parameters.
-///
-/// See https://bugzilla.readthedocs.io/en/latest/api/core/v1/comment.html#update-comment-tags for
-/// more information.
 #[skip_serializing_none]
 #[derive(Serialize, Default)]
 struct RequestParameters<'a> {

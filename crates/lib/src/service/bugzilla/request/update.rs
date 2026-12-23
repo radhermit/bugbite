@@ -145,8 +145,6 @@ impl fmt::Display for BugChange {
 }
 
 /// Bugzilla REST API response to a bug update request.
-///
-/// https://bugzilla.readthedocs.io/en/latest/api/core/v1/comment.html#get-comments
 #[derive(Deserialize, Debug)]
 struct Response {
     bugs: Vec<BugChange>,
@@ -540,9 +538,6 @@ struct Comment<'a> {
 }
 
 /// Internal bug update request parameters.
-///
-/// See https://bugzilla.readthedocs.io/en/latest/api/core/v1/bug.html#update-bug for more
-/// information.
 #[skip_serializing_none]
 #[derive(Serialize, Default)]
 struct RequestParameters<'a> {
