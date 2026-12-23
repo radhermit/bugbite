@@ -418,6 +418,136 @@ fn run_auth_command(command: &str) -> Result<String, String> {
     }
 }
 
+/// Implement common service builder methods for a service builder type.
+#[macro_export]
+macro_rules! impl_service_builder {
+    ($builder:ty, $service:ident) => {
+        impl $builder {
+            /// Set the connection name for the service.
+            pub fn name(mut self, name: &str) -> Self {
+                self.config.name = Some(name.to_string());
+                self
+            }
+
+            /// Conditionally set the connection name for the service.
+            pub fn maybe_name(self, name: Option<impl AsRef<str>>) -> Self {
+                match name {
+                    Some(name) => self.name(name.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Set the client parameters for the service.
+            pub fn client(mut self, value: ClientParameters) -> Self {
+                self.config.client.merge(value);
+                self
+            }
+
+            /// Conditionally set the client parameters for the service.
+            pub fn maybe_client(self, value: Option<ClientParameters>) -> Self {
+                match value {
+                    Some(value) => self.client(value),
+                    None => self,
+                }
+            }
+
+            /// Set the user for the service.
+            pub fn user(mut self, value: &str) -> Self {
+                self.config.auth.user = Some(value.to_string());
+                self
+            }
+
+            /// Conditionally set the user for the service.
+            pub fn maybe_user(self, value: Option<impl AsRef<str>>) -> Self {
+                match value {
+                    Some(value) => self.user(value.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Set the user's password for the service.
+            pub fn password(mut self, value: &str) -> Self {
+                self.config.auth.password = Some(value.to_string());
+                self
+            }
+
+            /// Conditionally set the user's password for the service.
+            pub fn maybe_password(self, value: Option<impl AsRef<str>>) -> Self {
+                match value {
+                    Some(value) => self.password(value.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Set the API key for the service.
+            pub fn key(mut self, value: &str) -> Self {
+                self.config.auth.key = Some(value.to_string());
+                self
+            }
+
+            /// Conditionally set the API key for the service.
+            pub fn maybe_key(self, value: Option<impl AsRef<str>>) -> Self {
+                match value {
+                    Some(value) => self.key(value.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Set the shell command used to generate the API key for the service.
+            pub fn key_command(mut self, value: &str) -> Self {
+                self.config.auth.key_command = Some(value.to_string());
+                self
+            }
+
+            /// Conditionally set the shell command used to generate the API key for the service.
+            pub fn maybe_key_command(self, value: Option<impl AsRef<str>>) -> Self {
+                match value {
+                    Some(value) => self.key_command(value.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Set the shell command used to generate the user's password for the service.
+            pub fn password_command(mut self, value: &str) -> Self {
+                self.config.auth.password_command = Some(value.to_string());
+                self
+            }
+
+            /// Conditionally set the shell command used to generate the user's password for the service.
+            pub fn maybe_password_command(self, value: Option<impl AsRef<str>>) -> Self {
+                match value {
+                    Some(value) => self.password_command(value.as_ref()),
+                    None => self,
+                }
+            }
+
+            /// Populate unset authentication fields from environment variables.
+            pub fn from_env(mut self) -> $crate::Result<Self> {
+                self.config.auth.merge_env(self.config.name.as_deref())?;
+                Ok(self)
+            }
+
+            /// Create a new service.
+            pub fn build(self) -> $crate::Result<$service> {
+                self.config
+                    .name
+                    .as_deref()
+                    .map(super::validate_connection_name)
+                    .transpose()?;
+                let client = self.config.client.build()?;
+
+                Ok($service(Arc::new(Service {
+                    config: self.config,
+                    client,
+                    _cache: Default::default(),
+                    auth: Default::default(),
+                })))
+            }
+        }
+    };
+}
+use impl_service_builder;
+
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;

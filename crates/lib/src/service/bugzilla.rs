@@ -89,72 +89,7 @@ pub struct ServiceBuilder {
     config: Config,
 }
 
-impl ServiceBuilder {
-    /// Set the connection name for the service.
-    pub fn name(mut self, name: &str) -> Self {
-        self.config.name = Some(name.to_string());
-        self
-    }
-
-    /// Set the client parameters for the service.
-    pub fn client(mut self, value: ClientParameters) -> Self {
-        self.config.client.merge(value);
-        self
-    }
-
-    /// Set the user for the service.
-    pub fn user(mut self, value: &str) -> Self {
-        self.config.auth.user = Some(value.to_string());
-        self
-    }
-
-    /// Set the user's password for the service.
-    pub fn password(mut self, value: &str) -> Self {
-        self.config.auth.password = Some(value.to_string());
-        self
-    }
-
-    /// Set the API key for the service.
-    pub fn key(mut self, value: &str) -> Self {
-        self.config.auth.key = Some(value.to_string());
-        self
-    }
-
-    /// Set the shell command used to generate the API key for the service.
-    pub fn key_command(mut self, value: &str) -> Self {
-        self.config.auth.key_command = Some(value.to_string());
-        self
-    }
-
-    /// Set the shell command used to generate the user's password for the service.
-    pub fn password_command(mut self, value: &str) -> Self {
-        self.config.auth.password_command = Some(value.to_string());
-        self
-    }
-
-    /// Populate unset authentication fields from environment variables.
-    pub fn from_env(mut self) -> crate::Result<Self> {
-        self.config.auth.merge_env(self.config.name.as_deref())?;
-        Ok(self)
-    }
-
-    /// Create a new service.
-    pub fn build(self) -> crate::Result<Bugzilla> {
-        self.config
-            .name
-            .as_deref()
-            .map(super::validate_connection_name)
-            .transpose()?;
-        let client = self.config.client.build()?;
-
-        Ok(Bugzilla(Arc::new(Service {
-            config: self.config,
-            client,
-            _cache: Default::default(),
-            auth: Default::default(),
-        })))
-    }
-}
+super::impl_service_builder!(ServiceBuilder, Bugzilla);
 
 #[derive(Debug, Clone)]
 pub struct Bugzilla(Arc<Service>);
