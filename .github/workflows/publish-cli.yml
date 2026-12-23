@@ -44,13 +44,13 @@ jobs:
       uses: actions/checkout@v7.0.1
 
     - name: Build docs
-      run: make -C doc man
+      run: make -C crates/cli/doc man
 
     - name: Upload artifact
       uses: actions/upload-artifact@v7.0.2
       with:
         name: man
-        path: target/doc/cli/man
+        path: crates/cli/doc/build/man
         if-no-files-found: error
         retention-days: 1
 

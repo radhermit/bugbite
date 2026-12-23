@@ -1,17 +1,16 @@
-name: doc
+name: cli-docs
 
 on:
   push:
     branches: ['**']
     paths:
-      - "crates/*/doc/**"
-      - "doc/**"
-      - ".github/workflows/doc.yml"
+      - "crates/cli/doc/**"
+      - ".github/workflows/cli-docs.yml"
   pull_request:
     branches: [main]
     paths:
-      - "crates/*/doc/**"
-      - "doc/**"
+      - "crates/cli/doc/**"
+      - ".github/workflows/cli-docs.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,16 +28,16 @@ jobs:
 
       - name: Build docs
         run: |
-          make -C doc
+          make -C crates/cli/doc
           # notify github this isn't a jekyll site
-          touch target/doc/cli/html/.nojekyll
+          touch crates/cli/doc/build/html/.nojekyll
 
       - name: Upload artifact
         if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: cli-docs
-          path: target/doc/cli/html
+          path: crates/cli/doc/build/html
           include-hidden-files: true
           retention-days: 1
 
