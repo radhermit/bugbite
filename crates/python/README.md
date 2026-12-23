@@ -1,4 +1,5 @@
 [![ci](https://github.com/radhermit/bugbite/workflows/python-ci/badge.svg)](https://github.com/radhermit/bugbite/actions/workflows/python-ci.yml)
+[![docs](https://github.com/radhermit/bugbite/workflows/python-docs/badge.svg)](https://radhermit.github.io/bugbite/python/)
 [![coverage](https://codecov.io/gh/radhermit/bugbite/branch/main/graph/badge.svg?flag=python)](https://codecov.io/gh/radhermit/bugbite?flags=python)
 [![pypi](https://img.shields.io/pypi/v/bugbite)](https://pypi.org/project/bugbite/)
 
