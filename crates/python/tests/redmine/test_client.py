@@ -6,13 +6,7 @@ import pytest
 from bugbite import BugbiteError
 from bugbite.redmine import Config, Redmine, RedmineSync
 
-CLIENTS = [Redmine, RedmineSync]
-
-
-@pytest.mark.parametrize("cls", CLIENTS)
-def test_invalid_url_raises(cls):
-    with pytest.raises(BugbiteError):
-        cls("not-a-valid-url")
+from . import CLIENTS
 
 
 @pytest.mark.parametrize("cls", CLIENTS, ids=lambda c: c.__name__)

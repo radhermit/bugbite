@@ -6,32 +6,8 @@ import pytest
 from bugbite import BugbiteError
 from bugbite.bugzilla import Bugzilla, BugzillaSync, Config
 
+from . import CLIENTS
 from .constants import REQUIRED_FIELDS_WITHOUT_DEFAULTS
-
-CLIENTS = [Bugzilla, BugzillaSync]
-
-
-@pytest.mark.parametrize("cls", CLIENTS)
-def test_no_base(cls):
-    with pytest.raises(TypeError):
-        cls()
-
-
-@pytest.mark.parametrize("cls", CLIENTS)
-def test_invalid_url_raises(cls):
-    with pytest.raises(BugbiteError, match="invalid URL"):
-        cls("not-a-valid-url")
-
-
-@pytest.mark.parametrize("cls", CLIENTS)
-def test_kwargs(cls):
-    with pytest.raises(TypeError):
-        cls("http://foo.bar", "name")
-
-
-@pytest.mark.parametrize("cls", CLIENTS)
-def test_new(cls):
-    cls("http://foo.bar", name="name", key="key")
 
 
 @pytest.mark.parametrize("cls", CLIENTS, ids=lambda c: c.__name__)
