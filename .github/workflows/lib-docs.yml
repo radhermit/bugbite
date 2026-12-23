@@ -1,0 +1,41 @@
+name: lib-docs
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/lib/**"
+      - ".github/workflows/lib-docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/lib/**"
+      - ".github/workflows/lib-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTDOCFLAGS: "--cfg docsrs -D warnings"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust nightly toolchain
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Check default docs.rs build
+        run: cargo doc -p bugbite --no-deps
+
+      - name: Check all-features docs build
+        run: cargo doc -p bugbite --no-deps --all-features
