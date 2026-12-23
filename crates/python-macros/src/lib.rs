@@ -5,6 +5,7 @@ use syn::{DeriveInput, Ident, ItemImpl, ItemStruct, Path, Type, parse_macro_inpu
 
 mod dict;
 mod macros;
+mod service;
 mod stream;
 mod sync;
 
@@ -14,6 +15,18 @@ mod sync;
 pub fn derive_dict_serde(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     dict::expand(input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Derive common service configuration getters (`base`, `name`) as `#[pymethods]`
+/// for a newtype wrapper around a service config struct.
+///
+/// Expects the inner type to expose `base: url::Url` and `name: Option<String>` fields.
+#[proc_macro_derive(ServiceConfig)]
+pub fn derive_service_config(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    service::expand(input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

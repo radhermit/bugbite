@@ -46,10 +46,16 @@ def test_config(server):
     with pytest.raises(ValueError, match="missing field `base`"):
         Config.from_dict({})
 
-    # verify conversion to and from dict
+    # verify conversion to and from dict using default values
     data = {"base": server.url}
     config = Config.from_dict(data)
     assert data == config.to_dict()
+
+    # verify shared attr access
+    data = {"base": server.url, "name": "service", "max_search_results": 10}
+    config = Config.from_dict(data)
+    for k, v in config.to_dict().items():
+        assert getattr(config, k) == v
 
 
 async def test_async_context_manager(server, testdata):
