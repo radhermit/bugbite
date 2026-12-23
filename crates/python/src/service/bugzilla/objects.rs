@@ -348,46 +348,55 @@ pub(crate) struct Comment(native::Comment);
 
 #[pymethods]
 impl Comment {
+    /// Unique numeric identifier of the comment.
     #[getter]
     fn id(&self) -> u64 {
         self.0.id
     }
 
+    /// ID of the bug this comment belongs to.
     #[getter]
     fn bug_id(&self) -> u64 {
         self.0.bug_id
     }
 
+    /// ID of the attachment associated with this comment, if any.
     #[getter]
     fn attachment_id(&self) -> Option<u64> {
         self.0.attachment_id
     }
 
+    /// Zero-based sequential index of the comment on the bug.
     #[getter]
     fn count(&self) -> usize {
         self.0.count
     }
 
+    /// Body text of the comment.
     #[getter]
     fn text(&self) -> &str {
         &self.0.text
     }
 
+    /// Login identifier of the user who posted the comment.
     #[getter]
     fn creator(&self) -> &str {
         &self.0.creator
     }
 
+    /// Timestamp when the comment was created.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
+    /// Whether the comment is restricted to private visibility.
     #[getter]
     fn is_private(&self) -> bool {
         self.0.is_private
     }
 
+    /// Tags applied to the comment.
     #[getter]
     fn tags(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.tags)
