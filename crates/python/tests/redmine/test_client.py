@@ -4,7 +4,7 @@ import sys
 
 import pytest
 from bugbite import BugbiteError
-from bugbite.redmine import Redmine, RedmineSync
+from bugbite.redmine import Config, Redmine, RedmineSync
 
 CLIENTS = [Redmine, RedmineSync]
 
@@ -20,6 +20,12 @@ def test_client_repr(cls):
     client = cls("https://foo.bar")
     assert repr(client) == f"<{cls.__name__}('https://foo.bar/')>"
     assert str(client) == "redmine -- https://foo.bar/"
+
+
+def test_config():
+    """Test bugzilla service config support."""
+    with pytest.raises(ValueError, match="missing field `base`"):
+        Config.from_dict({})
 
 
 async def test_async_context_manager(server, testdata):

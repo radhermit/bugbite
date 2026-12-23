@@ -4,7 +4,7 @@ import sys
 
 import pytest
 from bugbite import BugbiteError
-from bugbite.bugzilla import Bugzilla, BugzillaSync
+from bugbite.bugzilla import Bugzilla, BugzillaSync, Config
 
 from .constants import REQUIRED_FIELDS_WITHOUT_DEFAULTS
 
@@ -39,6 +39,12 @@ def test_client_repr(cls):
     client = cls("https://foo.bar")
     assert repr(client) == f"<{cls.__name__}('https://foo.bar/')>"
     assert str(client) == "bugzilla -- https://foo.bar/"
+
+
+def test_config():
+    """Test bugzilla service config support."""
+    with pytest.raises(ValueError, match="missing field `base`"):
+        Config.from_dict({})
 
 
 async def test_async_context_manager(server, testdata):

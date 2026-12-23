@@ -25,7 +25,7 @@ mod ext {
         #[pymodule_export]
         use crate::service::bugzilla::request::update::{BugChange, FieldChange};
         #[pymodule_export]
-        use crate::service::bugzilla::{Bugzilla, BugzillaSync};
+        use crate::service::bugzilla::{Bugzilla, BugzillaSync, Config};
     }
 
     /// Redmine service bindings.
@@ -34,7 +34,7 @@ mod ext {
         #[pymodule_export]
         use crate::service::redmine::objects::{Comment, Issue};
         #[pymodule_export]
-        use crate::service::redmine::{Redmine, RedmineSync};
+        use crate::service::redmine::{Config, Redmine, RedmineSync};
     }
 
     /// Configuration bindings.
