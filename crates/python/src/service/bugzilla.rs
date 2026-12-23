@@ -7,7 +7,7 @@ pub(crate) mod request;
 
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
-#[derive(Debug, PartialEq, DictSerde, ServiceConfig)]
+#[derive(Clone, Debug, PartialEq, DictSerde, ServiceConfig)]
 pub(crate) struct Config(native::Config);
 
 impl From<native::Config> for Config {
@@ -17,6 +17,14 @@ impl From<native::Config> for Config {
 }
 
 impl TryFrom<Config> for Bugzilla {
+    type Error = PyErr;
+
+    fn try_from(config: Config) -> Result<Self, Self::Error> {
+        Ok(Self(config.0.try_into()?))
+    }
+}
+
+impl TryFrom<Config> for BugzillaSync {
     type Error = PyErr;
 
     fn try_from(config: Config) -> Result<Self, Self::Error> {
@@ -107,6 +115,12 @@ impl Bugzilla {
 
         let service = builder.from_env()?.build()?;
         Ok(Self(service))
+    }
+
+    /// Create a client from a Bugzilla service configuration.
+    #[staticmethod]
+    fn from_config(config: &Config) -> PyResult<Self> {
+        config.clone().try_into()
     }
 
     #[getter]

@@ -32,11 +32,20 @@ def test_config(server):
     config = Config.from_dict(data)
     assert data == config.to_dict()
 
-    # verify shared attr access
+
+@pytest.mark.parametrize("cls", CLIENTS)
+def test_config_attrs(cls, server):
+    """Test service config attribute support."""
     data = {"base": server.url, "name": "service", "max_search_results": 10}
     config = Config.from_dict(data)
+
+    # verify service creation
+    service = cls.from_config(config)
+    assert service.config == config
+
+    # verify shared attr access
     for k, v in config.to_dict().items():
-        assert getattr(config, k) == v
+        assert getattr(service.config, k) == v
 
 
 async def test_async_context_manager(server, testdata):
