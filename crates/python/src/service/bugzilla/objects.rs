@@ -415,16 +415,19 @@ pub(crate) struct Event(native::Event);
 
 #[pymethods]
 impl Event {
+    /// Login identifier of the user who made the changes.
     #[getter]
     fn who(&self) -> &str {
         &self.0.who
     }
 
+    /// Timestamp when the changes were made.
     #[getter]
     fn when(&self) -> Timestamp {
         Timestamp(self.0.when)
     }
 
+    /// Individual field changes recorded in this history event.
     #[getter]
     fn changes(&self) -> Vec<Change> {
         self.0.changes.clone().into_iter().map(Into::into).collect()
@@ -443,21 +446,25 @@ pub(crate) struct Change(native::Change);
 
 #[pymethods]
 impl Change {
+    /// Name of the bug or attachment field that was modified.
     #[getter]
     fn field_name(&self) -> &str {
         &self.0.field_name
     }
 
+    /// Previous value removed from the field, if any.
     #[getter]
     fn removed(&self) -> Option<&str> {
         self.0.removed.as_deref()
     }
 
+    /// New value added to the field, if any.
     #[getter]
     fn added(&self) -> Option<&str> {
         self.0.added.as_deref()
     }
 
+    /// ID of the modified attachment, if the change applies to an attachment.
     #[getter]
     fn attachment_id(&self) -> Option<u64> {
         self.0.attachment_id
