@@ -25,10 +25,6 @@ pub mod redmine;
 static USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
 
 /// Supported service variants
-#[cfg_attr(
-    feature = "python",
-    pyo3::pyclass(module = "bugbite", frozen, eq, hash, from_py_object, str)
-)]
 #[derive(
     AsRefStr,
     Display,

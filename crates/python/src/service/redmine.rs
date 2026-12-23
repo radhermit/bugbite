@@ -1,4 +1,4 @@
-use bugbite::service::{ServiceKind, redmine};
+use bugbite::service::redmine;
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
@@ -98,11 +98,6 @@ impl Redmine {
     #[getter]
     fn config(&self) -> Config {
         self.0.config().clone().into()
-    }
-
-    #[getter]
-    fn kind(&self) -> ServiceKind {
-        self.0.kind()
     }
 
     #[getter]

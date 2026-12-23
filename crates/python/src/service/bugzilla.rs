@@ -1,4 +1,4 @@
-use bugbite::service::{ServiceKind, bugzilla as native};
+use bugbite::service::bugzilla as native;
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
@@ -114,11 +114,6 @@ impl Bugzilla {
     #[getter]
     fn config(&self) -> Config {
         self.0.config().clone().into()
-    }
-
-    #[getter]
-    fn kind(&self) -> ServiceKind {
-        self.0.kind()
     }
 
     #[getter]
