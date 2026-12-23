@@ -21,18 +21,20 @@ mod ext {
     #[pymodule]
     mod bugzilla {
         #[pymodule_export]
+        use crate::service::bugzilla::objects::{Attachment, Bug, Change, Comment, Event, Flag};
+        #[pymodule_export]
         use crate::service::bugzilla::request::update::{BugChange, FieldChange};
         #[pymodule_export]
-        use crate::service::bugzilla::{
-            Attachment, Bug, Bugzilla, BugzillaSync, Change, Comment, Event, Flag,
-        };
+        use crate::service::bugzilla::{Bugzilla, BugzillaSync};
     }
 
     /// Redmine service bindings.
     #[pymodule]
     mod redmine {
         #[pymodule_export]
-        use crate::service::redmine::{Comment, Issue, Redmine, RedmineSync};
+        use crate::service::redmine::objects::{Comment, Issue};
+        #[pymodule_export]
+        use crate::service::redmine::{Redmine, RedmineSync};
     }
 
     /// Configuration bindings.

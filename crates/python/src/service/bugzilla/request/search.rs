@@ -7,7 +7,8 @@ use pyo3::types::PyDict;
 
 use crate::args::{ExistsOrValues, OneOrMany};
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::{Bug, Bugzilla, BugzillaSync};
+use crate::service::bugzilla::objects::Bug;
+use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 use crate::stream::PyStream;
 use crate::types::RangeOrValue;
 

@@ -5,8 +5,6 @@ use pyo3::prelude::*;
 pub(crate) mod objects;
 pub(crate) mod request;
 
-pub(crate) use objects::*;
-
 /// Redmine service config.
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
 #[derive(Debug, PartialEq)]

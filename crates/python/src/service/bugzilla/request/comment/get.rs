@@ -4,7 +4,7 @@ use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::OneOrMany;
-use crate::service::bugzilla::Comment;
+use crate::service::bugzilla::objects::Comment;
 
 #[sync_methods(super::CommentClientSync)]
 #[pymethods]

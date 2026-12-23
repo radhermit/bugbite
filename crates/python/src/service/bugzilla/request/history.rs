@@ -4,7 +4,7 @@ use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemId, OneOrMany};
-use crate::service::bugzilla::Event;
+use crate::service::bugzilla::objects::Event;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
 #[sync_methods(BugzillaSync)]

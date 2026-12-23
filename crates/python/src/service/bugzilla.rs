@@ -5,8 +5,6 @@ use pyo3::prelude::*;
 pub(crate) mod objects;
 pub(crate) mod request;
 
-pub(crate) use objects::*;
-
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
 #[derive(Debug, PartialEq)]

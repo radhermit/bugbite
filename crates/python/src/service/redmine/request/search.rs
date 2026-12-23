@@ -6,7 +6,8 @@ use pyo3::types::PyDict;
 
 use crate::args::{ExistsOrValues, OneOrMany};
 use crate::kwargs::Kwargs;
-use crate::service::redmine::{Issue, Redmine, RedmineSync};
+use crate::service::redmine::objects::Issue;
+use crate::service::redmine::{Redmine, RedmineSync};
 use crate::stream::PyStream;
 use crate::types::RangeOrValue;
 

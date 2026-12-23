@@ -4,7 +4,7 @@ use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemId, OneOrMany};
-use crate::service::redmine::Issue;
+use crate::service::redmine::objects::Issue;
 use crate::service::redmine::{Redmine, RedmineSync};
 
 #[sync_methods(RedmineSync)]
