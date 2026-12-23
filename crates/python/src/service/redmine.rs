@@ -1,4 +1,4 @@
-use bugbite::service::redmine;
+use bugbite::service::redmine as native;
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
@@ -10,10 +10,10 @@ pub(crate) use objects::*;
 /// Redmine service config.
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
 #[derive(Debug, PartialEq)]
-pub(crate) struct Config(redmine::Config);
+pub(crate) struct Config(native::Config);
 
-impl From<redmine::Config> for Config {
-    fn from(value: redmine::Config) -> Self {
+impl From<native::Config> for Config {
+    fn from(value: native::Config) -> Self {
         Self(value)
     }
 }
@@ -30,7 +30,7 @@ impl TryFrom<Config> for Redmine {
 #[sync_client(RedmineSync)]
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
 #[derive(Debug, PartialEq)]
-pub(crate) struct Redmine(redmine::Redmine);
+pub(crate) struct Redmine(native::Redmine);
 
 #[sync_methods(RedmineSync)]
 #[pymethods]
@@ -56,7 +56,7 @@ impl Redmine {
         password: Option<&str>,
         password_command: Option<&str>,
     ) -> PyResult<Self> {
-        let mut builder = redmine::Redmine::builder(base)?;
+        let mut builder = native::Redmine::builder(base)?;
 
         if let Some(name) = name {
             builder = builder.name(name);
@@ -85,7 +85,7 @@ impl Redmine {
     #[staticmethod]
     #[pyo3(signature = (base, *, name=None))]
     pub(crate) fn from_env(base: &str, name: Option<&str>) -> PyResult<Self> {
-        let mut builder = redmine::Redmine::builder(base)?;
+        let mut builder = native::Redmine::builder(base)?;
 
         if let Some(name) = name {
             builder = builder.name(name);
