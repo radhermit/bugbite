@@ -39,14 +39,3 @@ impl From<native::Config> for Config {
         }
     }
 }
-
-#[pymodule]
-#[pyo3(name = "service")]
-pub(crate) mod ext {
-    use super::*;
-
-    #[pymodule_init]
-    fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        crate::register_submodule(m)
-    }
-}

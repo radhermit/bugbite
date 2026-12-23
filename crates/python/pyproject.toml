@@ -27,6 +27,12 @@ Repository = "https://github.com/radhermit/bugbite"
 Issues = "https://github.com/radhermit/bugbite/issues"
 Changelog = "https://github.com/radhermit/bugbite/blob/main/crates/python/CHANGELOG.md"
 
+[dependency-groups]
+docs = [
+  "zensical",
+  "mkdocstrings[python]~=1.0",
+]
+
 [tool.maturin]
 module-name = "bugbite"
 features = ["pyo3/extension-module"]

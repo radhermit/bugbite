@@ -228,7 +228,7 @@ impl FieldChange {
 impl Bugzilla {
     /// Update bug(s).
     ///
-    /// Args:
+    /// Keyword Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to update.
     ///     alias (str | list[str], optional): Unique alias or sequence of aliases for the bug.
     ///     assignee (str, optional): Login name of the user to assign the bug to.
@@ -258,7 +258,8 @@ impl Bugzilla {
     ///     whiteboard (str, optional): Status whiteboard text.
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
-    ///     **kwargs (str): Custom fields prefixed with ``cf_`` (e.g. ``cf_foo_bar="..."``).
+    ///     cf_* (str | Sequence[str] | None, optional): Custom fields accepting a string,
+    ///         a sequence of strings, or `None` to match unset fields.
     ///
     /// Returns:
     ///     int: The newly created bug ID.

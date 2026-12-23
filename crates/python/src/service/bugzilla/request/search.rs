@@ -83,14 +83,13 @@ pub(crate) struct SearchIter(PyStream<Bug>);
 impl Bugzilla {
     /// Search for bugs matching the given query parameters.
     ///
-    /// Args:
-    ///     id: Bug ID, range string (e.g. ``"100..200"``), or sequence of IDs/ranges.
-    ///     summary: Substring or match expression, or a sequence of expressions
-    ///         combined with logical ``AND``.
+    /// Keyword Args:
+    ///     id (int | str | Sequence[int | str]): Bug ID, range string (e.g. ``"100..200"``), or sequence of IDs/ranges.
+    ///     summary (str): Substring or match expression, or a sequence of expressions combined with logical ``AND``.
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
-    ///     **kwargs: Custom fields prefixed with ``cf_`` accepting a string,
-    ///         a sequence of strings, or ``None`` to match unset fields.
+    ///     cf_* (str | Sequence[str] | None, optional): Custom fields accepting a string,
+    ///         a sequence of strings, or `None` to match unset fields.
     ///
     /// Returns:
     ///     SearchIter: A streaming iterator yielding matching :class:`Bug` objects

@@ -12,31 +12,59 @@ mod types;
 #[pymodule]
 #[pyo3(name = "bugbite")]
 mod ext {
+    use pyo3::prelude::*;
+
     #[pymodule_export]
     use bugbite::error::python::BugbiteError;
 
-    #[pymodule_export]
-    use crate::service::bugzilla::ext as bugzilla;
+    /// Bugzilla service bindings.
+    #[pymodule]
+    mod bugzilla {
+        #[pymodule_export]
+        use crate::service::bugzilla::request::update::{BugChange, FieldChange};
+        #[pymodule_export]
+        use crate::service::bugzilla::{
+            Attachment, Bug, Bugzilla, BugzillaSync, Change, Comment, Event, Flag,
+        };
+    }
 
-    #[pymodule_export]
-    use crate::service::redmine::ext as redmine;
+    /// Redmine service bindings.
+    #[pymodule]
+    mod redmine {
+        #[pymodule_export]
+        use crate::service::redmine::{Comment, Issue, Redmine, RedmineSync};
+    }
 
-    #[pymodule_export]
-    use crate::config::ext as config;
+    /// Configuration bindings.
+    #[pymodule]
+    mod config {
+        #[pymodule_export]
+        use crate::config::Config;
+    }
 
-    #[pymodule_export]
-    use crate::service::ext as service;
-}
+    /// Recursively register inline PyO3 submodules in Python's `sys.modules`.
+    ///
+    /// PyO3 attaches inline submodules as attributes on their parent module rather than
+    /// adding them to `sys.modules`. Walking the module tree here enables dotted imports
+    /// at any nesting depth (e.g., `from bugbite.config import Config`).
+    fn register_submodules(
+        m: &Bound<'_, PyModule>,
+        prefix: &str,
+        sys_modules: &Bound<'_, PyAny>,
+    ) -> PyResult<()> {
+        for (key, value) in m.dict() {
+            if let Ok(submod) = value.cast::<PyModule>() {
+                let full_name = format!("{prefix}.{key}");
+                sys_modules.set_item(&full_name, submod)?;
+                register_submodules(submod, &full_name, sys_modules)?;
+            }
+        }
+        Ok(())
+    }
 
-/// Register a PyO3 submodule in Python's `sys.modules` under the `bugbite` namespace.
-///
-/// PyO3 attaches declarative submodules as attributes on the parent module rather than
-/// adding them to `sys.modules`. Registering them here enables dotted imports in Python
-/// (e.g., `from bugbite.config import Config`).
-pub(crate) fn register_submodule(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let name = m.name()?;
-    m.py()
-        .import("sys")?
-        .getattr("modules")?
-        .set_item(format!("bugbite.{name}"), m)
+    #[pymodule_init]
+    fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {
+        let sys_modules = m.py().import("sys")?.getattr("modules")?;
+        register_submodules(m, "bugbite", &sys_modules)
+    }
 }

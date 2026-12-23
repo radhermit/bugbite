@@ -1,0 +1,91 @@
+name: python-docs
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - "crates/python/**"
+      - ".github/workflows/python-docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/python/**"
+      - ".github/workflows/python-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-versions:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+      latest: ${{ steps.versions.outputs.latest }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Get and validate supported Python versions
+        id: versions
+        run: .ci/python-versions crates/python/pyproject.toml
+
+  build:
+    needs: python-versions
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/python
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup uv and Python ${{ needs.python-versions.outputs.latest }}
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ needs.python-versions.outputs.latest }}
+          enable-cache: true
+
+      - name: Install dependencies and build module
+        run: |
+          uv sync --group docs --no-install-project
+          uv run --with maturin maturin build --release --generate-stubs
+          uv pip install --force-reinstall ../../target/wheels/bugbite-*.whl
+
+      - name: Build docs
+        run: uv run --no-sync zensical build
+
+      - name: Upload artifact
+        if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: python-docs
+          path: crates/python/site
+          retention-days: 1
+
+  deploy:
+    if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-docs
+          path: site
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site
+          destination_dir: python
+          keep_files: true

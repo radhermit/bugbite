@@ -115,7 +115,7 @@ impl Merge<Params> for Parameters {
 impl Bugzilla {
     /// Create a new bug.
     ///
-    /// Args:
+    /// Keyword Args:
     ///     alias (str | list[str], optional): Unique alias or sequence of aliases for the bug.
     ///     assignee (str, optional): Login name of the user to assign the bug to.
     ///     blocks (int | list[int], optional): Bug ID(s) that this bug blocks.
@@ -142,7 +142,8 @@ impl Bugzilla {
     ///     whiteboard (str, optional): Status whiteboard text.
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
-    ///     **kwargs (str): Custom fields prefixed with ``cf_`` (e.g. ``cf_foo_bar="..."``).
+    ///     cf_* (str | Sequence[str] | None, optional): Custom fields accepting a string,
+    ///         a sequence of strings, or `None` to match unset fields.
     ///
     /// Returns:
     ///     int: The newly created bug ID.

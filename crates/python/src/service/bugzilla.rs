@@ -2,8 +2,8 @@ use bugbite::service::{ServiceKind, bugzilla as native};
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
-mod objects;
-mod request;
+pub(crate) mod objects;
+pub(crate) mod request;
 
 pub(crate) use objects::*;
 
@@ -124,22 +124,5 @@ impl Bugzilla {
     #[getter]
     fn name(&self) -> Option<&str> {
         self.0.name()
-    }
-}
-
-#[pymodule]
-#[pyo3(name = "bugzilla")]
-pub(crate) mod ext {
-    use super::*;
-
-    #[pymodule_export]
-    use self::{Attachment, Bug, Bugzilla, BugzillaSync, Change, Comment, Event, Flag};
-
-    #[pymodule_export]
-    use request::update::{BugChange, FieldChange};
-
-    #[pymodule_init]
-    fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        crate::register_submodule(m)
     }
 }

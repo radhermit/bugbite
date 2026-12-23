@@ -14,6 +14,9 @@ on:
       - "doc/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,38 +24,44 @@ jobs:
       image: asciidoctor/docker-asciidoctor:1.108.1@sha256:0b75447cc4b616e18746a77cd2739ec4eedc0d2fb3d7e6db121a9dd2dd9dc078
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7.0.1
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
 
-    - name: Build docs
-      run: |
-        make -C doc
-        # notify github this isn't a jekyll site
-        touch target/doc/cli/html/.nojekyll
+      - name: Build docs
+        run: |
+          make -C doc
+          # notify github this isn't a jekyll site
+          touch target/doc/cli/html/.nojekyll
 
-    # upload-pages-artifact doesn't work with busybox tar provided by the container
-    - name: Install GNU tar
-      if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
-      run: apk add tar
-
-    - name: Upload artifact
-      if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
-      uses: actions/upload-pages-artifact@v5.0.0
-      with:
-        path: target/doc/cli/html
+      - name: Upload artifact
+        if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cli-docs
+          path: target/doc/cli/html
+          include-hidden-files: true
+          retention-days: 1
 
   deploy:
     if: ${{ github.ref_name == 'main' && github.repository == 'radhermit/bugbite' }}
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     permissions:
-      pages: write
-      id-token: write
+      contents: write
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
 
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5.0.1
+      - name: Download artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: cli-docs
+          path: site
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site
+          keep_files: true

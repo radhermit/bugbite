@@ -99,7 +99,7 @@ impl From<native::Issue> for Issue {
 /// Comment or journal note posted on a Redmine issue.
 #[pyclass(module = "bugbite.redmine", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
-pub(super) struct Comment(native::Comment);
+pub(crate) struct Comment(native::Comment);
 
 #[pymethods]
 impl Comment {

@@ -67,18 +67,16 @@ pub(crate) struct SearchIter(PyStream<Issue>);
 impl Redmine {
     /// Search for issues matching the given query parameters.
     ///
-    /// Args:
-    ///     blocks: Issue ID, sequence of IDs, or ``None`` to match issues with
+    /// Keyword Args:
+    ///     blocks (int | Sequence[int] | None): Issue ID, sequence of IDs, or ``None`` to match issues with
     ///         no blocking relations.
-    ///     blocked: Issue ID, sequence of IDs, or ``None`` to match issues that
+    ///     blocked (int | Sequence[int] | None): Issue ID, sequence of IDs, or ``None`` to match issues that
     ///         are not blocked by any issue.
-    ///     relates: Issue ID, sequence of IDs, or ``None`` to match issues with
+    ///     relates (int | Sequence[int] | None): Issue ID, sequence of IDs, or ``None`` to match issues with
     ///         no related issues.
-    ///     id: Issue ID, range string (e.g. ``"100..200"``), or sequence of
-    ///         IDs/ranges.
-    ///     status: Issue status filter (e.g. ``"open"``, ``"closed"``, ``"*"``).
-    ///     subject: Substring or sequence of substrings to match in the issue
-    ///         subject.
+    ///     id (int | str | Sequence[int | str]): Issue ID, range string (e.g. ``"100..200"``), or sequence of IDs/ranges.
+    ///     status (str): Issue status filter (e.g. ``"open"``, ``"closed"``, ``"*"``).
+    ///     subject (str | Sequence[str]): Substring or sequence of substrings to match in the issue subject.
     ///
     /// Returns:
     ///     SearchIter: A streaming iterator yielding matching :class:`Issue` objects

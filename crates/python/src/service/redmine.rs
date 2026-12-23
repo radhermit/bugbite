@@ -2,8 +2,8 @@ use bugbite::service::{ServiceKind, redmine};
 use bugbite_python_macros::{sync_client, sync_methods};
 use pyo3::prelude::*;
 
-mod objects;
-mod request;
+pub(crate) mod objects;
+pub(crate) mod request;
 
 pub(crate) use objects::*;
 
@@ -108,19 +108,5 @@ impl Redmine {
     #[getter]
     fn name(&self) -> Option<&str> {
         self.0.name()
-    }
-}
-
-#[pymodule]
-#[pyo3(name = "redmine")]
-pub(crate) mod ext {
-    use super::*;
-
-    #[pymodule_export]
-    use self::{Issue, Redmine, RedmineSync};
-
-    #[pymodule_init]
-    fn init(m: &Bound<'_, PyModule>) -> PyResult<()> {
-        crate::register_submodule(m)
     }
 }
