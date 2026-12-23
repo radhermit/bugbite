@@ -13,6 +13,7 @@ use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 use super::{ClientParameters, ServiceKind};
 
 mod objects;
+#[cfg(feature = "output")]
 mod output;
 mod request;
 
