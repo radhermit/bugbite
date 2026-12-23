@@ -12,6 +12,7 @@ use strum::{Display, EnumIter, EnumString, IntoEnumIterator, VariantNames};
 use url::Url;
 
 use crate::Error;
+use crate::serde::{default_usize, is_usize};
 use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
 
 pub use super::Authentication;
@@ -34,6 +35,9 @@ pub(crate) static UNSET_VALUES: LazyLock<HashSet<&'static str>> = LazyLock::new(
         .collect()
 });
 
+/// Default size of Bugzilla's max search results.
+const DEFAULT_MAX_SEARCH_RESULTS: usize = 10000;
+
 // TODO: improve API for setting user info on config creation
 /// Bugzilla service config.
 #[skip_serializing_none]
@@ -48,15 +52,11 @@ pub struct Config {
     pub client: ClientParameters,
 
     /// Maximum number of results that can be returned by a search request.
-    #[serde(default = "default_max_search_results")]
+    #[serde(
+        default = "default_usize::<DEFAULT_MAX_SEARCH_RESULTS>",
+        skip_serializing_if = "is_usize::<DEFAULT_MAX_SEARCH_RESULTS>"
+    )]
     pub max_search_results: usize,
-}
-
-// TODO: replace with default field value when stabilized
-// (https://github.com/rust-lang/rfcs/pull/3681)
-/// Return the default size of bugzilla's max search results.
-fn default_max_search_results() -> usize {
-    10000
 }
 
 impl Config {
@@ -71,7 +71,7 @@ impl Config {
             name: Default::default(),
             auth: Default::default(),
             client: Default::default(),
-            max_search_results: default_max_search_results(),
+            max_search_results: DEFAULT_MAX_SEARCH_RESULTS,
         })
     }
 }

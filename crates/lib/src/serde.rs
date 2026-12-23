@@ -57,3 +57,37 @@ where
 {
     deserialize_separated(d, Separator::Comma)
 }
+
+/// Returns a constant `usize` value `V` for use with `#[serde(default = "...")]`.
+///
+/// # Examples
+///
+/// ```
+/// use serde::Deserialize;
+///
+/// #[derive(Deserialize)]
+/// struct Config {
+///     #[serde(default = "default_usize::<100>")]
+///     limit: usize,
+/// }
+/// ```
+pub const fn default_usize<const V: usize>() -> usize {
+    V
+}
+
+/// Returns `true` if `v` equals `V`, for use with `#[serde(skip_serializing_if = "...")]`.
+///
+/// # Examples
+///
+/// ```
+/// use serde::Serialize;
+///
+/// #[derive(Serialize)]
+/// struct Config {
+///     #[serde(skip_serializing_if = "is_usize::<100>")]
+///     limit: usize,
+/// }
+/// ```
+pub fn is_usize<const V: usize>(v: &usize) -> bool {
+    *v == V
+}

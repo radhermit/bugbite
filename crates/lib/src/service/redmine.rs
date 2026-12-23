@@ -10,6 +10,7 @@ use strum::{Display, EnumString, VariantNames};
 use url::Url;
 
 use crate::Error;
+use crate::serde::{default_usize, is_usize};
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 
 pub use super::Authentication;
@@ -22,6 +23,9 @@ mod request;
 
 pub use objects::*;
 pub use request::{get, search};
+
+/// Default size of Redmine's max search results.
+const DEFAULT_MAX_SEARCH_RESULTS: usize = 100;
 
 /// Redmine service config.
 #[skip_serializing_none]
@@ -38,15 +42,11 @@ pub struct Config {
     pub client: ClientParameters,
 
     /// Maximum number of results that can be returned by a search request.
-    #[serde(default = "default_max_search_results")]
+    #[serde(
+        default = "default_usize::<DEFAULT_MAX_SEARCH_RESULTS>",
+        skip_serializing_if = "is_usize::<DEFAULT_MAX_SEARCH_RESULTS>"
+    )]
     pub max_search_results: usize,
-}
-
-// TODO: replace with default field value when stabilized
-// (https://github.com/rust-lang/rfcs/pull/3681)
-/// Return the default size of redmine's max search results.
-fn default_max_search_results() -> usize {
-    100
 }
 
 impl Config {
@@ -61,7 +61,7 @@ impl Config {
             web_base_url: Default::default(),
             auth: Default::default(),
             client: Default::default(),
-            max_search_results: default_max_search_results(),
+            max_search_results: DEFAULT_MAX_SEARCH_RESULTS,
         })
     }
 
