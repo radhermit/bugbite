@@ -3,6 +3,9 @@
 import base64
 from datetime import datetime
 
+import pytest
+from bugbite import BugbiteError
+
 
 async def test_eq_and_hash(server, client, testdata):
     server.respond_every(
@@ -65,3 +68,17 @@ async def test_attrs(server, client, testdata):
     assert new_attachment.id == 123
     new_attachment = attachment.from_dict(attrs, id=2)
     assert new_attachment.id == 2
+
+
+async def test_is_deleted(server, client, testdata):
+    server.respond_every(200, testdata / "bugzilla/attachment/get/deleted.json")
+    with pytest.raises(BugbiteError, match="deleted attachment: 21"):
+        await client.attachment.get(21)
+
+
+async def test_is_empty(server, client, testdata):
+    server.respond_every(
+        200, testdata / "bugzilla/attachment/get/single-without-data.json"
+    )
+    (attachment,) = await client.attachment.get(123)
+    assert attachment.is_empty
