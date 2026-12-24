@@ -120,7 +120,7 @@ impl Bugzilla {
         self.0.name()
     }
 
-    /// Return true if the service has authentication credentials available.
+    /// Return true if the service has locally configured authentication credentials.
     #[getter]
     fn is_authenticated(&self) -> bool {
         self.0.is_authenticated()

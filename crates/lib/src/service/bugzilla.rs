@@ -241,7 +241,7 @@ impl Bugzilla {
         self.0.config.name.as_deref()
     }
 
-    /// Return true if the service has authentication credentials available.
+    /// Return true if the service has locally configured authentication credentials.
     pub fn is_authenticated(&self) -> bool {
         self.0.config.auth.is_authenticated()
     }

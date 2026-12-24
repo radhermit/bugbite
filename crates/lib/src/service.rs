@@ -355,7 +355,7 @@ impl Authentication {
         Ok(())
     }
 
-    /// Return true if the service has authentication credentials available.
+    /// Return true if the service has locally configured authentication credentials.
     pub fn is_authenticated(&self) -> bool {
         self.user.is_some()
             && ((self.key.is_some() || self.key_command.is_some())
