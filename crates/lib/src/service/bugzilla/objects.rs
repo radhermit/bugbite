@@ -49,15 +49,15 @@ pub struct Attachment {
     pub content_type: String,
 
     /// Attachment is private.
-    #[serde_as(as = "BoolFromInt")]
+    #[serde_as(deserialize_as = "BoolFromInt")]
     pub is_private: bool,
 
     /// Attachment is obsolete.
-    #[serde_as(as = "BoolFromInt")]
+    #[serde_as(deserialize_as = "BoolFromInt")]
     pub is_obsolete: bool,
 
     /// Attachment is a patch.
-    #[serde_as(as = "BoolFromInt")]
+    #[serde_as(deserialize_as = "BoolFromInt")]
     pub is_patch: bool,
 
     /// Creation time of the attachment.
