@@ -70,7 +70,6 @@ pub struct Attachment {
 
     /// Flags of the attachment.
     #[serde_as(deserialize_as = "DefaultOnNull")]
-    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub flags: Vec<Flag>,
 
     /// Attachment data.
