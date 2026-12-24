@@ -1,0 +1,30 @@
+use bugbite::traits::RequestSend;
+use bugbite_python_macros::sync_methods;
+use pyo3::prelude::*;
+use pyo3_async_runtimes::tokio::future_into_py;
+
+use crate::args::OneOrMany;
+use crate::service::bugzilla::objects::Attachment;
+
+#[sync_methods(super::AttachmentClientSync)]
+#[pymethods]
+impl super::AttachmentClient {
+    /// Retrieve attachments for one or more IDs.
+    ///
+    /// Args:
+    ///     ids (int | Iterable[int]): ID(s) of attachments to retrieve.
+    ///
+    /// Returns:
+    ///     list[Attachment]: List of attachments corresponding to each requested ID.
+    fn get<'py>(&self, py: Python<'py>, ids: OneOrMany<u64>) -> PyResult<Bound<'py, PyAny>> {
+        let request = self.0.attachment().get(ids);
+
+        future_into_py(py, async move {
+            let attachments = request.send().await?;
+            Ok(attachments
+                .into_iter()
+                .map(Into::into)
+                .collect::<Vec<Attachment>>())
+        })
+    }
+}

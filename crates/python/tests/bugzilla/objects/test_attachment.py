@@ -1,0 +1,62 @@
+"""Tests for the Attachment class and its methods."""
+
+import base64
+from datetime import datetime
+
+
+async def test_eq(server, client, testdata):
+    server.respond_every(
+        200, testdata / "bugzilla/attachment/get/single-plain-text.json"
+    )
+    (attachment1,) = await client.attachment.get(123)
+    (attachment2,) = await client.attachment.get(123)
+    assert attachment1 is not attachment2
+    assert attachment1 == attachment2
+
+
+async def test_attrs(server, client, testdata):
+    server.respond_one(200, testdata / "bugzilla/attachment/get/single-plain-text.json")
+    (attachment,) = await client.attachment.get(123)
+    attrs = attachment.to_dict()
+    assert attrs == {
+        "id": 123,
+        "bug_id": 321,
+        "file_name": "test.txt",
+        "summary": "test.txt",
+        "size": 8,
+        "creator": "person",
+        "content_type": "text/plain",
+        "is_private": False,
+        "is_obsolete": False,
+        "is_patch": False,
+        "created": "2024-02-19T08:35:02Z",
+        "updated": "2024-02-19T08:35:02Z",
+        "flags": [],
+        "data": "YnVnYml0ZQo=",
+    }
+
+    assert not attachment.is_empty
+    assert not attachment.is_deleted
+
+    # attr methods
+    for field, value in attrs.items():
+        attr = getattr(attachment, field)
+        if isinstance(attr, datetime):
+            assert attr == datetime.fromisoformat(value)
+        elif isinstance(attr, bytes):
+            assert attr == base64.b64decode(value)
+        else:
+            assert attr == value
+
+    # from dict
+    new_attachment = attachment.from_dict(attrs)
+    assert new_attachment == attachment
+
+    # from kwargs
+    new_attachment = attachment.from_dict(**attrs)
+    assert new_attachment == attachment
+
+    # from dict base and kwargs overrides
+    assert new_attachment.id == 123
+    new_attachment = attachment.from_dict(attrs, id=2)
+    assert new_attachment.id == 2

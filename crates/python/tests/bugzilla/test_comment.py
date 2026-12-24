@@ -22,14 +22,14 @@ async def test_nonexistent_bug(server, client, testdata):
     server.respond_one(404, testdata / "bugzilla/errors/nonexistent-bug.json")
 
     with pytest.raises(BugbiteError, match="Bug #1 does not exist"):
-        await client.comment.get(1)
+        await client.comment.get_item(1)
 
 
 async def test_nonexistent_comment(server, client, testdata):
     server.respond_one(400, testdata / "bugzilla/errors/nonexistent-comment.json")
 
     with pytest.raises(BugbiteError, match="1 is not a valid comment id."):
-        await client.comment.get_item(1)
+        await client.comment.get(1)
 
 
 async def test_get(server, client, testdata):

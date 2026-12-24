@@ -41,7 +41,7 @@ impl Attachment {
         &self.0.summary
     }
 
-    /// Size of the attachment payload in bytes.
+    /// Size of the attachment data in bytes.
     #[getter]
     fn size(&self) -> u64 {
         self.0.size.as_u64()
@@ -107,11 +107,13 @@ impl Attachment {
     }
 
     /// Return `True` if the attachment has no data loaded.
+    #[getter]
     fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 
     /// Return `True` if the attachment has been deleted.
+    #[getter]
     fn is_deleted(&self) -> bool {
         self.0.is_deleted()
     }

@@ -1,3 +1,4 @@
+pub(crate) mod attachment;
 pub(crate) mod comment;
 pub(crate) mod create;
 pub(crate) mod get;
