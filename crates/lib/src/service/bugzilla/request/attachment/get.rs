@@ -16,6 +16,9 @@ pub struct Request {
 
     /// Include attachment data.
     pub data: bool,
+
+    /// Include deleted attachments (raise errors by default).
+    pub deleted: bool,
 }
 
 impl Request {
@@ -28,6 +31,7 @@ impl Request {
             service,
             ids: ids.into_iter().collect(),
             data: true,
+            deleted: false,
         }
     }
 
@@ -62,6 +66,12 @@ impl Request {
         self.data = fetch;
         self
     }
+
+    /// Include deleted attachments.
+    pub fn deleted(mut self, value: bool) -> Self {
+        self.deleted = value;
+        self
+    }
 }
 
 /// Bugzilla REST API response to an attachment get request.
@@ -90,7 +100,7 @@ impl RequestSend for Request {
             };
 
             // bugzilla doesn't return errors for deleted attachments
-            if self.data && attachment.is_deleted() {
+            if self.data && !self.deleted && attachment.is_deleted() {
                 return Err(Error::InvalidValue(format!("deleted attachment: {id}")));
             }
 
@@ -138,6 +148,17 @@ mod tests {
         let err = service.attachment().get([21]).send().await.unwrap_err();
         assert_matches!(err, Error::InvalidValue(_));
         assert_err_re!(err, "deleted attachment: 21");
+
+        // deleted but allowed
+        let attachment = &service
+            .attachment()
+            .get([21])
+            .deleted(true)
+            .send()
+            .await
+            .unwrap()[0];
+        assert!(attachment.is_deleted());
+        assert!(attachment.is_obsolete);
 
         server.reset().await;
 

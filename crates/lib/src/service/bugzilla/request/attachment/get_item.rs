@@ -17,6 +17,9 @@ pub struct Request {
     /// Include attachment data.
     pub data: bool,
 
+    /// Include deleted attachments (skipped by default).
+    pub deleted: bool,
+
     /// Include obsolete attachments (skipped by default).
     pub obsolete: bool,
 }
@@ -32,6 +35,7 @@ impl Request {
             service,
             ids: ids.into_iter().map(|s| s.to_string()).collect(),
             data: true,
+            deleted: false,
             obsolete: false,
         }
     }
@@ -63,14 +67,20 @@ impl Request {
     }
 
     /// Include attachment data.
-    pub fn data(mut self, status: bool) -> Self {
-        self.data = status;
+    pub fn data(mut self, value: bool) -> Self {
+        self.data = value;
         self
     }
 
-    /// Filter obsolete attachments.
-    pub fn obsolete(mut self, status: bool) -> Self {
-        self.obsolete = status;
+    /// Include deleted attachments.
+    pub fn deleted(mut self, value: bool) -> Self {
+        self.deleted = value;
+        self
+    }
+
+    /// Include obsolete attachments.
+    pub fn obsolete(mut self, value: bool) -> Self {
+        self.obsolete = value;
         self
     }
 }
@@ -98,8 +108,8 @@ impl RequestSend for Request {
         let mut attachments = vec![];
         for (_, mut bug_attachments) in data.bugs {
             bug_attachments.retain(|x| {
-                // skip deleted attachments when retrieving data
-                (!self.data || !x.is_deleted()) &&
+                // conditionally skip deleted attachments
+                (!self.data || (self.deleted || !x.is_deleted())) &&
                 // conditionally skip obsolete attachments
                 (self.obsolete || !x.is_obsolete)
             });
@@ -167,5 +177,33 @@ mod tests {
             .await
             .unwrap();
         assert!(attachments.iter().all(|x| x.is_empty()));
+
+        server.reset().await;
+
+        // bug with obsolete and deleted attachments
+        server
+            .respond(200, path.join("attachment/get/bug-obsolete-deleted.json"))
+            .await;
+        let attachments = &service.attachment().get_item([1]).send().await.unwrap()[0];
+        assert_eq!(attachments.len(), 1);
+        let attachments = &service
+            .attachment()
+            .get_item([1])
+            .obsolete(true)
+            .send()
+            .await
+            .unwrap()[0];
+        assert_eq!(attachments.len(), 2);
+        let attachments = &service
+            .attachment()
+            .get_item([1])
+            .deleted(true)
+            .obsolete(true)
+            .send()
+            .await
+            .unwrap()[0];
+        assert_eq!(attachments.len(), 3);
+
+        server.reset().await;
     }
 }
