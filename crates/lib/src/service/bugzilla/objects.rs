@@ -11,14 +11,14 @@ use jiff::{Timestamp, civil::Date};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
 use serde_with::{
-    BoolFromInt, DefaultOnError, DefaultOnNull, DeserializeFromStr, SerializeDisplay,
+    BoolFromInt, DefaultOnError, DefaultOnNull, DeserializeFromStr, FromInto, SerializeDisplay,
     base64::Base64, serde_as, skip_serializing_none,
 };
 use strum::{Display, EnumString};
 
 use crate::Error;
 use crate::objects::stringify;
-use crate::serde::{byte_object, non_empty_str};
+use crate::serde::non_empty_str;
 use crate::service::bugzilla::{BugField, FilterField, GroupField, UNSET_VALUES};
 use crate::traits::RenderSearch;
 
@@ -39,7 +39,7 @@ pub struct Attachment {
     pub summary: String,
 
     /// Size of the attachment in bytes.
-    #[serde(deserialize_with = "byte_object")]
+    #[serde_as(as = "FromInto<u64>")]
     pub size: Byte,
 
     /// Login identifier of the attachment's creator.
