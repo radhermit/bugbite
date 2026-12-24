@@ -13,11 +13,20 @@ impl super::AttachmentClient {
     ///
     /// Args:
     ///     ids (int | Iterable[int]): ID(s) of attachments to retrieve.
+    ///     data (bool, optional): Include attachment data.
+    ///     deleted (bool, optional): Include deleted attachments.
     ///
     /// Returns:
     ///     list[Attachment]: List of attachments corresponding to each requested ID.
-    fn get<'py>(&self, py: Python<'py>, ids: OneOrMany<u64>) -> PyResult<Bound<'py, PyAny>> {
-        let request = self.0.attachment().get(ids);
+    #[pyo3(signature = (ids, *, data=true, deleted=false))]
+    fn get<'py>(
+        &self,
+        py: Python<'py>,
+        ids: OneOrMany<u64>,
+        data: bool,
+        deleted: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let request = self.0.attachment().get(ids).data(data).deleted(deleted);
 
         future_into_py(py, async move {
             let attachments = request.send().await?;

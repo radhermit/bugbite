@@ -13,15 +13,28 @@ impl super::AttachmentClient {
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) whose attachments to retrieve.
+    ///     data (bool, optional): Include attachment data.
+    ///     deleted (bool, optional): Include deleted attachments.
+    ///     obsolete (bool, optional): Include obsolete attachments.
     ///
     /// Returns:
     ///     list[list[Attachment]]: Lists of attachments corresponding to each requested bug.
+    #[pyo3(signature = (ids, *, data=true, deleted=false, obsolete=false))]
     fn get_item<'py>(
         &self,
         py: Python<'py>,
         ids: OneOrMany<ItemId>,
+        data: bool,
+        deleted: bool,
+        obsolete: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let request = self.0.attachment().get_item(ids);
+        let request = self
+            .0
+            .attachment()
+            .get_item(ids)
+            .data(data)
+            .deleted(deleted)
+            .obsolete(obsolete);
 
         future_into_py(py, async move {
             let attachments = request.send().await?;

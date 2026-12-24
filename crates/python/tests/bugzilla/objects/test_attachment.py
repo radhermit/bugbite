@@ -20,7 +20,9 @@ async def test_eq_and_hash(server, client, testdata):
 
 
 async def test_attrs(server, client, testdata):
-    server.respond_one(200, testdata / "bugzilla/attachment/get/single-plain-text.json")
+    server.respond_every(
+        200, testdata / "bugzilla/attachment/get/single-plain-text.json"
+    )
     (attachment,) = await client.attachment.get(123)
     attrs = attachment.to_dict()
     assert attrs == {
@@ -72,13 +74,19 @@ async def test_attrs(server, client, testdata):
 
 async def test_is_deleted(server, client, testdata):
     server.respond_every(200, testdata / "bugzilla/attachment/get/deleted.json")
+
+    # deleted attachment raise errors by default
     with pytest.raises(BugbiteError, match="deleted attachment: 21"):
         await client.attachment.get(21)
 
+    # allow them to be returned
+    (attachment,) = await client.attachment.get(21, deleted=True)
+    assert attachment.is_deleted
+
 
 async def test_is_empty(server, client, testdata):
-    server.respond_every(
+    server.respond_one(
         200, testdata / "bugzilla/attachment/get/single-without-data.json"
     )
-    (attachment,) = await client.attachment.get(123)
+    (attachment,) = await client.attachment.get(123, data=False)
     assert attachment.is_empty
