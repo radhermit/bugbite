@@ -10,8 +10,8 @@ use pythonize::pythonize;
 
 use crate::types::{FrozenSet, Timestamp};
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
+#[derive(Debug, PartialEq, Eq, Hash, Display, DictSerde)]
 #[display("{}: {} ({})", _0.id, _0.file_name, _0.summary)]
 pub(crate) struct Attachment(native::Attachment);
 
@@ -101,11 +101,6 @@ impl Attachment {
         self.0.data.clone()
     }
 
-    /// Support `bytes(attachment)` in Python.
-    fn __bytes__(&self) -> Bytes {
-        self.0.data.clone()
-    }
-
     /// Return `True` if the attachment has no data loaded.
     #[getter]
     fn is_empty(&self) -> bool {
@@ -116,6 +111,19 @@ impl Attachment {
     #[getter]
     fn is_deleted(&self) -> bool {
         self.0.is_deleted()
+    }
+
+    fn __bytes__(&self) -> Bytes {
+        self.0.data.clone()
+    }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        let inner = &slf.borrow().0;
+        let ptr = slf.as_ptr();
+        format!(
+            "<Attachment {} {:?} at {:p}>",
+            inner.id, inner.file_name, ptr
+        )
     }
 }
 

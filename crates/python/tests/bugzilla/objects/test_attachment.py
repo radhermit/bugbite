@@ -4,7 +4,7 @@ import base64
 from datetime import datetime
 
 
-async def test_eq(server, client, testdata):
+async def test_eq_and_hash(server, client, testdata):
     server.respond_every(
         200, testdata / "bugzilla/attachment/get/single-plain-text.json"
     )
@@ -12,6 +12,8 @@ async def test_eq(server, client, testdata):
     (attachment2,) = await client.attachment.get(123)
     assert attachment1 is not attachment2
     assert attachment1 == attachment2
+    assert hash(attachment1) == hash(attachment2)
+    assert len({attachment1, attachment2}) == 1
 
 
 async def test_attrs(server, client, testdata):
@@ -37,6 +39,9 @@ async def test_attrs(server, client, testdata):
 
     assert not attachment.is_empty
     assert not attachment.is_deleted
+    assert bytes(attachment) == attachment.data
+    assert repr(attachment) == f'<Attachment 123 "test.txt" at {id(attachment):#x}>'
+    assert str(attachment) == "123: test.txt (test.txt)"
 
     # attr methods
     for field, value in attrs.items():
