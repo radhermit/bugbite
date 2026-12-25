@@ -58,19 +58,6 @@ async def test_attrs(server, client, testdata):
         else:
             assert attr == value
 
-    # from dict
-    new_attachment = attachment.from_dict(attrs)
-    assert new_attachment == attachment
-
-    # from kwargs
-    new_attachment = attachment.from_dict(**attrs)
-    assert new_attachment == attachment
-
-    # from dict base and kwargs overrides
-    assert new_attachment.id == 123
-    new_attachment = attachment.from_dict(attrs, id=2)
-    assert new_attachment.id == 2
-
 
 async def test_is_deleted(server, client, testdata):
     server.respond_every(200, testdata / "bugzilla/attachment/get/deleted.json")

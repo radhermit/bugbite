@@ -3,8 +3,6 @@
 from datetime import datetime
 from textwrap import dedent
 
-from bugbite.bugzilla import Comment
-
 
 async def test_eq(server, client, testdata):
     server.respond_every(200, testdata / "bugzilla/comment/get/single.json")
@@ -48,16 +46,3 @@ async def test_attrs(server, client, testdata, monkeypatch):
             assert attr == datetime.fromisoformat(value)
         else:
             assert attr == value
-
-    # from dict
-    new_comment = Comment.from_dict(attrs)
-    assert new_comment == comment
-
-    # from kwargs
-    new_comment = Comment.from_dict(**attrs)
-    assert new_comment == comment
-
-    # from dict base and kwargs overrides
-    assert new_comment.id == 123
-    new_comment = Comment.from_dict(attrs, id=2)
-    assert new_comment.id == 2

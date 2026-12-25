@@ -2,8 +2,6 @@
 
 from datetime import datetime
 
-from bugbite.redmine import Issue
-
 
 async def test_eq(server, client, testdata):
     server.respond_every(200, testdata / "redmine/get/single.json")
@@ -43,19 +41,6 @@ async def test_attrs(server, client, testdata):
             assert attr == datetime.fromisoformat(value)
         else:
             assert attr == value
-
-    # from dict
-    new_issue = Issue.from_dict(attrs)
-    assert new_issue == issue
-
-    # from kwargs
-    new_issue = Issue.from_dict(**attrs)
-    assert new_issue == issue
-
-    # from dict base and kwargs overrides
-    assert new_issue.id == 1
-    new_issue = Issue.from_dict(attrs, id=2)
-    assert new_issue.id == 2
 
 
 async def test_comments(server, client, testdata):

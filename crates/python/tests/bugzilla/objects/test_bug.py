@@ -3,8 +3,6 @@
 from datetime import datetime
 from textwrap import dedent
 
-from bugbite.bugzilla import Bug, Flag
-
 
 async def test_eq(server, client, testdata):
     server.respond_every(200, testdata / "bugzilla/get/single-bug.json")
@@ -114,19 +112,6 @@ async def test_attrs(server, client, testdata):
         elif isinstance(attr, datetime):
             assert attr == datetime.fromisoformat(value)
         elif field == "flags":
-            assert attr == [Flag.from_dict(x) for x in value]
+            assert [f.to_dict() for f in attr] == value
         else:
             assert attr == value
-
-    # from dict
-    new_bug = Bug.from_dict(attrs)
-    assert new_bug == bug
-
-    # from kwargs
-    new_bug = Bug.from_dict(**attrs)
-    assert new_bug == bug
-
-    # from dict base and kwargs overrides
-    assert new_bug.id == 1
-    new_bug = Bug.from_dict(attrs, id=2)
-    assert new_bug.id == 2

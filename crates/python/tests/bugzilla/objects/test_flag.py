@@ -2,8 +2,6 @@
 
 from datetime import datetime
 
-from bugbite.bugzilla import Flag
-
 
 async def test_eq(server, client, testdata):
     server.respond_every(200, testdata / "bugzilla/get/all-fields.json")
@@ -39,16 +37,3 @@ async def test_attrs(server, client, testdata):
             assert attr == datetime.fromisoformat(value)
         else:
             assert attr == value
-
-    # from dict
-    new_flag = Flag.from_dict(attrs)
-    assert new_flag == flag
-
-    # from kwargs
-    new_flag = Flag.from_dict(**attrs)
-    assert new_flag == flag
-
-    # from dict base and kwargs overrides
-    assert new_flag.name == "flag1"
-    new_flag = Flag.from_dict(attrs, name="flag2")
-    assert new_flag.name == "flag2"
