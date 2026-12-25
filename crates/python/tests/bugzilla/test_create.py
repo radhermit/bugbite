@@ -39,9 +39,80 @@ async def test_unexpected_kwargs(server, client):
         await client.create(kwargs="")
 
 
-async def test_create(server, client, testdata):
-    kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
+async def test_create_required_fields(server, client, testdata):
+    """Verify creating a bug specifying only the required fields."""
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
+    kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
+    id = await client.create(**kwargs)
+    assert id == 123
+
+
+async def test_create_all_fields_many(server, client, testdata):
+    """Verify creating a bug specifying all fields using multiple values where optional."""
+    server.respond_one(200, testdata / "bugzilla/create/creation.json")
+    kwargs = {
+        "alias": ["alias1", "alias2"],
+        "assignee": "assignee",
+        "blocks": ["1", 2],
+        "cc": ["person1", "person2"],
+        "component": "TestComponent",
+        "depends": ["3", 4],
+        "description": "description",
+        "flags": ["flag1+", "flag2-"],
+        "groups": ["group1", "group2"],
+        "keywords": ["kw1", "kw2"],
+        "os": "os",
+        "platform": "platform",
+        "priority": "high",
+        "product": "TestProduct",
+        "qa": "qa",
+        "resolution": "CONFIRMED",
+        "see_also": ["https://url1.com", "https://url2.com"],
+        "severity": "severe",
+        "status": "OPEN",
+        "summary": "summary",
+        "target": "1.0",
+        "url": "https://foo.bar",
+        "version": "0.9",
+        "whiteboard": "whiteboard",
+        "cf_field1": "value1",
+        "cf_field2": "value2",
+    }
+    id = await client.create(**kwargs)
+    assert id == 123
+
+
+async def test_create_all_fields_one(server, client, testdata):
+    """Verify creating a bug specifying all fields using single values where optional."""
+    server.respond_one(200, testdata / "bugzilla/create/creation.json")
+    kwargs = {
+        "alias": "alias1",
+        "assignee": "assignee",
+        "blocks": "1",
+        "cc": "person1",
+        "component": "TestComponent",
+        "depends": "3",
+        "description": "description",
+        "flags": "flag1+",
+        "groups": "group1",
+        "keywords": "kw1",
+        "os": "os",
+        "platform": "platform",
+        "priority": "high",
+        "product": "TestProduct",
+        "qa": "qa",
+        "resolution": "CONFIRMED",
+        "see_also": "https://url1.com",
+        "severity": "severe",
+        "status": "OPEN",
+        "summary": "summary",
+        "target": "1.0",
+        "url": "https://foo.bar",
+        "version": "0.9",
+        "whiteboard": "whiteboard",
+        "cf_field1": "value1",
+        "cf_field2": "value2",
+    }
     id = await client.create(**kwargs)
     assert id == 123
 
