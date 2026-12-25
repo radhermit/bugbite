@@ -437,7 +437,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the connection name for the service.
-            pub fn maybe_name(self, name: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_name<S: AsRef<str>>(self, name: Option<S>) -> Self {
                 match name {
                     Some(name) => self.name(name.as_ref()),
                     None => self,
@@ -465,7 +465,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the user for the service.
-            pub fn maybe_user(self, value: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_user<S: AsRef<str>>(self, value: Option<S>) -> Self {
                 match value {
                     Some(value) => self.user(value.as_ref()),
                     None => self,
@@ -479,7 +479,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the user's password for the service.
-            pub fn maybe_password(self, value: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_password<S: AsRef<str>>(self, value: Option<S>) -> Self {
                 match value {
                     Some(value) => self.password(value.as_ref()),
                     None => self,
@@ -493,7 +493,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the API key for the service.
-            pub fn maybe_key(self, value: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_key<S: AsRef<str>>(self, value: Option<S>) -> Self {
                 match value {
                     Some(value) => self.key(value.as_ref()),
                     None => self,
@@ -507,7 +507,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the shell command used to generate the API key for the service.
-            pub fn maybe_key_command(self, value: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_key_command<S: AsRef<str>>(self, value: Option<S>) -> Self {
                 match value {
                     Some(value) => self.key_command(value.as_ref()),
                     None => self,
@@ -521,7 +521,7 @@ macro_rules! impl_service_builder {
             }
 
             /// Conditionally set the shell command used to generate the user's password for the service.
-            pub fn maybe_password_command(self, value: Option<impl AsRef<str>>) -> Self {
+            pub fn maybe_password_command<S: AsRef<str>>(self, value: Option<S>) -> Self {
                 match value {
                     Some(value) => self.password_command(value.as_ref()),
                     None => self,
