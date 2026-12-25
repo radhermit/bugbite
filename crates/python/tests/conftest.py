@@ -1,5 +1,6 @@
 """Fixtures for generic clients and mock servers."""
 
+import json
 import os
 import random
 import re
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 from bugbite.config import Config
 from pytest_httpserver import HTTPServer
+from pytest_httpserver.hooks import Delay
 
 # TODO: dynamically create this list by exposing ServiceKind in bindings
 INTEGRATION_MARKERS = {
@@ -74,37 +76,98 @@ def test_config(testdata: Path) -> Config:
 
 
 class MockServer:
+    """Wrapper around :class:`pytest_httpserver.HTTPServer` for mocking API responses."""
+
     def __init__(self, httpserver: HTTPServer) -> None:
+        """Initialize the mock server wrapper.
+
+        Args:
+            httpserver: Underlying ``pytest_httpserver`` instance.
+        """
         self._httpserver = httpserver
 
     @property
     def url(self) -> str:
+        """Base URL of the running mock server."""
         return self._httpserver.url_for("/")
 
+    def reset(self) -> None:
+        """Clear all registered request handlers and request logs."""
+        self._httpserver.clear()
+
     def respond_every(
-        self, status: int, path_or_data: Path | str, target: str = ".*"
+        self,
+        status: int,
+        path_or_data: Path | str | dict | list,
+        target: str = ".*",
+        *,
+        method: str | None = None,
+        delay: float = 0,
     ) -> None:
-        """Respond to every request for a given target."""
-        self._respond(status, path_or_data, target, oneshot=False)
+        """Respond to every matching request for a given target.
+
+        Args:
+            status: HTTP status code to return.
+            path_or_data: Path to a fixture file, raw JSON string, or JSON-serializable
+                ``dict``/``list`` payload.
+            target: Regular expression pattern matched against the request path.
+            method: Optional HTTP method filter (e.g., ``"GET"``, ``"POST"``).
+            delay: Optional response delay in seconds.
+        """
+        self._respond(
+            status, path_or_data, target, method=method, oneshot=False, delay=delay
+        )
 
     def respond_one(
-        self, status: int, path_or_data: Path | str, target: str = ".*"
+        self,
+        status: int,
+        path_or_data: Path | str | dict | list,
+        target: str = ".*",
+        *,
+        method: str | None = None,
+        delay: float = 0,
     ) -> None:
-        """Respond to one request for a given target."""
-        self._respond(status, path_or_data, target, oneshot=True)
+        """Respond to a single matching request for a given target.
+
+        Args:
+            status: HTTP status code to return.
+            path_or_data: Path to a fixture file, raw JSON string, or JSON-serializable
+                ``dict``/``list`` payload.
+            target: Regular expression pattern matched against the request path.
+            method: Optional HTTP method filter (e.g., ``"GET"``, ``"POST"``).
+            delay: Optional response delay in seconds.
+        """
+        self._respond(
+            status, path_or_data, target, method=method, oneshot=True, delay=delay
+        )
 
     def _respond(
         self,
         status: int,
-        path_or_data: Path | str,
+        path_or_data: Path | str | dict | list,
         target: str = ".*",
         *,
+        method: str | None = None,
         oneshot: bool = True,
+        delay: float = 0,
     ) -> None:
-        """Register a permanent or oneshot response handler for a given target."""
-        payload = (
-            path_or_data.read_text() if isinstance(path_or_data, Path) else path_or_data
-        )
+        """Register a permanent or oneshot response handler for a given target.
+
+        Args:
+            status: HTTP status code to return.
+            path_or_data: Path to a fixture file, raw JSON string, or JSON-serializable
+                ``dict``/``list`` payload.
+            target: Regular expression pattern matched against the request path.
+            method: Optional HTTP method filter (e.g., ``"GET"``, ``"POST"``).
+            oneshot: If ``True``, handle only a single request; otherwise match repeatedly.
+            delay: Optional response delay in seconds.
+        """
+        if isinstance(path_or_data, Path):
+            payload = path_or_data.read_text()
+        elif isinstance(path_or_data, (dict, list)):
+            payload = json.dumps(path_or_data)
+        else:
+            payload = path_or_data
 
         expect = (
             self._httpserver.expect_oneshot_request
@@ -112,11 +175,14 @@ class MockServer:
             else self._httpserver.expect_request
         )
         pattern = re.compile(rf"^(?:{target})$")
-        expect(pattern).respond_with_data(
+        handler = expect(pattern, method=method) if method else expect(pattern)
+        handler.respond_with_data(
             payload,
             status=status,
             content_type="application/json",
         )
+        if delay:
+            handler.with_post_hook(Delay(delay))
 
 
 @pytest.fixture
