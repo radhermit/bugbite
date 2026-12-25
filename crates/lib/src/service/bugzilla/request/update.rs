@@ -91,7 +91,7 @@ pub struct Request {
 }
 
 /// Changes made to a field.
-#[derive(Deserialize, Debug, Eq, PartialEq, Hash, Clone)]
+#[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Hash, Clone)]
 pub struct FieldChange {
     #[serde(deserialize_with = "comma_space_separated")]
     pub added: Vec<String>,
@@ -113,7 +113,7 @@ impl fmt::Display for FieldChange {
 }
 
 /// Changes made to a bug.
-#[derive(Deserialize, Debug, Eq, PartialEq)]
+#[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Clone)]
 pub struct BugChange {
     pub id: u64,
     #[serde(rename = "last_change_time")]

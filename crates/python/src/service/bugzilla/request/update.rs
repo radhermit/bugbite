@@ -1,9 +1,9 @@
 use bugbite::service::bugzilla::update as native;
 use bugbite::traits::{Merge, RequestSend};
-use bugbite_python_macros::sync_methods;
+use bugbite_python_macros::{ToDict, sync_methods};
 use derive_more::Display;
 use indexmap::IndexMap;
-use jiff::{Timestamp, tz::TimeZone};
+use jiff::tz::TimeZone;
 use pyo3::prelude::*;
 use pyo3::types::{PyDateTime, PyDict, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
@@ -125,34 +125,25 @@ impl Merge<Params> for native::Parameters {
 }
 
 /// Summary of changes applied to a single bug during an update request.
-#[pyclass(module = "bugbite.bugzilla")]
-#[derive(Debug, Clone)]
-pub(crate) struct BugChange {
-    /// The unique numeric ID of the updated bug.
-    #[pyo3(get)]
-    pub id: u64,
-
-    /// Timestamp when the bug was updated (in UTC).
-    updated: Timestamp,
-
-    /// Text of the comment added during the update, if any.
-    #[pyo3(get)]
-    pub comment: Option<String>,
-
-    /// Mapping of modified field names to their corresponding `FieldChange` details.
-    #[pyo3(get)]
-    pub changes: IndexMap<String, FieldChange>,
-}
+#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[derive(Debug, Clone, PartialEq, Eq, Display, ToDict)]
+pub(crate) struct BugChange(native::BugChange);
 
 #[pymethods]
 impl BugChange {
+    /// The unique numeric ID of the updated bug.
+    #[getter]
+    fn id(&self) -> u64 {
+        self.0.id
+    }
+
     // TODO: migrate to native PyO3 jiff support once a jiff-1 feature is added
     /// The exact time that this update was done at, for the bug (in UTC).
     ///
     /// If no changes occured then this is the last time the bug was updated.
     #[getter]
     fn updated<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDateTime>> {
-        let dt = TimeZone::UTC.to_datetime(self.updated);
+        let dt = TimeZone::UTC.to_datetime(self.0.updated);
         let utc = PyTzInfo::utc(py)?;
         PyDateTime::new(
             py,
@@ -167,43 +158,44 @@ impl BugChange {
         )
     }
 
+    /// Text of the comment added during the update, if any.
+    #[getter]
+    fn comment(&self) -> Option<String> {
+        self.0.comment.clone()
+    }
+
+    /// Mapping of modified field names to their corresponding `FieldChange` details.
+    #[getter]
+    fn changes(&self) -> IndexMap<String, FieldChange> {
+        self.0
+            .changes
+            .iter()
+            .map(|(k, v)| (k.clone(), FieldChange(v.clone())))
+            .collect()
+    }
+
     fn __bool__(&self) -> bool {
-        self.comment.is_some() || !self.changes.is_empty()
+        self.0.comment.is_some() || !self.0.changes.is_empty()
     }
 
     fn __len__(&self) -> usize {
-        self.changes.len()
+        self.0.changes.len()
     }
 }
 
 impl From<native::BugChange> for BugChange {
     fn from(value: native::BugChange) -> Self {
-        Self {
-            id: value.id,
-            updated: value.updated,
-            comment: value.comment,
-            changes: value
-                .changes
-                .into_iter()
-                .map(|(k, v)| (k, FieldChange(v)))
-                .collect(),
-        }
+        Self(value)
     }
 }
 
 /// Represents the before-and-after values for a single modified Bugzilla field.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Display)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Display, ToDict)]
 pub(crate) struct FieldChange(native::FieldChange);
 
 #[pymethods]
 impl FieldChange {
-    #[new]
-    #[pyo3(signature = (added = vec![], removed = vec![]))]
-    fn new(added: Vec<String>, removed: Vec<String>) -> Self {
-        Self(native::FieldChange { added, removed })
-    }
-
     /// The values added to the field.
     #[getter]
     fn added(&self) -> Vec<String> {
