@@ -13,7 +13,7 @@ use crate::args::ExistsOrValues;
 use crate::objects::{Range, RangeOp, RangeOrValue};
 use crate::query::{Order, Query};
 use crate::service::redmine::Redmine;
-use crate::service::redmine::objects::Issue;
+use crate::service::redmine::objects::{Issue, IssueRaw};
 use crate::template::RequestTemplate;
 use crate::time::TimeSpanOrPoint;
 use crate::traits::{Api, InjectAuth, Merge, ParseResponse, RequestPagedStream};
@@ -55,7 +55,7 @@ impl Iterator for PagedIterator {
 
 #[derive(Deserialize, Debug)]
 struct Response {
-    issues: Vec<Issue>,
+    issues: Vec<IssueRaw>,
 }
 
 impl RequestPagedStream for Request {
@@ -99,7 +99,12 @@ impl RequestPagedStream for Request {
             .auth_optional(&self.service)?;
         let response = request.send().await?;
         let data: Response = self.service.parse_response(response).await?;
-        Ok(data.issues)
+        let fields = Default::default();
+        Ok(data
+            .issues
+            .into_iter()
+            .map(|x| x.collapse(&fields))
+            .collect())
     }
 }
 

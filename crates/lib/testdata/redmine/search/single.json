@@ -1,0 +1,44 @@
+{
+  "issues": [
+    {
+      "author": {
+        "id": 1,
+        "name": "Redmine Admin"
+      },
+      "closed_on": null,
+      "created_on": "2026-12-25T07:18:59Z",
+      "description": "Seeded issue for bugbite integration tests",
+      "done_ratio": 0,
+      "due_date": null,
+      "estimated_hours": null,
+      "id": 1,
+      "is_private": false,
+      "priority": {
+        "id": 2,
+        "name": "Normal"
+      },
+      "project": {
+        "id": 1,
+        "name": "Bugbite Test"
+      },
+      "spent_hours": 0.0,
+      "start_date": null,
+      "status": {
+        "id": 1,
+        "is_closed": false,
+        "name": "New"
+      },
+      "subject": "bugbite integration test issue",
+      "total_estimated_hours": null,
+      "total_spent_hours": 0.0,
+      "tracker": {
+        "id": 1,
+        "name": "Bug"
+      },
+      "updated_on": "2026-12-25T07:18:59Z"
+    }
+  ],
+  "limit": 100,
+  "offset": 0,
+  "total_count": 1
+}

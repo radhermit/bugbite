@@ -66,7 +66,7 @@ Rails.application.config.after_initialize do
           project: project,
           author: User.active.first,
           tracker: project.trackers.first,
-          subject: 'Default integration test issue',
+          subject: 'bugbite integration test issue',
           description: 'Seeded issue for bugbite integration tests'
         )
         $stderr.puts "====== TEST ISSUE CREATED ======"
