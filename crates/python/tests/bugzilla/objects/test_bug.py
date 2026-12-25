@@ -1,6 +1,7 @@
 """Tests for the Bug class and its methods."""
 
 from datetime import datetime
+from textwrap import dedent
 
 from bugbite.bugzilla import Bug
 
@@ -54,6 +55,39 @@ async def test_attrs(server, client, testdata):
             "https://github.com/radhermit/bugbite/issues/2",
         ],
     }
+
+    assert repr(bug) == f"<Bug 1 at {id(bug):#x}>"
+    assert str(bug) == dedent("""\
+        Summary      : new summary
+        Assignee     : assignee
+        QA           : qa@bugbite.bugbite
+        Creator      : person
+        Created      : 2024-03-13T14:02:53Z
+        Updated      : 2024-03-15T22:31:48Z
+        Status       : CONFIRMED
+        Resolution   : FIXED
+        Duplicate of : 3456
+        Whiteboard   : whiteboard
+        Component    : component
+        Version      : 1.0
+        Target       : 1.0
+        Product      : product
+        Platform     : All
+        OS           : Linux
+        Priority     : High
+        Severity     : normal
+        ID           : 1
+        Alias        : alias
+        Groups       : group1, group2
+        Keywords     : kw1, kw2
+        CC           : person1, person2
+        Blocks       : 1234
+        Depends on   : 2345
+        URL          : https://github.com/radhermit/bugbite
+        See also     :
+          https://github.com/radhermit/bugbite/issues/1
+          https://github.com/radhermit/bugbite/issues/2
+    """)
 
     # attr methods
     for field, value in attrs.items():

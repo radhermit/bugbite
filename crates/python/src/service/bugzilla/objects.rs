@@ -344,6 +344,10 @@ impl Bug {
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
         Ok(obj.cast_into()?)
     }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        format!("<Bug {} at {:p}>", slf.borrow().0.id, slf.as_ptr())
+    }
 }
 
 impl From<native::Bug> for Bug {
