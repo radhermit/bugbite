@@ -4,8 +4,9 @@ use bugbite_python_macros::{ToDict, sync_methods};
 use derive_more::Display;
 use indexmap::IndexMap;
 use jiff::tz::TimeZone;
+use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
-use pyo3::types::{PyDateTime, PyDict, PyTzInfo};
+use pyo3::types::{PyDateTime, PyDict, PyIterator, PyList, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemId, OneOrMany};
@@ -180,6 +181,32 @@ impl BugChange {
 
     fn __len__(&self) -> usize {
         self.0.changes.len()
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "<BugChange id={} changes={} comment={}>",
+            self.0.id,
+            self.0.changes.len(),
+            self.0.comment.is_some(),
+        )
+    }
+
+    fn __contains__(&self, key: &str) -> bool {
+        self.0.changes.contains_key(key)
+    }
+
+    fn __getitem__(&self, key: &str) -> PyResult<FieldChange> {
+        self.0
+            .changes
+            .get(key)
+            .cloned()
+            .map(FieldChange)
+            .ok_or_else(|| PyKeyError::new_err(key.to_string()))
+    }
+
+    fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {
+        PyList::new(py, self.0.changes.keys())?.try_iter()
     }
 }
 

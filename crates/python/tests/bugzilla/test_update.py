@@ -55,6 +55,10 @@ async def test_no_changes(server, client, testdata):
     assert change.updated == datetime.fromisoformat("2024-08-19T10:49:01Z")
     assert change.comment is None
     assert change.changes == {}
+    assert list(change) == []
+    assert "summary" not in change
+    with pytest.raises(KeyError):
+        _ = change["summary"]
 
 
 async def test_change(server, client, testdata):
@@ -66,15 +70,33 @@ async def test_change(server, client, testdata):
     assert change.id == 123
     assert change.updated == datetime.fromisoformat("2024-08-19T10:49:01Z")
     assert change.comment is None
+    expected = dedent("""
+        === Bug #123 ===
+        --- Updated fields ---
+        summary: old summary -> new summary
+    """).strip()
+    assert str(change) == expected
+    assert repr(change) == "<BugChange id=123 changes=1 comment=false>"
+
+    assert "summary" in change
+    assert "status" not in change
+    assert list(change) == ["summary"]
 
     changes = change.changes
-    assert changes == {
-        "summary": FieldChange(added=["new summary"], removed=["old summary"]),
+    assert list(changes.keys()) == ["summary"]
+
+    summary_change = change["summary"]
+    assert isinstance(summary_change, FieldChange)
+    assert summary_change == changes["summary"]
+    assert hash(summary_change) == hash(changes["summary"])
+    assert summary_change.added == ["new summary"]
+    assert summary_change.removed == ["old summary"]
+    assert summary_change.to_dict() == {
+        "added": ["new summary"],
+        "removed": ["old summary"],
     }
-    assert changes["summary"].added == ["new summary"]
-    assert changes["summary"].removed == ["old summary"]
     assert (
-        repr(changes["summary"])
+        repr(summary_change)
         == 'FieldChange(added=["new summary"], removed=["old summary"])'
     )
 
