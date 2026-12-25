@@ -14,7 +14,7 @@ async def test_eq(server, client, testdata):
     assert comment1 == comment2
 
 
-async def test_attrs(server, client, testdata):
+async def test_attrs(server, client, testdata, monkeypatch):
     server.respond_one(200, testdata / "bugzilla/comment/get/single.json")
     (comment,) = await client.comment.get(1)
     attrs = comment.to_dict()
@@ -30,12 +30,14 @@ async def test_attrs(server, client, testdata):
         "tags": [],
     }
 
-    assert repr(comment) == f"<Comment 123 #3 at {id(comment):#x}>"
-    assert str(comment) == dedent("""\
-        Comment #3 by user1@bugbite.test, 2010-04-21T21:28:20Z
-        -------------------------------------------------------------------------------
-        test
-    """)
+    with monkeypatch.context() as m:
+        m.setenv("COLUMNS", "50")
+        assert repr(comment) == f"<Comment 123 #3 at {id(comment):#x}>"
+        assert str(comment) == dedent("""\
+            Comment #3 by user1@bugbite.test, 2010-04-21T21:28:20Z
+            --------------------------------------------------
+            test
+        """)
 
     # attr methods
     for field, value in attrs.items():
