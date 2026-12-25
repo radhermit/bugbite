@@ -2,7 +2,7 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::Csv;
-use bugbite::output::COLUMNS;
+use bugbite::output::columns;
 use bugbite::query::Order;
 use bugbite::service::github::Github;
 use bugbite::service::github::search::{OrderField, Parameters};
@@ -55,13 +55,14 @@ impl Command {
         request.params.merge(self.params.into());
         let issues = request.send().await?;
         let mut count = 0;
+        let columns = columns();
 
         for issue in issues {
             count += 1;
             let line = issue.search_display();
-            if line.len() > *COLUMNS {
+            if line.len() > columns {
                 // truncate line to the terminal width of graphemes
-                let mut iter = UnicodeSegmentation::graphemes(line.as_str(), true).take(*COLUMNS);
+                let mut iter = UnicodeSegmentation::graphemes(line.as_str(), true).take(columns);
                 writeln!(f, "{}", iter.join(""))?;
             } else {
                 writeln!(f, "{line}")?;

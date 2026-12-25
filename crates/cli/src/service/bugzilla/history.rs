@@ -2,7 +2,7 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::MaybeStdinVec;
-use bugbite::output::{COLUMNS, Render};
+use bugbite::output::{Render, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::history::*;
 use bugbite::time::TimeSpanOrPoint;
@@ -54,7 +54,7 @@ impl Command {
         let mut data = ids.iter().zip(events).peekable();
 
         // text wrap width
-        let width = COLUMNS.min(90);
+        let width = columns().min(90);
 
         while let Some((id, events)) = data.next() {
             if !events.is_empty() {

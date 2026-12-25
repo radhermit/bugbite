@@ -181,6 +181,9 @@ where
     // avoid spawning a real browser or editor by default
     cmd.envs([("EDITOR", "true"), ("BROWSER", "true")]);
 
+    // use a default terminal width for tests
+    cmd.env("COLUMNS", "90");
+
     cmd
 }
 

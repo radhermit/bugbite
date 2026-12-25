@@ -12,15 +12,17 @@ use unicode_segmentation::UnicodeSegmentation;
 use crate::traits::RenderSearch;
 use crate::utils::is_terminal;
 
-pub static COLUMNS: LazyLock<usize> = LazyLock::new(|| {
-    let (cols, _rows) = terminal::size().unwrap_or((90, 24));
-    // use a static width when testing is enabled
-    if cfg!(feature = "test") {
-        90
-    } else {
-        cols.into()
-    }
-});
+/// Return the terminal width in columns.
+///
+/// Checks the `COLUMNS` environment variable first, falling back to the
+/// detected terminal size or 90 columns if unavailable.
+pub fn columns() -> usize {
+    std::env::var("COLUMNS")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .or_else(|| terminal::size().map(|(cols, _)| cols.into()).ok())
+        .unwrap_or(90)
+}
 
 // indentation for text-wrapping header field values
 pub(crate) static INDENT: LazyLock<String> = LazyLock::new(|| " ".repeat(15));
@@ -50,7 +52,7 @@ macro_rules! impl_render_display {
         impl std::fmt::Display for $type {
             fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
                 let mut buf = vec![];
-                Render::render(self, &mut buf, *COLUMNS).unwrap();
+                Render::render(self, &mut buf, columns()).unwrap();
                 let s = String::from_utf8(buf).unwrap();
                 s.fmt(f)
             }
@@ -62,7 +64,7 @@ pub(crate) use impl_render_display;
 /// Truncate a string to the requested width of graphemes.
 pub(crate) fn truncate(data: &str, width: usize) -> Cow<'_, str> {
     if data.len() > width {
-        let mut iter = UnicodeSegmentation::graphemes(data, true).take(*COLUMNS);
+        let mut iter = UnicodeSegmentation::graphemes(data, true).take(columns());
         Cow::Owned(iter.join(""))
     } else {
         Cow::Borrowed(data)
@@ -163,7 +165,7 @@ where
         } else {
             let line = item.render(fields);
             if !line.is_empty() {
-                let data = truncate(&line, *COLUMNS);
+                let data = truncate(&line, columns());
                 writeln!(f, "{data}")?;
             }
         }
@@ -183,8 +185,9 @@ where
     W: IsTerminal + Write + ?Sized,
 {
     // text wrap width
-    let width = if is_terminal!(f) && *COLUMNS <= 90 && *COLUMNS >= 50 {
-        *COLUMNS
+    let columns = columns();
+    let width = if is_terminal!(f) && (50..=90).contains(&columns) {
+        columns
     } else {
         90
     };

@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use anyhow::anyhow;
 use bugbite::args::MaybeStdinVec;
-use bugbite::output::{COLUMNS, Render};
+use bugbite::output::{Render, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::traits::RequestSend;
 use clap::Args;
@@ -36,7 +36,7 @@ impl Command {
     {
         let ids = self.ids.iter().flatten().collect::<Vec<_>>();
         // text wrap width
-        let width = COLUMNS.min(90);
+        let width = columns().min(90);
 
         if self.options.item_ids {
             let comments = service.comment().get_item(&ids).send().await?;
