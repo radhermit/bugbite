@@ -36,6 +36,12 @@ async def test_search(server, client, testdata):
     assert bugs[0].id == 1
 
 
+async def test_custom_fields(server, client, testdata):
+    """Verify parsing custom field search arguments."""
+    server.respond_every(200, testdata / "bugzilla/search/single.json")
+    client.search(cf_field1=None, cf_field2="value", cf_field3=["v1", "v2"])
+
+
 @pytest.mark.parametrize("name", ["", ".", ".."])
 async def test_invalid_template_name(client, name):
     """Verify invalid template names raise BugbiteError."""
