@@ -9,12 +9,22 @@ mod service;
 mod stream;
 mod sync;
 
-/// Derive `from_dict(data)` and `to_dict()` `#[pymethods]` for a newtype wrapper
-/// whose inner type implements `serde::Serialize` and `serde::de::DeserializeOwned`.
-#[proc_macro_derive(DictSerde)]
-pub fn derive_dict_serde(input: TokenStream) -> TokenStream {
+/// Derive `from_dict(data)` `#[pymethods]` for a newtype wrapper
+/// whose inner type implements `serde::de::DeserializeOwned`.
+#[proc_macro_derive(FromDict)]
+pub fn derive_from_dict(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
-    dict::expand(input)
+    dict::expand_from_dict(input)
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Derive `to_dict()` `#[pymethods]` for a newtype wrapper
+/// whose inner type implements `serde::Serialize`.
+#[proc_macro_derive(ToDict)]
+pub fn derive_to_dict(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    dict::expand_to_dict(input)
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }

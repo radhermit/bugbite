@@ -1,5 +1,5 @@
 use bugbite::service::redmine as native;
-use bugbite_python_macros::DictSerde;
+use bugbite_python_macros::{FromDict, ToDict};
 use derive_more::Display;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -10,7 +10,7 @@ use crate::types::Timestamp;
 
 /// Redmine issue record containing metadata, comments, and custom fields.
 #[pyclass(module = "bugbite.redmine", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[derive(Debug, PartialEq, Eq, Display, FromDict, ToDict)]
 pub(crate) struct Issue(native::Issue);
 
 #[pymethods]

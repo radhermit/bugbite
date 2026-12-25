@@ -1,5 +1,5 @@
 use bugbite::service::bugzilla as native;
-use bugbite_python_macros::DictSerde;
+use bugbite_python_macros::{FromDict, ToDict};
 use bytes::Bytes;
 use derive_more::Display;
 use indexmap::IndexSet;
@@ -11,7 +11,7 @@ use pythonize::pythonize;
 use crate::types::{FrozenSet, Timestamp};
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
-#[derive(Debug, PartialEq, Eq, Hash, Display, DictSerde)]
+#[derive(Debug, PartialEq, Eq, Hash, Display, FromDict, ToDict)]
 #[display("{}: {} ({})", _0.id, _0.file_name, _0.summary)]
 pub(crate) struct Attachment(native::Attachment);
 
@@ -134,7 +134,7 @@ impl From<native::Attachment> for Attachment {
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[derive(Debug, PartialEq, Eq, Display, FromDict, ToDict)]
 pub(crate) struct Bug(native::Bug);
 
 #[pymethods]
@@ -357,7 +357,7 @@ impl From<native::Bug> for Bug {
 }
 
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[derive(Debug, PartialEq, Eq, Display, FromDict, ToDict)]
 pub(crate) struct Comment(native::Comment);
 
 #[pymethods]
@@ -503,7 +503,7 @@ impl From<native::Change> for Change {
 
 /// Flag metadata attached to a Bugzilla bug or attachment.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
-#[derive(Debug, PartialEq, Eq, Display, DictSerde)]
+#[derive(Debug, PartialEq, Eq, Display, FromDict, ToDict)]
 pub(crate) struct Flag(native::Flag);
 
 #[pymethods]

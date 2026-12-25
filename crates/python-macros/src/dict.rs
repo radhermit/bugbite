@@ -1,21 +1,29 @@
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Data, DeriveInput, Fields};
+use syn::{Data, DeriveInput, Fields, Ident, Type};
 
 use crate::macros::bail;
 
-/// Generate `from_dict` and `to_dict` `#[pymethods]` for a newtype struct wrapping
-/// a `serde`-compatible inner type.
-pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
+/// Extract the struct identifier and single unnamed field type from a tuple newtype derive input.
+fn extract_newtype<'a>(
+    input: &'a DeriveInput,
+    macro_name: &str,
+) -> syn::Result<(&'a Ident, &'a Type)> {
     let ident = &input.ident;
-
     let inner_ty = match &input.data {
         Data::Struct(data) => match &data.fields {
             Fields::Unnamed(fields) if fields.unnamed.len() == 1 => &fields.unnamed[0].ty,
-            _ => bail!(&input, "expected single-field tuple struct"),
+            _ => bail!(input, "expected single-field tuple struct"),
         },
-        _ => bail!(&input, "DictSerde can only be derived for structs"),
+        _ => bail!(input, "{macro_name} can only be derived for structs"),
     };
+    Ok((ident, inner_ty))
+}
+
+/// Generate `from_dict` `#[pymethods]` for a newtype struct wrapping
+/// a `serde::de::DeserializeOwned` inner type.
+pub(crate) fn expand_from_dict(input: DeriveInput) -> syn::Result<TokenStream> {
+    let (ident, inner_ty) = extract_newtype(&input, "FromDict")?;
 
     Ok(quote! {
         #[::pyo3::pymethods]
@@ -45,7 +53,18 @@ pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
 
                 Ok(Self(inner))
             }
+        }
+    })
+}
 
+/// Generate `to_dict` `#[pymethods]` for a newtype struct wrapping
+/// a `serde::Serialize` inner type.
+pub(crate) fn expand_to_dict(input: DeriveInput) -> syn::Result<TokenStream> {
+    let (ident, _) = extract_newtype(&input, "ToDict")?;
+
+    Ok(quote! {
+        #[::pyo3::pymethods]
+        impl #ident {
             /// Return a dictionary representation of the object's attributes.
             fn to_dict<'py>(
                 &self,

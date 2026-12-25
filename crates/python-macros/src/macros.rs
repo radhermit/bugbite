@@ -9,11 +9,14 @@
 /// bail!(&ident, "unsupported attribute `{}`", ident);
 /// ```
 macro_rules! bail {
+    ($span:expr, $fmt:literal $(,)?) => {
+        return Err(syn::Error::new_spanned($span, format!($fmt)))
+    };
+    ($span:expr, $fmt:literal, $($arg:tt)+) => {
+        return Err(syn::Error::new_spanned($span, format!($fmt, $($arg)+)))
+    };
     ($span:expr, $msg:expr $(,)?) => {
         return Err(syn::Error::new_spanned($span, $msg))
-    };
-    ($span:expr, $fmt:expr, $($arg:tt)+) => {
-        return Err(syn::Error::new_spanned($span, format!($fmt, $($arg)+)))
     };
 }
 pub(crate) use bail;
