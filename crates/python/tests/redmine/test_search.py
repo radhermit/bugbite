@@ -1,0 +1,69 @@
+"""Tests for the Redmine client search method."""
+
+import re
+from textwrap import dedent
+
+import pytest
+from bugbite import BugbiteError
+
+
+async def test_positional_args(client):
+    """Verify positional arguments are rejected."""
+    with pytest.raises(TypeError):
+        await client.search(1)
+
+
+async def test_unexpected_kwargs(client):
+    """Verify unknown keyword arguments raise TypeError."""
+    with pytest.raises(
+        TypeError, match=re.escape("unexpected keyword argument(s): kwargs")
+    ):
+        await client.search(kwargs="")
+
+
+async def test_empty(server, client, testdata):
+    """Verify an empty search response yields an empty list."""
+    server.respond_one(200, testdata / "redmine/search/nonexistent.json")
+    issues = [issue async for issue in client.search(id=1)]
+    assert issues == []
+
+
+async def test_search(server, client, testdata):
+    """Verify asynchronous search streaming yields matching Issue objects."""
+    server.respond_one(200, testdata / "redmine/search/single.json")
+    issues = [issue async for issue in client.search(id=1, subject="bugbite")]
+    assert len(issues) == 1
+    assert issues[0].id == 1
+
+
+@pytest.mark.parametrize("name", ["", ".", ".."])
+async def test_invalid_template_name(client, name):
+    """Verify invalid template names raise BugbiteError."""
+    with pytest.raises(BugbiteError):
+        client.search(subject="bugbite", save_template=name)
+
+
+async def test_templates(server, client, tmp_path):
+    """Verify saving, loading, and overriding search parameters via TOML templates."""
+    base_path = tmp_path / "base.toml"
+    merged_path = tmp_path / "merged.toml"
+
+    # Save initial template to path
+    client.search(id=1, subject="bugbite", save_template=base_path)
+    expected = dedent("""
+        ids = ["1"]
+        subject = ["bugbite"]
+    """).strip()
+    assert expected == base_path.read_text().strip()
+
+    # Load saved template, extend/override parameters, and save merged template
+    client.search(
+        load_template=base_path,
+        subject="test",
+        save_template=merged_path,
+    )
+    expected = dedent("""
+        ids = ["1"]
+        subject = ["test"]
+    """).strip()
+    assert expected == merged_path.read_text().strip()
