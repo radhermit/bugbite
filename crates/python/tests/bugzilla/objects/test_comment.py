@@ -1,6 +1,7 @@
 """Tests for the Comment class and its methods."""
 
 from datetime import datetime
+from textwrap import dedent
 
 from bugbite.bugzilla import Comment
 
@@ -28,6 +29,13 @@ async def test_attrs(server, client, testdata):
         "is_private": False,
         "tags": [],
     }
+
+    assert repr(comment) == f"<Comment 123 #3 at {id(comment):#x}>"
+    assert str(comment) == dedent("""\
+        Comment #3 by user1@bugbite.test, 2010-04-21T21:28:20Z
+        -------------------------------------------------------------------------------
+        test
+    """)
 
     # attr methods
     for field, value in attrs.items():

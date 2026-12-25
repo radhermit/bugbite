@@ -415,6 +415,16 @@ impl Comment {
     fn tags(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.tags)
     }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        let inner = &slf.borrow().0;
+        format!(
+            "<Comment {} #{} at {:p}>",
+            inner.id,
+            inner.count,
+            slf.as_ptr()
+        )
+    }
 }
 
 impl From<native::Comment> for Comment {
