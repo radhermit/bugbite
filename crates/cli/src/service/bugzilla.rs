@@ -39,7 +39,7 @@ impl Command {
     {
         let service = Bugzilla::config_builder(config, self.service.connection.as_deref())?
             .client(self.client.into())
-            .from_env()?
+            .from_env()
             .build()?;
         debug!("Service: {service}");
         self.cmd.run(&service, f).await

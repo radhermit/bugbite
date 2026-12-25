@@ -81,7 +81,7 @@ impl Redmine {
         Ok(Self(
             native::Redmine::builder(base)?
                 .maybe_name(name)
-                .from_env()?
+                .from_env()
                 .build()?,
         ))
     }

@@ -97,7 +97,7 @@ impl Bugzilla {
         Ok(Self(
             native::Bugzilla::builder(base)?
                 .maybe_name(name)
-                .from_env()?
+                .from_env()
                 .build()?,
         ))
     }

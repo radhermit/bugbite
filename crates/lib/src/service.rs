@@ -335,24 +335,24 @@ impl Authentication {
     }
 
     /// Load authentication fields from `<PREFIX>_*` environment variables.
-    fn from_env(prefix: &str) -> crate::Result<Self> {
-        Ok(config::Config::builder()
+    fn from_env(prefix: &str) -> Self {
+        config::Config::builder()
             .add_source(config::Environment::with_prefix(prefix).ignore_empty(true))
-            .build()?
-            .try_deserialize()?)
+            .build()
+            .and_then(|c| c.try_deserialize())
+            .expect("failed deserializing authentication from env")
     }
 
     /// Populate unset fields from `BUGBITE_<CONNECTION>_*` env vars.
-    pub(crate) fn merge_env(&mut self, name: Option<&str>) -> crate::Result<()> {
+    pub(crate) fn merge_env(&mut self, name: Option<&str>) {
         let auth = if let Some(value) = name {
             let conn = value.to_ascii_uppercase().replace(['-', '.'], "_");
-            Self::from_env(&format!("BUGBITE_{conn}"))?
+            Self::from_env(&format!("BUGBITE_{conn}"))
         } else {
-            Self::from_env("BUGBITE_CONNECTION")?
+            Self::from_env("BUGBITE_CONNECTION")
         };
 
         self.merge(auth);
-        Ok(())
     }
 
     /// Return true if the service has locally configured authentication credentials.
@@ -529,9 +529,9 @@ macro_rules! impl_service_builder {
             }
 
             /// Populate unset authentication fields from environment variables.
-            pub fn from_env(mut self) -> $crate::Result<Self> {
-                self.config.auth.merge_env(self.config.name.as_deref())?;
-                Ok(self)
+            pub fn from_env(mut self) -> Self {
+                self.config.auth.merge_env(self.config.name.as_deref());
+                self
             }
 
             /// Create a new service.
