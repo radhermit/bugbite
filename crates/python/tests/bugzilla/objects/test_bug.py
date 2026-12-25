@@ -50,20 +50,20 @@ async def test_attrs(server, client, testdata):
             "person1",
             "person2",
         ],
-        'flags': [
+        "flags": [
             {
-                'name': 'flag1',
-                'status': '+',
-                'setter': 'person1',
-                'created': '2024-03-13T14:02:53Z',
-                'updated': '2024-03-13T14:02:53Z',
+                "name": "flag1",
+                "status": "+",
+                "setter": "person1",
+                "created": "2024-03-13T14:02:53Z",
+                "updated": "2024-03-13T14:02:53Z",
             },
             {
-                'name': 'flag2',
-                'status': '-',
-                'setter': 'person2',
-                'created': '2024-03-14T14:02:53Z',
-                'updated': '2024-03-15T14:02:53Z',
+                "name": "flag2",
+                "status": "-",
+                "setter": "person2",
+                "created": "2024-03-14T14:02:53Z",
+                "updated": "2024-03-15T14:02:53Z",
             },
         ],
         "see_also": [

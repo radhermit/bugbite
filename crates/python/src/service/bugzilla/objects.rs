@@ -537,6 +537,10 @@ impl Flag {
     fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)
     }
+
+    fn __repr__(slf: &Bound<'_, Self>) -> String {
+        format!("<Flag {:?} at {:p}>", slf.borrow().0.name, slf.as_ptr())
+    }
 }
 
 impl From<native::Flag> for Flag {
