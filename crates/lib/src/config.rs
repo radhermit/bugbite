@@ -25,29 +25,53 @@ pub struct ConfigBuilder {
 
 impl ConfigBuilder {
     /// Set a custom directory to load the config and services from.
-    pub fn dir<P: Into<PathBuf>>(mut self, dir: P) -> Self {
-        let dir = dir.into();
+    pub fn dir<P: AsRef<Path>>(mut self, path: P) -> Self {
+        let path = path.as_ref();
 
         // register custom services to be loaded if they exist
-        let services_dir = dir.join("services");
+        let services_dir = path.join("services");
         if services_dir.exists() {
             self.paths.push(services_dir);
         }
 
-        self.dir = Some(dir);
+        self.dir = Some(path.into());
         self
     }
 
-    /// Include bundled `services/*` definitions.
+    /// Conditionally set a custom path for the config directory.
+    pub fn maybe_dir<P: AsRef<Path>>(self, path: Option<P>) -> Self {
+        match path {
+            Some(path) => self.dir(path),
+            None => self,
+        }
+    }
+
+    /// Include bundled service definitions.
     pub fn bundled(mut self, enabled: bool) -> Self {
         self.bundled = enabled;
         self
+    }
+
+    /// Conditionally include bundled service definitions.
+    pub fn maybe_bundled(self, enabled: Option<bool>) -> Self {
+        match enabled {
+            Some(enabled) => self.bundled(enabled),
+            None => self,
+        }
     }
 
     /// Apply `BUGBITE_*` environment overrides.
     pub fn env(mut self, enabled: bool) -> Self {
         self.env = enabled;
         self
+    }
+
+    /// Conditionally apply environment overrides.
+    pub fn maybe_env(self, enabled: Option<bool>) -> Self {
+        match enabled {
+            Some(enabled) => self.env(enabled),
+            None => self,
+        }
     }
 
     /// Layer an additional service file or directory after `dir/services`.

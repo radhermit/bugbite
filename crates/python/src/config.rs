@@ -17,17 +17,13 @@ impl Config {
     #[new]
     #[pyo3(signature = (path = None, *, bundled=None, env=None))]
     fn new(path: Option<PathBuf>, bundled: Option<bool>, env: Option<bool>) -> PyResult<Self> {
-        let mut builder = native::Config::builder();
-        if let Some(value) = path {
-            builder = builder.dir(value);
-        }
-        if let Some(value) = bundled {
-            builder = builder.bundled(value);
-        }
-        if let Some(value) = env {
-            builder = builder.env(value);
-        }
-        Ok(Self(builder.build()?))
+        Ok(Self(
+            native::Config::builder()
+                .maybe_dir(path)
+                .maybe_bundled(bundled)
+                .maybe_env(env)
+                .build()?,
+        ))
     }
 
     #[staticmethod]
