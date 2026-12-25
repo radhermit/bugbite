@@ -3,7 +3,7 @@
 from datetime import datetime
 from textwrap import dedent
 
-from bugbite.bugzilla import Bug
+from bugbite.bugzilla import Bug, Flag
 
 
 async def test_eq(server, client, testdata):
@@ -50,6 +50,22 @@ async def test_attrs(server, client, testdata):
             "person1",
             "person2",
         ],
+        'flags': [
+            {
+                'name': 'flag1',
+                'status': '+',
+                'setter': 'person1',
+                'created': '2024-03-13T14:02:53Z',
+                'updated': '2024-03-13T14:02:53Z',
+            },
+            {
+                'name': 'flag2',
+                'status': '-',
+                'setter': 'person2',
+                'created': '2024-03-14T14:02:53Z',
+                'updated': '2024-03-15T14:02:53Z',
+            },
+        ],
         "see_also": [
             "https://github.com/radhermit/bugbite/issues/1",
             "https://github.com/radhermit/bugbite/issues/2",
@@ -81,6 +97,7 @@ async def test_attrs(server, client, testdata):
         Groups       : group1, group2
         Keywords     : kw1, kw2
         CC           : person1, person2
+        Flags        : flag1+, flag2-
         Blocks       : 1234
         Depends on   : 2345
         URL          : https://github.com/radhermit/bugbite
@@ -96,6 +113,8 @@ async def test_attrs(server, client, testdata):
             assert sorted(attr) == sorted(value)
         elif isinstance(attr, datetime):
             assert attr == datetime.fromisoformat(value)
+        elif field == "flags":
+            assert attr == [Flag.from_dict(x) for x in value]
         else:
             assert attr == value
 

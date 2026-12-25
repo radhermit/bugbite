@@ -1,0 +1,21 @@
+==========================================================================================
+Summary      : new summary
+Assignee     : assignee
+Creator      : person
+Created      : 2024-03-13T14:02:53Z
+Updated      : 2024-03-15T22:31:48Z
+Status       : CONFIRMED
+Whiteboard   : whiteboard
+Component    : component
+Product      : product
+Platform     : All
+OS           : Linux
+Priority     : High
+Severity     : normal
+ID           : 1
+Alias        : alias
+CC           : person1, person2
+Flags        : flag1+, flag2-
+See also     :
+  https://github.com/radhermit/bugbite/issues/1
+  https://github.com/radhermit/bugbite/issues/2

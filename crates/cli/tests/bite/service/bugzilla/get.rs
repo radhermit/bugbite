@@ -80,34 +80,13 @@ async fn single_bug() {
         )
         .await;
 
-    let expected = indoc::indoc! {"
-        ==========================================================================================
-        Summary      : new summary
-        Assignee     : assignee
-        Creator      : person
-        Created      : 2024-03-13T14:02:53Z
-        Updated      : 2024-03-15T22:31:48Z
-        Status       : CONFIRMED
-        Whiteboard   : whiteboard
-        Component    : component
-        Product      : product
-        Platform     : All
-        OS           : Linux
-        Priority     : High
-        Severity     : normal
-        ID           : 1
-        Alias        : alias
-        CC           : person1, person2
-        See also     :
-          https://github.com/radhermit/bugbite/issues/1
-          https://github.com/radhermit/bugbite/issues/2
-    "};
+    let expected = fs::read_to_string(TEST_OUTPUT.join("get/single-bug-only")).unwrap();
 
     // bug fields only, no extra data
     cmd!("bite bugzilla get -ACH 1")
         .server(&server)
         .assert()
-        .stdout(predicate::str::diff(expected))
+        .stdout(predicate::str::diff(expected.clone()))
         .stderr("")
         .success();
 

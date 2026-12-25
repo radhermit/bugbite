@@ -15,6 +15,7 @@ Severity     : normal
 ID           : 1
 Alias        : alias
 CC           : person1, person2
+Flags        : flag1+, flag2-
 See also     :
   https://github.com/radhermit/bugbite/issues/1
   https://github.com/radhermit/bugbite/issues/2
