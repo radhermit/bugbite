@@ -104,14 +104,6 @@ impl<'py> Kwargs<'py> {
     }
 }
 
-impl<'py> TryFrom<&Bound<'py, PyDict>> for Kwargs<'py> {
-    type Error = PyErr;
-
-    fn try_from(dict: &Bound<'py, PyDict>) -> PyResult<Self> {
-        Self::new(dict)
-    }
-}
-
 impl<'py> TryFrom<Option<&Bound<'py, PyDict>>> for Kwargs<'py> {
     type Error = PyErr;
 
