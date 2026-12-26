@@ -56,7 +56,7 @@ impl TestServer {
     {
         let path = path.as_ref();
         let json = fs::read_to_string(path)
-            .unwrap_or_else(|e| panic!("invalid path: {}: {e}", path.display()));
+            .unwrap_or_else(|e| panic!("invalid path: {}: {e}", path.display())); // coverage: ignore
         let template =
             ResponseTemplate::new(status).set_body_raw(json.as_bytes(), "application/json");
         Mock::given(matcher)
@@ -159,8 +159,8 @@ where
     let mut args = args.into_iter();
     let mut cmd = match args.next().as_ref().map(AsRef::as_ref) {
         Some("bite") => assert_cmd::Command::new(bin),
-        Some(x) => panic!("unknown command: {x}"),
-        None => panic!("invalid command"),
+        Some(x) => panic!("unknown command: {x}"), // coverage: ignore
+        None => panic!("invalid command"),         // coverage: ignore
     };
     cmd.args(args);
 
