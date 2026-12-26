@@ -114,16 +114,6 @@ pub enum Config {
     Redmine(redmine::Config),
 }
 
-impl Merge<ClientParameters> for Config {
-    fn merge(&mut self, other: ClientParameters) {
-        match self {
-            Self::Bugzilla(config) => config.client.merge(other),
-            Self::Github(config) => config.client.merge(other),
-            Self::Redmine(config) => config.client.merge(other),
-        }
-    }
-}
-
 impl Config {
     pub(super) fn new(kind: ServiceKind, base: &str) -> crate::Result<Self> {
         let service = match kind {
