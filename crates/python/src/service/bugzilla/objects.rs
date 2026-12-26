@@ -3,7 +3,6 @@ use bugbite_python_macros::ToDict;
 use bytes::Bytes;
 use derive_more::Display;
 use indexmap::IndexSet;
-use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use pythonize::pythonize;
@@ -340,8 +339,7 @@ impl Bug {
     /// Custom fields (``cf_*``) attached to the bug.
     #[getter]
     fn custom_fields<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
-        let obj = pythonize(py, &self.0.custom_fields)
-            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let obj = pythonize(py, &self.0.custom_fields)?;
         Ok(obj.cast_into()?)
     }
 
