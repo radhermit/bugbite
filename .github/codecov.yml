@@ -26,6 +26,10 @@ flags:
       - crates/python/
       - crates/python-macros/
     carryforward: true
+  python-lib:
+    paths:
+      - crates/lib/
+    carryforward: true
   rust:
     paths:
       - crates/lib/

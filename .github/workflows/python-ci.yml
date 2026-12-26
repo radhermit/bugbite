@@ -277,7 +277,7 @@ jobs:
         with:
           files: coverage/lcov
           disable_search: true
-          flags: python
+          flags: python,python-lib
           name: python-bindings
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
