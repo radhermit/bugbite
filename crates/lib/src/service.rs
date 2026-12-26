@@ -440,14 +440,6 @@ macro_rules! impl_service_builder {
                 self
             }
 
-            /// Conditionally set the client parameters for the service.
-            pub fn maybe_client(self, value: Option<ClientParameters>) -> Self {
-                match value {
-                    Some(value) => self.client(value),
-                    None => self,
-                }
-            }
-
             /// Set the user for the service.
             pub fn user(mut self, value: &str) -> Self {
                 self.config.auth.user = Some(value.to_string());
