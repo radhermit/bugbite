@@ -91,7 +91,9 @@
       "target_milestone": "1.0",
       "url": "https://github.com/radhermit/bugbite",
       "version": "1.0",
-      "whiteboard": "whiteboard"
+      "whiteboard": "whiteboard",
+	  "cf_field_unset": "---",
+	  "cf_field_set": "value"
     }
   ]
 }

@@ -69,6 +69,7 @@ async def test_attrs(server, client, testdata):
             "https://github.com/radhermit/bugbite/issues/2",
         ],
         "tags": ["tag1", "tag2"],
+        "cf_field_set": "value",
     }
 
     assert repr(bug) == f"<Bug 1 at {id(bug):#x}>"
@@ -104,10 +105,17 @@ async def test_attrs(server, client, testdata):
         See also     :
           https://github.com/radhermit/bugbite/issues/1
           https://github.com/radhermit/bugbite/issues/2
+        cf_field_set : value
     """)
 
     # attr methods
     for field, value in attrs.items():
+        # custom fields are all exposed via one attr
+        if field.startswith("cf_"):
+            assert bug.custom_fields[field] == value
+            continue
+
+        # regular fields
         attr = getattr(bug, field)
         if isinstance(attr, (set, frozenset)):
             assert sorted(attr) == sorted(value)
