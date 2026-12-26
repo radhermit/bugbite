@@ -84,6 +84,10 @@
       "severity": "normal",
       "status": "CONFIRMED",
       "summary": "new summary",
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
       "target_milestone": "---",
       "url": "",
       "version": "unspecified",

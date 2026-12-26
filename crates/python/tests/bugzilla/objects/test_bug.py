@@ -68,6 +68,7 @@ async def test_attrs(server, client, testdata):
             "https://github.com/radhermit/bugbite/issues/1",
             "https://github.com/radhermit/bugbite/issues/2",
         ],
+        "tags": ["tag1", "tag2"],
     }
 
     assert repr(bug) == f"<Bug 1 at {id(bug):#x}>"
@@ -96,6 +97,7 @@ async def test_attrs(server, client, testdata):
         Keywords     : kw1, kw2
         CC           : person1, person2
         Flags        : flag1+, flag2-
+        Tags         : tag1, tag2
         Blocks       : 1234
         Depends on   : 2345
         URL          : https://github.com/radhermit/bugbite
