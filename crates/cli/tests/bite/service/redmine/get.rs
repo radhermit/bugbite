@@ -1,10 +1,11 @@
+use std::fs;
 use std::time::Duration;
 
 use bugbite::test::{TestCommandExt, TestServer, cmd};
 use predicates::prelude::*;
 use wiremock::{ResponseTemplate, matchers};
 
-use crate::service::redmine::TEST_DATA;
+use crate::service::redmine::{TEST_DATA, TEST_OUTPUT};
 
 #[test]
 fn aliases() {
@@ -54,35 +55,14 @@ async fn single() {
     let server = TestServer::new().await;
     server.respond(200, TEST_DATA.join("get/single.json")).await;
 
-    let expected = indoc::indoc! {"
-        ==========================================================================================
-        Subject      : subject
-        Reporter     : john (John Smith)
-        Status       : Open
-        Tracker      : Bug
-        Priority     : Normal
-        Created      : 2024-02-15T15:56:49Z
-        Updated      : 2024-02-15T16:00:26Z
-        ID           : 1
-        Custom field 4 : value
-        Custom field 5 : value
-        Comments     : 2
-
-        Description by john (John Smith), 2024-02-15T15:56:49Z
-        ------------------------------------------------------------------------------------------
-        description
-
-        Comment #1 by susan (Susan Miller), 2024-02-15T16:00:26Z
-        ------------------------------------------------------------------------------------------
-        comment
-    "};
+    let expected = fs::read_to_string(TEST_OUTPUT.join("get/single-default")).unwrap();
 
     // pull ID from stdin
     cmd!("bite redmine get -")
         .write_stdin("1\n")
         .server(&server)
         .assert()
-        .stdout(predicate::str::diff(expected))
+        .stdout(predicate::str::diff(expected.clone()))
         .stderr("")
         .success();
 
@@ -99,25 +79,15 @@ async fn single() {
         .respond(200, TEST_DATA.join("get/single-no-comments.json"))
         .await;
 
+    let expected = fs::read_to_string(TEST_OUTPUT.join("get/single-only")).unwrap();
+
     // without comments
     for opt in ["-C", "--no-comments"] {
         cmd!("bite redmine get 1")
             .arg(opt)
             .server(&server)
             .assert()
-            .stdout(predicate::str::diff(indoc::indoc! {"
-                ==========================================================================================
-                Subject      : subject
-                Reporter     : john (John Smith)
-                Status       : Open
-                Tracker      : Bug
-                Priority     : Normal
-                Created      : 2024-02-15T15:56:49Z
-                Updated      : 2024-02-15T16:00:26Z
-                ID           : 1
-                Custom field 4 : value
-                Custom field 5 : value
-            "}))
+            .stdout(predicate::str::diff(expected.clone()))
             .stderr("")
             .success();
     }

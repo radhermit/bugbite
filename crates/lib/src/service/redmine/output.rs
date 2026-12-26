@@ -34,9 +34,9 @@ impl Render for Issue {
         output_field!(f, "Status", &self.status, width);
         output_field!(f, "Tracker", &self.tracker, width);
         output_field!(f, "Priority", &self.priority, width);
-        output_field!(f, "Closed", &self.closed, width);
         output_field!(f, "Created", &self.created, width);
         output_field!(f, "Updated", &self.updated, width);
+        output_field!(f, "Closed", &self.closed, width);
         writeln!(f, "{:<12} : {}", "ID", self.id)?;
 
         output_custom_fields(f, &self.custom_fields, width)?;

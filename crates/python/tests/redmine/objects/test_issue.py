@@ -22,6 +22,7 @@ async def test_attrs(server, client, testdata):
         "comments": [],
         "created": "2024-02-15T15:56:49Z",
         "updated": "2024-02-15T16:00:26Z",
+        "closed": "2024-02-15T16:56:49Z",
         "subject": "subject",
         "status": "Open",
         "tracker": "Bug",

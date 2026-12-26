@@ -9,6 +9,8 @@ mod search;
 
 static TEST_DATA: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("bugbite/redmine"));
+static TEST_OUTPUT: LazyLock<PathBuf> =
+    LazyLock::new(|| crate::TEST_DATA_PATH.join("output/redmine"));
 
 #[test]
 fn help() {
