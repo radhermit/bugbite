@@ -6,14 +6,18 @@ from bugbite.bugzilla import Bugzilla
 from bugbite.config import Config
 
 
-@pytest.mark.parametrize(
-    "name, cfg",
-    [pytest.param(name, cfg, id=name) for name, cfg in Config()],
-)
-def test_service_creation(name, cfg):
+def test_service():
+    """Verify creating clients from defined service connections."""
     config = Config()
-    client = config.service(name)
-    assert client.kind == cfg.kind
+
+    # nonexistent
+    with pytest.raises(KeyError):
+        config.service("nonexistent")
+
+    # bundled connections
+    for name, cfg in config:
+        client = config.service(name)
+        assert client.kind == cfg.kind
 
 
 def test_load(tmp_path):
