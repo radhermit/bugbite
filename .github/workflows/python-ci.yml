@@ -95,7 +95,7 @@ jobs:
       - name: Build wheel for tests
         env:
           CARGO_TERM_COLOR: always
-        run: uvx maturin build --release --out dist -m crates/python/Cargo.toml
+        run: uvx maturin build --out dist -m crates/python/Cargo.toml
 
       - name: Run tests
         env:
