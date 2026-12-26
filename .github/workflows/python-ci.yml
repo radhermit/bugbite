@@ -81,9 +81,6 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2.9.3
-
       - name: Enable LLVM coverage environment
         if: matrix.python-version == needs.python-versions.outputs.latest
         run: |
@@ -91,6 +88,9 @@ jobs:
           echo "RUSTFLAGS=-C instrument-coverage" >> "$GITHUB_ENV"
           echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
           echo "LLVM_PROFILE_FILE=${{ github.workspace }}/profraw/unit-%p-%m.profraw" >> "$GITHUB_ENV"
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2.9.3
 
       - name: Build wheel for tests
         env:
