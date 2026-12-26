@@ -45,10 +45,6 @@ impl TestServer {
         Self { server, uri }
     }
 
-    pub fn mock(&self) -> &MockServer {
-        &self.server
-    }
-
     pub fn uri(&self) -> &str {
         &self.uri
     }
