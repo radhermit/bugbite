@@ -36,9 +36,29 @@ async def test_search(server, client, testdata):
     assert bugs[0].id == 1
 
 
-async def test_custom_fields(server, client, testdata):
+@pytest.mark.parametrize(
+    "value",
+    ["alias", [1, "a"], "1..foo", "a..=b"],
+    ids=repr,
+)
+async def test_kwargs_id_invalid(client, value):
+    """Verify invalid id parameter parsing."""
+    with pytest.raises(TypeError):
+        client.search(id=value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["1", 1, [1, 2], ["1", 2], "1..10", "1..=10"],
+    ids=repr,
+)
+async def test_kwargs_id_valid(client, value):
+    """Verify valid id parameter parsing."""
+    client.search(id=value)
+
+
+async def test_custom_fields(client):
     """Verify parsing custom field search arguments."""
-    server.respond_every(200, testdata / "bugzilla/search/single.json")
     client.search(cf_field1=None, cf_field2="value", cf_field3=["v1", "v2"])
 
 
