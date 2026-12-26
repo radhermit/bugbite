@@ -145,9 +145,9 @@ jobs:
           grcov target/coverage \
             --source-dir . --binary-path target/debug --llvm --branch \
             --keep-only "crates/*/src/*" -t html,lcov -o coverage \
-            --excl-line "unreachable!(.*)|grcov-excl-line" \
-            --excl-start grcov-excl-start \
-            --excl-stop grcov-excl-stop
+            --excl-line "unreachable!\(|//\s*coverage:\s*ignore\b" \
+            --excl-start "//\s*coverage:\s*off\b" \
+            --excl-stop "//\s*coverage:\s*on\b"
 
           # Manually check if coverage processing failed since grcov doesn't return a
           # failure status on error.
