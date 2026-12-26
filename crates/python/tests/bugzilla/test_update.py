@@ -19,21 +19,43 @@ async def test_multiple_id_params(client):
         await client.update(1, 2, 3)
 
 
-async def test_no_parameters(server, client):
+async def test_no_parameters(client):
     with pytest.raises(BugbiteError, match="no parameters specified"):
         await client.update(1)
 
 
-async def test_authentication_required(server, client_no_auth):
+async def test_authentication_required(client_no_auth):
     with pytest.raises(BugbiteError, match="authentication required"):
         await client_no_auth.update(1, comment="comment")
 
 
-async def test_unexpected_kwargs(server, client):
+async def test_unexpected_kwargs(client):
     with pytest.raises(
         TypeError, match=re.escape("unexpected keyword argument(s): kwargs")
     ):
         await client.update(1, kwargs="")
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["", "+alias", "-alias", "=alias", "alias"],
+    ids=repr,
+)
+async def test_kwargs_blocks_invalid(client, value):
+    """Verify invalid blocks parameter parsing."""
+    with pytest.raises(TypeError):
+        await client.update(1, blocks=value)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [1, "1", "+1", "-1", "=1", [1], ["1"], ["+1", "-2"], [1, 2]],
+    ids=repr,
+)
+async def test_kwargs_blocks_valid(server, client, testdata, value):
+    """Verify valid blocks parameter parsing."""
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    await client.update(1, blocks=value)
 
 
 async def test_no_changes(server, client, testdata):
