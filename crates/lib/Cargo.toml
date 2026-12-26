@@ -37,7 +37,7 @@ bytes = "1.12.2"
 config = { version = "0.15.27", default-features = false, features = ["toml", "convert-case", "async"] }
 const_format = "0.2.37"
 dirs = "7.0.0"
-enum-as-inner = "0.7.0"
+enum-as-inner = "1.0.0"
 futures-util = "0.3.34"
 include_dir = "0.7.4"
 infer = "0.22.0"
@@ -54,7 +54,7 @@ serde_with = { version = "3.25.0", default-features = false, features = ["alloc"
 strum = { version = "0.28.0", features = ["derive"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
-thiserror = "2.0.21"
+thiserror = "2.0.24"
 tokio = { version = "1.55.0", features = ["full"] }
 toml = "1.2.3"
 tracing = "0.1.45"
@@ -81,7 +81,7 @@ default-features = false
 features = ["cookies", "hickory-dns", "json", "query", "socks"]
 
 [build-dependencies]
-vergen-gitcl = { version = "10.1.0", features = ["build", "cargo", "rustc"] }
+vergen-gitcl = { version = "10.2.1", features = ["build", "cargo", "rustc"] }
 
 [dev-dependencies]
 indoc = "2.0.9"

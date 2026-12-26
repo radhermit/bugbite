@@ -43,7 +43,7 @@ clap = { version = "4.6.10", features = ["cargo", "derive", "env", "wrap_help"] 
 clap_complete = "4.6.12"
 clap-verbosity-flag = "3.0.4"
 crossterm = "0.29.0"
-enum-as-inner = "0.7.0"
+enum-as-inner = "1.0.0"
 futures-util = "0.3.34"
 indexmap = { version = "2.15.0", features = ["serde"] }
 indoc = "2.0.9"
@@ -66,7 +66,7 @@ unicode-segmentation = "1.14.0"
 [dev-dependencies]
 jiff = "1.1.1"
 predicates = "3.1.4"
-uuid = { version = "1.29.3", features = ["v4", "fast-rng"] }
+uuid = { version = "1.30.0", features = ["v4", "fast-rng"] }
 wiremock = { version = "0.6.5" }
 
 [package.metadata.binstall]
