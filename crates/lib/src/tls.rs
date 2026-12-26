@@ -51,3 +51,14 @@ pub fn client_builder() -> ClientBuilder {
     #[cfg(all(feature = "native-tls", not(feature = "rustls")))]
     return builder.tls_backend_native();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tls_backend_display() {
+        assert_eq!(TlsBackend::Rustls.to_string(), "rustls");
+        assert_eq!(TlsBackend::NativeTls.to_string(), "native-tls");
+    }
+}
