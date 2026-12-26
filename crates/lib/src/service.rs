@@ -392,6 +392,7 @@ fn run_auth_command(command: &str) -> Result<String, String> {
     } else {
         ("sh", "-c")
     };
+
     let output = Command::new(shell)
         .args([flag, command])
         .stderr(Stdio::inherit())
@@ -407,12 +408,13 @@ fn run_auth_command(command: &str) -> Result<String, String> {
 
     let stdout = String::from_utf8(output.stdout)
         .map_err(|_| format!("auth command output is not UTF-8: {command}"))?;
-    match stdout.lines().next() {
-        Some(secret) if !secret.is_empty() => Ok(secret.to_string()),
-        _ => Err(format!(
+    let Some(secret) = stdout.lines().next().filter(|s| !s.is_empty()) else {
+        return Err(format!(
             "auth command output starts with an empty line: {command}"
-        )),
-    }
+        ));
+    };
+
+    Ok(secret.to_string())
 }
 
 /// Implement common service builder methods for a service builder type.
