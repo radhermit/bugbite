@@ -48,13 +48,29 @@ async def test_comments(server, client, testdata):
     """Test comment attributes."""
     server.respond_one(200, testdata / "redmine/get/single.json")
     (issue,) = await client.get(1, comments=True)
-    comments = issue.comments
-    assert len(comments) == 2
-    assert comments[0].count == 0
-    assert comments[0].text == "description"
-    assert comments[0].user == "john (John Smith)"
-    assert comments[0].created == datetime.fromisoformat("2024-02-15T15:56:49Z")
-    assert comments[1].count == 1
-    assert comments[1].text == "comment"
-    assert comments[1].user == "susan (Susan Miller)"
-    assert comments[1].created == datetime.fromisoformat("2024-02-15T16:00:26Z")
+    assert issue.description == "description"
+    attrs = issue.to_dict()
+    comments = attrs["comments"]
+    assert comments == [
+        {
+            "count": 0,
+            "text": "description",
+            "user": "john (John Smith)",
+            "created": "2024-02-15T15:56:49Z",
+        },
+        {
+            "count": 1,
+            "text": "comment",
+            "user": "susan (Susan Miller)",
+            "created": "2024-02-15T16:00:26Z",
+        },
+    ]
+
+    # comment attr methods
+    for i in range(len(comments)):
+        for field, value in comments[i].items():
+            attr = getattr(issue.comments[i], field)
+            if isinstance(attr, datetime):
+                assert attr == datetime.fromisoformat(value)
+            else:
+                assert attr == value
