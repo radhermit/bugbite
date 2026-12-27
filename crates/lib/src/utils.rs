@@ -1,5 +1,5 @@
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{Path, PathBuf, absolute};
 use std::process::Command;
 use std::{env, str};
 
@@ -24,7 +24,9 @@ fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<PathB
             .join("bugbite"),
     };
 
-    Ok(Some(path))
+    absolute(path)
+        .map(Some)
+        .map_err(|e| Error::InvalidValue(format!("invalid config directory: {e}")))
 }
 
 /// Get the current working directory as an absolute [`PathBuf`].
