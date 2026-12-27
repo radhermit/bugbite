@@ -17,6 +17,7 @@ use winnow::token::{one_of, take_while};
 
 use crate::Error;
 use crate::traits::Merge;
+use crate::utils::config_dir;
 
 pub mod bugzilla;
 pub mod github;
@@ -248,6 +249,7 @@ impl ClientParameters {
             .timeout(Duration::from_secs_f64(self.timeout.unwrap_or(30.0)))
             .user_agent(USER_AGENT);
 
+        // configure proxy
         match &self.proxy {
             None | Some(Proxy::System) => {}
             Some(Proxy::None) => {
@@ -260,8 +262,22 @@ impl ClientParameters {
             }
         }
 
-        if let Some(path) = &self.certificate {
-            let data = fs::read(path).map_err(|e| {
+        // load certificate
+        if let Some(raw_path) = &self.certificate {
+            // support relative paths from config directory if it exists
+            let path = if raw_path.is_relative() {
+                let Some(config_dir) = config_dir()? else {
+                    return Err(Error::InvalidValue(format!(
+                        "cannot find relative certificate: {}",
+                        raw_path.display()
+                    )));
+                };
+                config_dir.join("certificates").join(raw_path)
+            } else {
+                raw_path.clone()
+            };
+
+            let data = fs::read(&path).map_err(|e| {
                 Error::InvalidValue(format!(
                     "failed reading certificate: {}: {e}",
                     path.display()
