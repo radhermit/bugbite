@@ -1,4 +1,5 @@
 use std::fmt;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use reqwest::RequestBuilder;
@@ -10,7 +11,8 @@ use url::Url;
 use crate::Error;
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 
-use super::{ClientParameters, ServiceKind};
+pub use super::Authentication;
+use super::{AuthCache, ClientParameters, ServiceKind};
 
 mod objects;
 #[cfg(feature = "output")]
@@ -19,12 +21,6 @@ mod request;
 
 pub use objects::*;
 pub use request::{get, search};
-
-#[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
-pub struct Authentication {
-    pub user: Option<String>,
-    pub token: Option<String>,
-}
 
 /// Github service config.
 #[skip_serializing_none]
@@ -59,41 +55,17 @@ struct Service {
     config: Config,
     client: reqwest::Client,
     _cache: ServiceCache,
+    #[allow(unused)]
+    auth: AuthCache,
 }
 
 #[derive(Debug)]
 pub struct ServiceBuilder {
     config: Config,
+    dir: Option<PathBuf>,
 }
 
-impl ServiceBuilder {
-    /// Set the connection name for the service.
-    pub fn name(mut self, name: &str) -> Self {
-        self.config.name = Some(name.to_string());
-        self
-    }
-
-    pub fn client(mut self, value: ClientParameters) -> Self {
-        self.config.client.merge(value);
-        self
-    }
-
-    /// Create a new service.
-    pub fn build(self) -> crate::Result<Github> {
-        self.config
-            .name
-            .as_deref()
-            .map(super::validate_connection_name)
-            .transpose()?;
-        let client = self.config.client.build()?;
-
-        Ok(Github(Arc::new(Service {
-            config: self.config,
-            client,
-            _cache: Default::default(),
-        })))
-    }
-}
+super::impl_service_builder!(ServiceBuilder, Github);
 
 #[derive(Debug, Clone)]
 pub struct Github(Arc<Service>);
@@ -120,6 +92,7 @@ impl Github {
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
             config: Config::new(base)?,
+            dir: None,
         })
     }
 
@@ -128,11 +101,12 @@ impl Github {
         config: &crate::config::Config,
         name: Option<&str>,
     ) -> crate::Result<ServiceBuilder> {
+        let dir = config.dir.clone();
         let config = config
             .get_kind(ServiceKind::Github, name)?
             .into_github()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder { config, dir })
     }
 
     pub fn config(&self) -> &Config {

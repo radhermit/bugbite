@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::fmt;
+use std::path::PathBuf;
 use std::str::{self, FromStr};
 use std::sync::{Arc, LazyLock};
 
@@ -87,6 +88,7 @@ struct Service {
 #[derive(Debug)]
 pub struct ServiceBuilder {
     config: Config,
+    dir: Option<PathBuf>,
 }
 
 super::impl_service_builder!(ServiceBuilder, Bugzilla);
@@ -98,7 +100,7 @@ impl TryFrom<Config> for Bugzilla {
     type Error = Error;
 
     fn try_from(config: Config) -> crate::Result<Self> {
-        let builder = ServiceBuilder { config };
+        let builder = ServiceBuilder { config, dir: None };
         builder.build()
     }
 }
@@ -125,6 +127,7 @@ impl Bugzilla {
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
             config: Config::new(base)?,
+            dir: None,
         })
     }
 
@@ -133,11 +136,12 @@ impl Bugzilla {
         config: &crate::config::Config,
         name: Option<&str>,
     ) -> crate::Result<ServiceBuilder> {
+        let dir = config.dir.clone();
         let config = config
             .get_kind(ServiceKind::Bugzilla, name)?
             .into_bugzilla()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder { config, dir })
     }
 
     /// Return the service config.

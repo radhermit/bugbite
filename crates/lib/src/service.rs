@@ -1,5 +1,5 @@
 use std::convert::Infallible;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::str::FromStr;
 use std::sync::OnceLock;
@@ -17,7 +17,6 @@ use winnow::token::{one_of, take_while};
 
 use crate::Error;
 use crate::traits::Merge;
-use crate::utils::config_dir;
 
 pub mod bugzilla;
 pub mod github;
@@ -239,7 +238,7 @@ impl Merge for ClientParameters {
 }
 
 impl ClientParameters {
-    fn build(&self) -> crate::Result<reqwest::Client> {
+    fn build(&self, dir: Option<&Path>) -> crate::Result<reqwest::Client> {
         let mut builder = crate::tls::client_builder()
             // TODO: switch to cookie_provider() once cookie (de)serialization is supported
             .cookie_store(true)
@@ -266,7 +265,7 @@ impl ClientParameters {
         if let Some(raw_path) = &self.certificate {
             // support relative paths from config directory if it exists
             let path = if raw_path.is_relative() {
-                let Some(config_dir) = config_dir()? else {
+                let Some(config_dir) = dir else {
                     return Err(Error::InvalidValue(format!(
                         "cannot find relative certificate: {}",
                         raw_path.display()
@@ -299,7 +298,7 @@ impl ClientParameters {
 #[skip_serializing_none]
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct Authentication {
-    /// API key
+    /// API key or personal access token.
     pub key: Option<String>,
     /// Shell command whose output is used as the API key when `key` is unset.
     pub key_command: Option<String>,
@@ -541,7 +540,7 @@ macro_rules! impl_service_builder {
                     .as_deref()
                     .map(super::validate_connection_name)
                     .transpose()?;
-                let client = self.config.client.build()?;
+                let client = self.config.client.build(self.dir.as_deref())?;
 
                 Ok($service(Arc::new(Service {
                     config: self.config,

@@ -1,4 +1,5 @@
 use std::fmt;
+use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 use itertools::Itertools;
@@ -93,6 +94,7 @@ struct Service {
 #[derive(Debug)]
 pub struct ServiceBuilder {
     config: Config,
+    dir: Option<PathBuf>,
 }
 
 super::impl_service_builder!(ServiceBuilder, Redmine);
@@ -104,7 +106,7 @@ impl TryFrom<Config> for Redmine {
     type Error = Error;
 
     fn try_from(config: Config) -> crate::Result<Self> {
-        let builder = ServiceBuilder { config };
+        let builder = ServiceBuilder { config, dir: None };
         builder.build()
     }
 }
@@ -131,6 +133,7 @@ impl Redmine {
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
         Ok(ServiceBuilder {
             config: Config::new(base)?,
+            dir: None,
         })
     }
 
@@ -139,11 +142,12 @@ impl Redmine {
         config: &crate::config::Config,
         name: Option<&str>,
     ) -> crate::Result<ServiceBuilder> {
+        let dir = config.dir.clone();
         let config = config
             .get_kind(ServiceKind::Redmine, name)?
             .into_redmine()
             .unwrap();
-        Ok(ServiceBuilder { config })
+        Ok(ServiceBuilder { config, dir })
     }
 
     pub fn config(&self) -> &Config {

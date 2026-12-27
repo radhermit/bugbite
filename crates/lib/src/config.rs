@@ -102,6 +102,7 @@ impl ConfigBuilder {
             .map_err(|e| Error::Config(format!("failed loading bugbite config: {e}")))?;
 
         config.use_env = self.env;
+        config.dir = self.dir;
 
         // load bundled services
         if self.bundled {
@@ -136,6 +137,10 @@ pub struct Config {
     /// Flag to control loading settings from the environment.
     #[serde(skip)]
     use_env: bool,
+
+    /// Configuration directory.
+    #[serde(skip)]
+    pub(crate) dir: Option<PathBuf>,
 }
 
 impl Config {
@@ -318,6 +323,11 @@ impl Config {
     /// Return the mapping of registered service connections.
     pub fn services(&self) -> &BTreeMap<String, service::Config> {
         &self.services
+    }
+
+    /// Return the configuration directory if set.
+    pub fn dir(&self) -> Option<&Path> {
+        self.dir.as_deref()
     }
 }
 
