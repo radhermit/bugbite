@@ -1,3 +1,5 @@
+use anyhow::anyhow;
+use bugbite::config::{Config, FromConfig};
 use bugbite::template::RequestTemplate;
 use clap::Args;
 
@@ -11,6 +13,19 @@ struct ServiceOptions {
     /// Target connection name
     #[arg(short, long)]
     connection: Option<String>,
+}
+
+impl ServiceOptions {
+    /// Resolve the connection name and return a configured service builder.
+    fn builder<T: FromConfig>(&self, config: &Config) -> anyhow::Result<T::Builder> {
+        let connection = self
+            .connection
+            .as_deref()
+            .or(config.connection.as_deref())
+            .ok_or_else(|| anyhow!("no connection specified"))?;
+
+        Ok(config.service_builder::<T>(connection)?)
+    }
 }
 
 #[derive(Args, Debug)]

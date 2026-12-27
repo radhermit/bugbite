@@ -28,8 +28,11 @@ impl Command {
     where
         W: IsTerminal + Write,
     {
-        let service = Github::config_builder(config, self.service.connection.as_deref())?
+        let service = self
+            .service
+            .builder::<Github>(config)?
             .client(self.client.into())
+            .from_env()
             .build()?;
         debug!("Service: {service}");
         self.cmd.run(&service, f).await

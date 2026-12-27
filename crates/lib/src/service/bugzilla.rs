@@ -1,6 +1,5 @@
 use std::collections::HashSet;
 use std::fmt;
-use std::path::PathBuf;
 use std::str::{self, FromStr};
 use std::sync::{Arc, LazyLock};
 
@@ -12,9 +11,9 @@ use serde_with::{DeserializeFromStr, SerializeDisplay, skip_serializing_none};
 use strum::{Display, EnumIter, EnumString, IntoEnumIterator, VariantNames};
 use url::Url;
 
-use crate::Error;
 use crate::serde::{default_usize, is_usize};
 use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
+use crate::{Error, config};
 
 pub use super::Authentication;
 use super::{AuthCache, ClientParameters, ServiceKind};
@@ -62,7 +61,7 @@ pub struct Config {
 
 impl Config {
     /// Create a new Bugzilla service config.
-    pub fn new(base: &str) -> crate::Result<Self> {
+    pub(super) fn new(base: &str) -> crate::Result<Self> {
         let base = base.trim_end_matches('/');
         let base = Url::parse(&format!("{base}/"))
             .map_err(|e| Error::InvalidValue(format!("invalid URL: {base}: {e}")))?;
@@ -85,23 +84,20 @@ struct Service {
     auth: AuthCache,
 }
 
-#[derive(Debug)]
-pub struct ServiceBuilder {
-    config: Config,
-    dir: Option<PathBuf>,
-}
-
-super::impl_service_builder!(ServiceBuilder, Bugzilla);
+super::service_builder!(ServiceBuilder, Config, Bugzilla);
 
 #[derive(Debug, Clone)]
 pub struct Bugzilla(Arc<Service>);
 
-impl TryFrom<Config> for Bugzilla {
-    type Error = Error;
+impl config::FromConfig for Bugzilla {
+    type Builder = ServiceBuilder;
 
-    fn try_from(config: Config) -> crate::Result<Self> {
-        let builder = ServiceBuilder { config, dir: None };
-        builder.build()
+    fn config_builder(config: &config::Config, connection: &str) -> crate::Result<Self::Builder> {
+        let service_config = config.get_service_config(ServiceKind::Bugzilla, connection)?;
+        let config_data = service_config
+            .into_bugzilla()
+            .expect("invalid service variant");
+        Ok(ServiceBuilder::new(config_data))
     }
 }
 
@@ -125,23 +121,8 @@ impl Bugzilla {
 
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
-        Ok(ServiceBuilder {
-            config: Config::new(base)?,
-            dir: None,
-        })
-    }
-
-    /// Create a new Service builder using a given connection name or URL.
-    pub fn config_builder(
-        config: &crate::config::Config,
-        name: Option<&str>,
-    ) -> crate::Result<ServiceBuilder> {
-        let dir = config.dir.clone();
-        let config = config
-            .get_kind(ServiceKind::Bugzilla, name)?
-            .into_bugzilla()
-            .unwrap();
-        Ok(ServiceBuilder { config, dir })
+        let config = Config::new(base)?;
+        Ok(ServiceBuilder { config })
     }
 
     /// Return the service config.

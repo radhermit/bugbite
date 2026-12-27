@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use walkdir::WalkDir;
 
 use crate::Error;
-use crate::service::{self, ClientParameters, ServiceKind};
+use crate::service::{self, ClientParameters, ServiceBuild, ServiceKind};
 use crate::utils::config_dir;
 
 /// Bundled service data.
@@ -253,6 +253,7 @@ impl Config {
                     .map_err(err)?;
 
                 config.set_name(&name);
+                config.resolve(self.dir())?;
                 self.services.insert(name, config);
             }
         }
@@ -260,21 +261,16 @@ impl Config {
         Ok(self)
     }
 
-    /// Resolves a [`service::Config`] of the given `kind` for `connection`, falling back
-    /// to the configured default connection.
+    /// Resolves a [`service::Config`] of the given `kind` for a given connection.
     ///
     /// Global [`ClientParameters`] act as fallback defaults beneath the connection's
     /// settings. When environment loading is enabled, `BUGBITE_<CONNECTION>_*` overrides
     /// (or `BUGBITE_CONNECTION_*` for ad-hoc URLs) are layered on top.
-    pub(crate) fn get_kind(
+    pub(crate) fn get_service_config(
         &self,
         kind: ServiceKind,
-        connection: Option<&str>,
+        connection: &str,
     ) -> crate::Result<service::Config> {
-        let connection = connection
-            .or(self.connection.as_deref())
-            .ok_or_else(|| Error::InvalidValue("no connection specified".to_string()))?;
-
         let (base, env_prefix) = if let Some(config) = self.services.get(connection) {
             if config.kind() != kind {
                 return Err(Error::InvalidValue(format!(
@@ -304,20 +300,26 @@ impl Config {
             builder = builder.add_source(Self::env_source(&env_prefix));
         }
 
-        builder
+        let mut config: service::Config = builder
             .build()
             .and_then(|c| c.try_deserialize())
-            .map_err(|e| Error::Config(format!("failed loading service config: {connection}: {e}")))
+            .map_err(|e| {
+                Error::Config(format!("failed loading service config: {connection}: {e}"))
+            })?;
+
+        // resolve relative paths
+        config.resolve(self.dir())?;
+
+        Ok(config)
     }
 
     /// Get the service variant for the selected connection if it exists.
     pub fn service(&self) -> Option<ServiceKind> {
-        self.service.or_else(|| {
-            self.connection
-                .as_ref()
-                .and_then(|connection| self.services.get(connection))
-                .map(|config| config.kind())
-        })
+        self.connection
+            .as_ref()
+            .and_then(|connection| self.services.get(connection))
+            .map(|config| config.kind())
+            .or(self.service)
     }
 
     /// Return the mapping of registered service connections.
@@ -328,6 +330,29 @@ impl Config {
     /// Return the configuration directory if set.
     pub fn dir(&self) -> Option<&Path> {
         self.dir.as_deref()
+    }
+
+    /// Build a service of type `T` from `connection`.
+    pub fn build_service<T: FromConfig>(&self, connection: &str) -> crate::Result<T> {
+        T::from_config(self, connection)
+    }
+
+    /// Return a service builder of type `T::Builder` for `connection`.
+    pub fn service_builder<T: FromConfig>(&self, connection: &str) -> crate::Result<T::Builder> {
+        T::config_builder(self, connection)
+    }
+}
+
+/// Construct a service or its builder from a named connection in [`Config`].
+pub trait FromConfig: Sized {
+    type Builder: ServiceBuild<Service = Self>;
+
+    /// Return a builder initialized from `connection` in `config`.
+    fn config_builder(config: &Config, connection: &str) -> crate::Result<Self::Builder>;
+
+    /// Build the service directly from `connection` in `config`.
+    fn from_config(config: &Config, connection: &str) -> crate::Result<Self> {
+        Self::config_builder(config, connection)?.build()
     }
 }
 
@@ -357,7 +382,7 @@ mod tests {
         let len = config.services.len();
 
         // verify bundled gentoo connection doesn't set a user
-        let service = Bugzilla::config_builder(&config, Some("gentoo"))
+        let service = Bugzilla::config_builder(&config, "gentoo")
             .unwrap()
             .build()
             .unwrap();
@@ -401,7 +426,7 @@ mod tests {
         assert!(config.services.len() == len + 2);
 
         // verify gentoo connection was overridden
-        let service = Bugzilla::config_builder(&config, Some("gentoo"))
+        let service = Bugzilla::config_builder(&config, "gentoo")
             .unwrap()
             .build()
             .unwrap();
@@ -411,7 +436,7 @@ mod tests {
         );
 
         // verify gcc connection overrides only the given fields
-        let service = Bugzilla::config_builder(&config, Some("gcc"))
+        let service = Bugzilla::config_builder(&config, "gcc")
             .unwrap()
             .build()
             .unwrap();
@@ -452,7 +477,7 @@ mod tests {
         .unwrap();
         config.load(&path).unwrap();
 
-        let bz = Bugzilla::config_builder(&config, Some("tracker"))
+        let bz = Bugzilla::config_builder(&config, "tracker")
             .unwrap()
             .build()
             .unwrap();
@@ -472,9 +497,9 @@ mod tests {
         .unwrap();
         config.load(&path).unwrap();
 
-        assert!(Bugzilla::config_builder(&config, Some("tracker")).is_err());
+        assert!(Bugzilla::config_builder(&config, "tracker").is_err());
 
-        let rm = Redmine::config_builder(&config, Some("tracker"))
+        let rm = Redmine::config_builder(&config, "tracker")
             .unwrap()
             .build()
             .unwrap();

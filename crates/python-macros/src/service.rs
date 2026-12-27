@@ -31,12 +31,6 @@ pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
             fn name(&self) -> Option<&str> {
                 self.0.name.as_deref()
             }
-
-            /// Maximum number of results returned by a non-stream search request.
-            #[getter]
-            fn max_search_results(&self) -> usize {
-                self.0.max_search_results
-            }
         }
     })
 }

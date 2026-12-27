@@ -1,5 +1,4 @@
 use std::fmt;
-use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 use itertools::Itertools;
@@ -10,9 +9,9 @@ use serde_with::skip_serializing_none;
 use strum::{Display, EnumString, VariantNames};
 use url::Url;
 
-use crate::Error;
 use crate::serde::{default_usize, is_usize};
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
+use crate::{Error, config};
 
 pub use super::Authentication;
 use super::{AuthCache, ClientParameters, ServiceKind};
@@ -51,7 +50,7 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn new(base: &str) -> crate::Result<Self> {
+    pub(super) fn new(base: &str) -> crate::Result<Self> {
         let base = base.trim_end_matches('/');
         let base = Url::parse(&format!("{base}/"))
             .map_err(|e| Error::InvalidValue(format!("invalid URL: {base}: {e}")))?;
@@ -91,23 +90,20 @@ struct Service {
     auth: AuthCache,
 }
 
-#[derive(Debug)]
-pub struct ServiceBuilder {
-    config: Config,
-    dir: Option<PathBuf>,
-}
-
-super::impl_service_builder!(ServiceBuilder, Redmine);
+super::service_builder!(ServiceBuilder, Config, Redmine);
 
 #[derive(Debug, Clone)]
 pub struct Redmine(Arc<Service>);
 
-impl TryFrom<Config> for Redmine {
-    type Error = Error;
+impl config::FromConfig for Redmine {
+    type Builder = ServiceBuilder;
 
-    fn try_from(config: Config) -> crate::Result<Self> {
-        let builder = ServiceBuilder { config, dir: None };
-        builder.build()
+    fn config_builder(config: &config::Config, connection: &str) -> crate::Result<Self::Builder> {
+        let service_config = config.get_service_config(ServiceKind::Redmine, connection)?;
+        let config_data = service_config
+            .into_redmine()
+            .expect("invalid service variant");
+        Ok(ServiceBuilder::new(config_data))
     }
 }
 
@@ -131,23 +127,8 @@ impl Redmine {
 
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
-        Ok(ServiceBuilder {
-            config: Config::new(base)?,
-            dir: None,
-        })
-    }
-
-    /// Create a new Service builder using a given connection name or URL.
-    pub fn config_builder(
-        config: &crate::config::Config,
-        name: Option<&str>,
-    ) -> crate::Result<ServiceBuilder> {
-        let dir = config.dir.clone();
-        let config = config
-            .get_kind(ServiceKind::Redmine, name)?
-            .into_redmine()
-            .unwrap();
-        Ok(ServiceBuilder { config, dir })
+        let config = Config::new(base)?;
+        Ok(ServiceBuilder { config })
     }
 
     pub fn config(&self) -> &Config {

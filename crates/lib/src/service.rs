@@ -17,6 +17,7 @@ use winnow::token::{one_of, take_while};
 
 use crate::Error;
 use crate::traits::Merge;
+use crate::utils::config_dir;
 
 pub mod bugzilla;
 pub mod github;
@@ -115,7 +116,7 @@ pub enum Config {
 }
 
 impl Config {
-    pub(super) fn new(kind: ServiceKind, base: &str) -> crate::Result<Self> {
+    pub(crate) fn new(kind: ServiceKind, base: &str) -> crate::Result<Self> {
         let service = match kind {
             ServiceKind::Bugzilla => Self::Bugzilla(bugzilla::Config::new(base)?),
             ServiceKind::Github => Self::Github(github::Config::new(base)?),
@@ -123,6 +124,15 @@ impl Config {
         };
 
         Ok(service)
+    }
+
+    /// Resolve relative paths against a given config directory.
+    pub(crate) fn resolve(&mut self, dir: Option<&Path>) -> crate::Result<()> {
+        match self {
+            Self::Bugzilla(config) => config.client.resolve(dir),
+            Self::Github(config) => config.client.resolve(dir),
+            Self::Redmine(config) => config.client.resolve(dir),
+        }
     }
 
     pub fn base_url(&self) -> &Url {
@@ -149,6 +159,14 @@ impl Config {
             Self::Redmine(config) => config.name = Some(name.into()),
         }
     }
+}
+
+/// Build a service instance from its builder.
+pub trait ServiceBuild: Sized {
+    type Service;
+
+    /// Consume the builder and construct the service.
+    fn build(self) -> crate::Result<Self::Service>;
 }
 
 /// Proxy configuration for an HTTP client.
@@ -238,7 +256,24 @@ impl Merge for ClientParameters {
 }
 
 impl ClientParameters {
-    fn build(&self, dir: Option<&Path>) -> crate::Result<reqwest::Client> {
+    /// Resolve relative paths against a given config directory.
+    pub(crate) fn resolve(&mut self, dir: Option<&Path>) -> crate::Result<()> {
+        if let Some(raw_path) = &self.certificate
+            && raw_path.is_relative()
+        {
+            let Some(config_dir) = dir else {
+                return Err(Error::InvalidValue(format!(
+                    "cannot find relative certificate: {}",
+                    raw_path.display()
+                )));
+            };
+            self.certificate = Some(config_dir.join("certificates").join(raw_path));
+        }
+
+        Ok(())
+    }
+
+    fn build(&self) -> crate::Result<reqwest::Client> {
         let mut builder = crate::tls::client_builder()
             // TODO: switch to cookie_provider() once cookie (de)serialization is supported
             .cookie_store(true)
@@ -265,7 +300,7 @@ impl ClientParameters {
         if let Some(raw_path) = &self.certificate {
             // support relative paths from config directory if it exists
             let path = if raw_path.is_relative() {
-                let Some(config_dir) = dir else {
+                let Some(config_dir) = config_dir()? else {
                     return Err(Error::InvalidValue(format!(
                         "cannot find relative certificate: {}",
                         raw_path.display()
@@ -341,8 +376,8 @@ impl Authentication {
 
     /// Load authentication fields from `<PREFIX>_*` environment variables.
     fn from_env(prefix: &str) -> Self {
-        config::Config::builder()
-            .add_source(config::Environment::with_prefix(prefix).ignore_empty(true))
+        ::config::Config::builder()
+            .add_source(::config::Environment::with_prefix(prefix).ignore_empty(true))
             .build()
             .and_then(|c| c.try_deserialize())
             .expect("failed deserializing authentication from env")
@@ -434,9 +469,26 @@ fn run_auth_command(command: &str) -> Result<String, String> {
 
 /// Implement common service builder methods for a service builder type.
 #[macro_export]
-macro_rules! impl_service_builder {
-    ($builder:ty, $service:ident) => {
+macro_rules! service_builder {
+    ($builder:ident, $config:ident, $service:ident) => {
+        #[derive(Debug)]
+        pub struct $builder {
+            config: $config,
+        }
+
+        impl $crate::service::ServiceBuild for $builder {
+            type Service = $service;
+
+            fn build(self) -> $crate::Result<Self::Service> {
+                $builder::build(self)
+            }
+        }
+
         impl $builder {
+            fn new(config: $config) -> Self {
+                Self { config }
+            }
+
             /// Set the connection name for the service.
             pub fn name(mut self, name: &str) -> Self {
                 self.config.name = Some(name.to_string());
@@ -540,7 +592,7 @@ macro_rules! impl_service_builder {
                     .as_deref()
                     .map(super::validate_connection_name)
                     .transpose()?;
-                let client = self.config.client.build(self.dir.as_deref())?;
+                let client = self.config.client.build()?;
 
                 Ok($service(Arc::new(Service {
                     config: self.config,
@@ -552,7 +604,7 @@ macro_rules! impl_service_builder {
         }
     };
 }
-use impl_service_builder;
+use service_builder;
 
 #[cfg(all(test, unix))]
 mod tests {

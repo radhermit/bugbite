@@ -1,5 +1,5 @@
 use bugbite::service::bugzilla as native;
-use bugbite_python_macros::{FromDict, ServiceConfig, ToDict, sync_client, sync_methods};
+use bugbite_python_macros::{ServiceConfig, ToDict, sync_client, sync_methods};
 use pyo3::prelude::*;
 
 pub(crate) mod objects;
@@ -7,7 +7,7 @@ pub(crate) mod request;
 
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
-#[derive(Clone, Debug, PartialEq, FromDict, ToDict, ServiceConfig)]
+#[derive(Clone, Debug, PartialEq, ToDict, ServiceConfig)]
 pub(crate) struct Config(native::Config);
 
 impl From<native::Config> for Config {
@@ -16,27 +16,17 @@ impl From<native::Config> for Config {
     }
 }
 
-impl TryFrom<Config> for Bugzilla {
-    type Error = PyErr;
-
-    fn try_from(config: Config) -> Result<Self, Self::Error> {
-        Ok(Self(config.0.try_into()?))
-    }
-}
-
-impl TryFrom<Config> for BugzillaSync {
-    type Error = PyErr;
-
-    fn try_from(config: Config) -> Result<Self, Self::Error> {
-        Ok(Self(config.0.try_into()?))
-    }
-}
-
 /// Asynchronous client for interacting with a Bugzilla instance.
 #[sync_client(BugzillaSync)]
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]
 #[derive(Debug, PartialEq)]
 pub(crate) struct Bugzilla(native::Bugzilla);
+
+impl From<native::Bugzilla> for Bugzilla {
+    fn from(service: native::Bugzilla) -> Self {
+        Self(service)
+    }
+}
 
 #[sync_methods(BugzillaSync)]
 #[pymethods]
@@ -100,12 +90,6 @@ impl Bugzilla {
                 .from_env()
                 .build()?,
         ))
-    }
-
-    /// Create a client from a service configuration.
-    #[staticmethod]
-    fn from_config(config: &Config) -> PyResult<Self> {
-        config.clone().try_into()
     }
 
     /// Return the service configuration.

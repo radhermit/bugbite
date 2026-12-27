@@ -77,3 +77,16 @@ async def test_from_env(cls, server, testdata):
         mp.setenv("BUGBITE_FOOBAR_PASSWORD", "password")
         client = cls.from_env(server.url, name="foobar")
         assert client.is_authenticated
+
+
+@pytest.mark.parametrize("cls", CLIENTS)
+def test_config(cls, server):
+    """Test service config support."""
+    client = cls(base=server.url)
+    assert client.config.to_dict() == {"base": server.url}
+    client = cls(base=server.url, name="conn")
+    assert client.config.to_dict() == {"base": server.url, "name": "conn"}
+
+    # verify shared attr access
+    for k, v in client.config.to_dict().items():
+        assert getattr(client.config, k) == v

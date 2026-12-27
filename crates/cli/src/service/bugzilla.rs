@@ -37,7 +37,9 @@ impl Command {
     where
         W: IsTerminal + Write,
     {
-        let service = Bugzilla::config_builder(config, self.service.connection.as_deref())?
+        let service = self
+            .service
+            .builder::<Bugzilla>(config)?
             .client(self.client.into())
             .from_env()
             .build()?;

@@ -10,19 +10,6 @@ pub(crate) enum Service {
     Redmine(redmine::Redmine),
 }
 
-impl TryFrom<Config> for Service {
-    type Error = PyErr;
-
-    fn try_from(config: Config) -> Result<Self, Self::Error> {
-        let service = match config {
-            Config::Bugzilla(config) => Self::Bugzilla(config.try_into()?),
-            Config::Redmine(config) => Self::Redmine(config.try_into()?),
-        };
-
-        Ok(service)
-    }
-}
-
 #[derive(IntoPyObject)]
 pub(crate) enum Config {
     Bugzilla(bugzilla::Config),

@@ -28,7 +28,9 @@ impl Command {
     where
         W: IsTerminal + Write,
     {
-        let service = Redmine::config_builder(config, self.service.connection.as_deref())?
+        let service = self
+            .service
+            .builder::<Redmine>(config)?
             .client(self.client.into())
             .from_env()
             .build()?;

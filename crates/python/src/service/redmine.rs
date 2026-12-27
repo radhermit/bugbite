@@ -16,27 +16,17 @@ impl From<native::Config> for Config {
     }
 }
 
-impl TryFrom<Config> for Redmine {
-    type Error = PyErr;
-
-    fn try_from(config: Config) -> Result<Self, Self::Error> {
-        Ok(Self(config.0.try_into()?))
-    }
-}
-
-impl TryFrom<Config> for RedmineSync {
-    type Error = PyErr;
-
-    fn try_from(config: Config) -> Result<Self, Self::Error> {
-        Ok(Self(config.0.try_into()?))
-    }
-}
-
 /// Asynchronous client for interacting with a Redmine instance.
 #[sync_client(RedmineSync)]
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
 #[derive(Debug, PartialEq)]
 pub(crate) struct Redmine(native::Redmine);
+
+impl From<native::Redmine> for Redmine {
+    fn from(service: native::Redmine) -> Self {
+        Self(service)
+    }
+}
 
 #[sync_methods(RedmineSync)]
 #[pymethods]
@@ -84,12 +74,6 @@ impl Redmine {
                 .from_env()
                 .build()?,
         ))
-    }
-
-    /// Create a client from a service configuration.
-    #[staticmethod]
-    fn from_config(config: &Config) -> PyResult<Self> {
-        config.clone().try_into()
     }
 
     /// Return the service configuration.

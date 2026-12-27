@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use bugbite::config as native;
+use bugbite::service::ServiceKind;
 use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
 use pyo3::types::{PyIterator, PyList};
@@ -11,6 +12,28 @@ use crate::service;
 
 #[pyclass(mapping, module = "bugbite.config")]
 pub(super) struct Config(native::Config);
+
+impl Config {
+    /// Build a service instance from a connection name and service variant.
+    fn build_service(&self, name: &str, kind: ServiceKind) -> PyResult<service::Service> {
+        use bugbite::service::bugzilla::Bugzilla;
+        use bugbite::service::redmine::Redmine;
+
+        let service = match kind {
+            ServiceKind::Bugzilla => {
+                let service = self.0.build_service::<Bugzilla>(name)?;
+                service::Service::Bugzilla(service.into())
+            }
+            ServiceKind::Redmine => {
+                let service = self.0.build_service::<Redmine>(name)?;
+                service::Service::Redmine(service.into())
+            }
+            ServiceKind::Github => todo!(),
+        };
+
+        Ok(service)
+    }
+}
 
 #[pymethods]
 impl Config {
@@ -42,12 +65,11 @@ impl Config {
 
     /// Get a service instance using a configured connection name.
     fn service(&self, name: &str) -> PyResult<service::Service> {
-        let Some(config) = self.0.services().get(name) else {
+        let Some(cfg) = self.0.services().get(name) else {
             return Err(PyKeyError::new_err(name.to_owned()));
         };
 
-        let config: service::Config = config.clone().into();
-        config.try_into()
+        self.build_service(name, cfg.kind())
     }
 
     /// Return a dictionary mapping connection names to instantiated services.
@@ -55,10 +77,7 @@ impl Config {
         self.0
             .services()
             .iter()
-            .map(|(name, cfg)| {
-                let svc = service::Config::from(cfg.clone()).try_into()?;
-                Ok((name.clone(), svc))
-            })
+            .map(|(name, cfg)| Ok((name.clone(), self.build_service(name, cfg.kind())?)))
             .collect()
     }
 

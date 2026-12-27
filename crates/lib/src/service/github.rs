@@ -1,5 +1,4 @@
 use std::fmt;
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use reqwest::RequestBuilder;
@@ -8,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
 use url::Url;
 
-use crate::Error;
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
+use crate::{Error, config};
 
 pub use super::Authentication;
 use super::{AuthCache, ClientParameters, ServiceKind};
@@ -36,7 +35,7 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn new(base: &str) -> crate::Result<Self> {
+    pub(super) fn new(base: &str) -> crate::Result<Self> {
         let base = base.trim_end_matches('/');
         let base = Url::parse(&format!("{base}/"))
             .map_err(|e| Error::InvalidValue(format!("invalid URL: {base}: {e}")))?;
@@ -59,16 +58,22 @@ struct Service {
     auth: AuthCache,
 }
 
-#[derive(Debug)]
-pub struct ServiceBuilder {
-    config: Config,
-    dir: Option<PathBuf>,
-}
-
-super::impl_service_builder!(ServiceBuilder, Github);
+super::service_builder!(ServiceBuilder, Config, Github);
 
 #[derive(Debug, Clone)]
 pub struct Github(Arc<Service>);
+
+impl config::FromConfig for Github {
+    type Builder = ServiceBuilder;
+
+    fn config_builder(config: &config::Config, connection: &str) -> crate::Result<Self::Builder> {
+        let service_config = config.get_service_config(ServiceKind::Github, connection)?;
+        let config_data = service_config
+            .into_github()
+            .expect("invalid service variant");
+        Ok(ServiceBuilder::new(config_data))
+    }
+}
 
 impl PartialEq for Github {
     fn eq(&self, other: &Self) -> bool {
@@ -90,23 +95,8 @@ impl Github {
 
     /// Create a new Service builder using a given base URL.
     pub fn builder(base: &str) -> crate::Result<ServiceBuilder> {
-        Ok(ServiceBuilder {
-            config: Config::new(base)?,
-            dir: None,
-        })
-    }
-
-    /// Create a new Service builder using a given connection name or URL.
-    pub fn config_builder(
-        config: &crate::config::Config,
-        name: Option<&str>,
-    ) -> crate::Result<ServiceBuilder> {
-        let dir = config.dir.clone();
-        let config = config
-            .get_kind(ServiceKind::Github, name)?
-            .into_github()
-            .unwrap();
-        Ok(ServiceBuilder { config, dir })
+        let config = Config::new(base)?;
+        Ok(ServiceBuilder { config })
     }
 
     pub fn config(&self) -> &Config {

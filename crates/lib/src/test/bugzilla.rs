@@ -2,12 +2,13 @@ use std::sync::LazyLock;
 
 use tokio::sync::OnceCell;
 
+use crate::config::FromConfig;
 use crate::service::bugzilla::Bugzilla;
 use crate::traits::RequestSend;
 
 pub static SERVICE: LazyLock<Bugzilla> = LazyLock::new(|| {
     let config = &*super::TEST_CONFIG;
-    Bugzilla::config_builder(config, Some("bugzilla-test"))
+    Bugzilla::config_builder(config, "bugzilla-test")
         .unwrap()
         .build()
         .unwrap()
