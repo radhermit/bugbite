@@ -14,8 +14,6 @@ services:
 
   bugzilla:
     image: ghcr.io/radhermit/bugbite-bugzilla:5.2.0.20260822
-    ports:
-      - 8080:80
     depends_on:
       db:
         condition: service_healthy
@@ -23,7 +21,7 @@ services:
       - BZ_ADMIN_EMAIL=bugbite@bugbite.test
       - BZ_ADMIN_PASSWORD=bugbite
       - BZ_ADMIN_REALNAME=Bugbite
-      - BZ_URLBASE=http://127.0.0.1:8080/
+      - BZ_URLBASE=https://127.0.0.1:8443/
       - BZ_DB_HOST=db
       - BZ_DB_PORT=3306
       - BZ_DB_USER=bugzilla
@@ -35,3 +33,13 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
+
+  tls-proxy:
+    image: caddy:alpine
+    ports:
+      - "8443:443"
+    environment:
+      UPSTREAM_HOST: "bugzilla:80"
+    volumes:
+      - ./certs:/certs:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro

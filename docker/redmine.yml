@@ -13,8 +13,6 @@ services:
 
   redmine:
     image: redmine:7.0.0-alpine
-    ports:
-      - 8080:3000
     depends_on:
       db:
         condition: service_healthy
@@ -38,3 +36,13 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  tls-proxy:
+    image: caddy:alpine
+    ports:
+      - "8443:443"
+    environment:
+      UPSTREAM_HOST: "redmine:3000"
+    volumes:
+      - ./certs:/certs:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro

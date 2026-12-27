@@ -95,6 +95,7 @@ async fn proxy() {
 
         // missing
         cmd!("bite bugzilla")
+            .env("BUGBITE_CONNECTION", "http://fake.bugbite.proxy")
             .args([opt, server.uri()])
             .args(["get", "1"])
             .assert()
@@ -106,6 +107,7 @@ async fn proxy() {
 
         // valid
         cmd!("bite bugzilla")
+            .env("BUGBITE_CONNECTION", "http://fake.bugbite.proxy")
             .args([opt, server.uri()])
             .args(["search", "test", "--fields", "id"])
             .assert()

@@ -1,5 +1,6 @@
 [redmine-test]
 type = "redmine"
-base = "http://127.0.0.1:8080/"
+base = "https://127.0.0.1:8443/"
 user = "bugbite@bugbite.test"
 password = "bugbite"
+certificate = "cert.pem"

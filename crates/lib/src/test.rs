@@ -180,6 +180,9 @@ where
     // use a default terminal width for tests
     cmd.env("COLUMNS", "90");
 
+    // override any system proxy settings
+    cmd.env("BUGBITE_PROXY", "none");
+
     cmd
 }
 
