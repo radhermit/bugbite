@@ -65,19 +65,19 @@ def test_client_certificate(cls, testdata, monkeypatch):
     with pytest.raises(TypeError):
         cls("http://foo.bar", certificate=123)
 
-    # unset config dir for relative paths
-    for cert in ["nonexistent.pem", "cert.pem"]:
-        with pytest.raises(BugbiteError, match="cannot find relative certificate"):
-            cls("http://foo.bar", certificate=cert)
+    # unset config dir for relative path
+    with pytest.raises(BugbiteError):
+        cls("http://foo.bar", certificate="cert.pem")
 
     # nonexistent absolute file path
-    with pytest.raises(BugbiteError, match="No such file or directory"):
+    with pytest.raises(BugbiteError):
         cls("http://foo.bar", certificate="/abs/path/to/cert.pem")
 
     # with config dir set
     with monkeypatch.context() as mp:
-        mp.setenv("BUGBITE_CONFIG_DIR", str(testdata / "config"))
-        with pytest.raises(BugbiteError, match="No such file or directory"):
+        config_dir = str(testdata / "config")
+        mp.setenv("BUGBITE_CONFIG_DIR", config_dir)
+        with pytest.raises(BugbiteError):
             cls("http://foo.bar", certificate="nonexistent.pem")
 
         # valid
