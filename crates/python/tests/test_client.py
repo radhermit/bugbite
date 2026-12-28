@@ -55,7 +55,7 @@ def test_new(cls):
     assert client.is_authenticated
 
     # explicit None values are ignored
-    client = cls("https://foo.bar", timeout=None, key=None, proxy=None)
+    client = cls("https://foo.bar", name=None, timeout=None, key=None, proxy=None)
     assert client.name is None
 
 

@@ -49,13 +49,10 @@ macro_rules! impl_service_new {
             ///     proxy (str, optional): Proxy configuration (``"system"``, ``"none"``, or a proxy URL).
             ///     timeout (float, optional): Request timeout in seconds (defaults to ``30.0``).
             #[new]
-            #[pyo3(signature = (base, *, name=None, **kwargs))]
-            pub(crate) fn new(
-                base: &str,
-                name: Option<&str>,
-                kwargs: Option<&Bound<'_, PyDict>>,
-            ) -> PyResult<Self> {
+            #[pyo3(signature = (base, **kwargs))]
+            pub(crate) fn new(base: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
                 let mut kwargs = Kwargs::try_from(kwargs)?;
+                let name = kwargs.take::<String>("name")?;
                 let client = kwargs.extract()?;
                 let auth = kwargs.extract()?;
                 kwargs.ensure_empty()?;

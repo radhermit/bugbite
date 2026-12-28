@@ -33,6 +33,8 @@ impl<'py> Kwargs<'py> {
     }
 
     /// Removes `key` from the dictionary if present and extracts it as `T`.
+    ///
+    /// Explicit `None` values are consumed and treated as `Ok(None)`.
     pub(crate) fn take<T>(&mut self, key: &str) -> PyResult<Option<T>>
     where
         for<'a> T: FromPyObject<'a, 'py>,
@@ -43,7 +45,11 @@ impl<'py> Kwargs<'py> {
         match dict.get_item(key)? {
             Some(val) => {
                 dict.del_item(key)?;
-                Ok(Some(val.extract::<T>().map_err(Into::into)?))
+                if val.is_none() {
+                    Ok(None)
+                } else {
+                    Ok(Some(val.extract::<T>().map_err(Into::into)?))
+                }
             }
             None => Ok(None),
         }
