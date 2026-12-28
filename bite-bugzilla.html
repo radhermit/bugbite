@@ -521,35 +521,49 @@ for authenticated sessions.
 <dt class="hdlist1"><code><strong>-c, --connection &lt;name&gt;</strong></code></dt>
 <dd>
 <p>Define a service connection to use.</p>
-<div class="paragraph">
-<p>This can either be a pre-configured connection name or a service URL.</p>
+<div class="literalblock">
+<div class="content">
+<pre>This can either be a pre-configured connection name or a service URL.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-C, --concurrent &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Maximum number of concurrent requests to a service.</p>
-<div class="paragraph">
-<p>Certain types of actions such as searching can automatically send concurrent
+<div class="literalblock">
+<div class="content">
+<pre>Certain types of actions such as searching can automatically send concurrent
 requests to support faster result paging. By default, concurrent requests are
-disabled.</p>
+disabled.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--certificate &lt;path&gt;</strong></code></dt>
 <dd>
 <p>Add a custom root certificate.</p>
-<div class="paragraph">
-<p>This can be used to connect to a server that has a self-signed certificate
-without having to use <code>--insecure</code>. Note that this requires a PEM encoded
-certificate file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>This can be used to connect to a server that has a self-signed certificate
+without having to use `--insecure`. Note that this requires a PEM encoded
+certificate file.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-I, --insecure</strong></code></dt>
 <dd>
 <p>Ignore invalid service certificates when connecting.</p>
 </dd>
-<dt class="hdlist1"><code><strong>-P, --proxy &lt;URL&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>-P, --proxy &lt;PROXY&gt;</strong></code></dt>
 <dd>
-<p>Use a custom proxy.</p>
+<p>Configure proxy behavior (defaults to <code>system</code>).</p>
+<div class="literalblock">
+<div class="content">
+<pre>Accepts `system` (inherit `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and
+`NO_PROXY` environment and OS settings), `none` (disable all proxies), or a
+proxy URL (e.g., `http://...`, `https://...`, `socks5://...`, or
+`socks5h://...`).</pre>
+</div>
+</div>
 </dd>
 <dt class="hdlist1"><code><strong>-t, --timeout &lt;seconds&gt;</strong></code></dt>
 <dd>
@@ -652,7 +666,7 @@ max_search_results = 1000</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 12:12:03 UTC
+Last updated 2026-12-28 21:19:12 UTC
 </div>
 </div>
 </body>
