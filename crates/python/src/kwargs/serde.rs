@@ -19,11 +19,11 @@ impl<'a, 'py> KwargsDeserializer<'a, 'py> {
 }
 
 #[derive(Debug)]
-pub(super) struct KwargsDeError(String);
+pub(super) struct KwargsDeError(PyErr);
 
 impl fmt::Display for KwargsDeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        self.0.fmt(f)
     }
 }
 
@@ -31,19 +31,25 @@ impl std::error::Error for KwargsDeError {}
 
 impl de::Error for KwargsDeError {
     fn custom<T: fmt::Display>(msg: T) -> Self {
-        Self(msg.to_string())
+        Self(PyValueError::new_err(msg.to_string()))
     }
 }
 
 impl From<PyErr> for KwargsDeError {
     fn from(err: PyErr) -> Self {
-        Self(err.to_string())
+        Self(err)
+    }
+}
+
+impl From<pythonize::PythonizeError> for KwargsDeError {
+    fn from(err: pythonize::PythonizeError) -> Self {
+        Self(err.into())
     }
 }
 
 impl From<KwargsDeError> for PyErr {
     fn from(err: KwargsDeError) -> Self {
-        PyValueError::new_err(err.0)
+        err.0
     }
 }
 
@@ -115,7 +121,6 @@ where
         seed: V,
     ) -> Result<V::Value, Self::Error> {
         let val = self.current_val.take().expect("value without key");
-        seed.deserialize(&mut Depythonizer::from_object(&val))
-            .map_err(|e| de::Error::custom(e.to_string()))
+        Ok(seed.deserialize(&mut Depythonizer::from_object(&val))?)
     }
 }
