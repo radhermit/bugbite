@@ -1,6 +1,9 @@
 use bugbite::service::bugzilla as native;
 use bugbite_python_macros::{ServiceConfig, ToDict, sync_client, sync_methods};
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
+
+use crate::kwargs::Kwargs;
 
 pub(crate) mod objects;
 pub(crate) mod request;
@@ -42,35 +45,24 @@ impl Bugzilla {
     ///     password (str, optional): Bugzilla password for password-based authentication.
     ///     password_command (str, optional): Shell command whose first line of output is the password.
     #[new]
-    #[pyo3(signature = (
-        base,
-        *,
-        name=None,
-        key=None,
-        key_command=None,
-        user=None,
-        password=None,
-        password_command=None,
-    ))]
+    #[pyo3(signature = (base, *, name=None, **kwargs))]
     pub(crate) fn new(
         base: &str,
         name: Option<&str>,
-        key: Option<&str>,
-        key_command: Option<&str>,
-        user: Option<&str>,
-        password: Option<&str>,
-        password_command: Option<&str>,
+        kwargs: Option<&Bound<'_, PyDict>>,
     ) -> PyResult<Self> {
-        Ok(Self(
-            native::Bugzilla::builder(base)?
-                .maybe_name(name)
-                .maybe_key(key)
-                .maybe_key_command(key_command)
-                .maybe_user(user)
-                .maybe_password(password)
-                .maybe_password_command(password_command)
-                .build()?,
-        ))
+        let mut kwargs = Kwargs::try_from(kwargs)?;
+        let client = kwargs.extract()?;
+        let auth = kwargs.extract()?;
+        kwargs.ensure_empty()?;
+
+        let service = native::Bugzilla::builder(base)?
+            .maybe_name(name)
+            .client(client)
+            .auth(auth)
+            .build()?;
+
+        Ok(Self(service))
     }
 
     /// Create a new Bugzilla client using credentials from environment variables.

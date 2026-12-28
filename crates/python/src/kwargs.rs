@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 
+use ::serde::de::DeserializeOwned;
 use bugbite::template::RequestTemplate;
 use indexmap::IndexMap;
 use pyo3::exceptions::PyTypeError;
@@ -8,6 +9,8 @@ use pyo3::types::PyDict;
 
 use crate::args::OneOrMany;
 use crate::template::Template;
+
+mod serde;
 
 /// Helper for extracting typed keyword arguments from a Python `**kwargs` dict
 /// while tracking unconsumed keys (such as dynamic custom fields).
@@ -22,6 +25,11 @@ impl<'py> Kwargs<'py> {
         Ok(Self {
             remaining: Some(dict.copy()?),
         })
+    }
+
+    /// Deserialize `T` from remaining keyword arguments, removing consumed fields.
+    pub(crate) fn extract<T: DeserializeOwned>(&mut self) -> PyResult<T> {
+        T::deserialize(serde::KwargsDeserializer::new(self)).map_err(Into::into)
     }
 
     /// Removes `key` from the dictionary if present and extracts it as `T`.

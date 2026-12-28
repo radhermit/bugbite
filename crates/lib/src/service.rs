@@ -467,6 +467,12 @@ macro_rules! service_builder {
                 }
             }
 
+            /// Set the authentication parameters for the service.
+            pub fn auth(mut self, value: Authentication) -> Self {
+                self.config.auth.merge(value);
+                self
+            }
+
             /// Set the client parameters for the service.
             pub fn client(mut self, value: ClientParameters) -> Self {
                 self.config.client.merge(value);
