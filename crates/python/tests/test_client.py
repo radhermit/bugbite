@@ -81,7 +81,7 @@ def test_client_certificate(cls, testdata, monkeypatch):
             cls("http://foo.bar", certificate="nonexistent.pem")
 
         # valid
-        abspath = str(testdata / "config" / "certificates" / "cert.pem")
+        abspath = testdata / "config" / "certificates" / "cert.pem"
         for cert in ["cert.pem", abspath]:
             cls("http://foo.bar", certificate=cert)
 

@@ -120,7 +120,10 @@ where
         &mut self,
         seed: V,
     ) -> Result<V::Value, Self::Error> {
-        let val = self.current_val.take().expect("value without key");
+        let mut val = self.current_val.take().expect("value without key");
+        if val.hasattr("__fspath__")? {
+            val = val.call_method0("__fspath__")?;
+        }
         Ok(seed.deserialize(&mut Depythonizer::from_object(&val))?)
     }
 }
