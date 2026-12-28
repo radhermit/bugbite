@@ -31,74 +31,14 @@ impl From<native::Bugzilla> for Bugzilla {
     }
 }
 
+super::impl_service_new!(Bugzilla, BugzillaSync, native::Bugzilla);
+
 #[sync_methods(BugzillaSync)]
 #[pymethods]
 impl Bugzilla {
-    /// Create a new Bugzilla client.
-    ///
-    /// Args:
-    ///     base (str): Base URL of the Bugzilla instance (e.g., ``"https://example.com"``).
-    ///     name (str, optional): Connection profile name used to load stored configuration or credentials.
-    ///     key (str, optional): Bugzilla API key for authentication.
-    ///     key_command (str, optional): Shell command whose first line of output is the API key.
-    ///     user (str, optional): Bugzilla login username for password-based authentication.
-    ///     password (str, optional): Bugzilla password for password-based authentication.
-    ///     password_command (str, optional): Shell command whose first line of output is the password.
-    #[new]
-    #[pyo3(signature = (base, *, name=None, **kwargs))]
-    pub(crate) fn new(
-        base: &str,
-        name: Option<&str>,
-        kwargs: Option<&Bound<'_, PyDict>>,
-    ) -> PyResult<Self> {
-        let mut kwargs = Kwargs::try_from(kwargs)?;
-        let client = kwargs.extract()?;
-        let auth = kwargs.extract()?;
-        kwargs.ensure_empty()?;
-
-        let service = native::Bugzilla::builder(base)?
-            .maybe_name(name)
-            .client(client)
-            .auth(auth)
-            .build()?;
-
-        Ok(Self(service))
-    }
-
-    /// Create a new Bugzilla client using credentials from environment variables.
-    ///
-    /// Args:
-    ///     base (str): Base URL of the Bugzilla instance (e.g., ``"https://example.com"``).
-    ///     name (str, optional): Connection profile name used to namespace environment variables.
-    ///
-    /// Returns:
-    ///     Bugzilla: Configured Bugzilla service client.
-    #[staticmethod]
-    #[pyo3(signature = (base, *, name=None))]
-    pub(crate) fn from_env(base: &str, name: Option<&str>) -> PyResult<Self> {
-        Ok(Self(
-            native::Bugzilla::builder(base)?
-                .maybe_name(name)
-                .from_env()
-                .build()?,
-        ))
-    }
-
     /// Return the service configuration.
     #[getter]
     fn config(&self) -> Config {
         self.0.config().clone().into()
-    }
-
-    /// Return the configured service name, if set.
-    #[getter]
-    fn name(&self) -> Option<&str> {
-        self.0.name()
-    }
-
-    /// Return true if the service has locally configured authentication credentials.
-    #[getter]
-    fn is_authenticated(&self) -> bool {
-        self.0.is_authenticated()
     }
 }
