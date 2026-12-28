@@ -1,7 +1,5 @@
-use std::convert::Infallible;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::str::FromStr;
 use std::sync::OnceLock;
 use std::time::Duration;
 use std::{fmt, fs};
@@ -173,8 +171,10 @@ pub trait ServiceBuild: Sized {
 ///
 /// Deserializes case-insensitively from `"system"` or `"none"`, treating any
 /// other string as a proxy URL validated when the client is built.
-#[derive(Deserialize, Serialize, Debug, Clone, PartialEq, Eq)]
-#[serde(from = "String", into = "String")]
+#[derive(
+    Display, EnumString, DeserializeFromStr, SerializeDisplay, Debug, Clone, PartialEq, Eq,
+)]
+#[strum(ascii_case_insensitive, serialize_all = "kebab-case")]
 pub enum Proxy {
     /// Inherit proxy settings from environment variables and the OS.
     System,
@@ -183,44 +183,8 @@ pub enum Proxy {
     None,
 
     /// Route all HTTP and HTTPS traffic through the given proxy URL.
+    #[strum(default, to_string = "{0}")]
     Url(String),
-}
-
-impl From<String> for Proxy {
-    fn from(s: String) -> Self {
-        let trimmed = s.trim();
-        if trimmed.eq_ignore_ascii_case("system") {
-            Self::System
-        } else if trimmed.eq_ignore_ascii_case("none") {
-            Self::None
-        } else {
-            Self::Url(s)
-        }
-    }
-}
-
-impl From<&str> for Proxy {
-    fn from(s: &str) -> Self {
-        s.to_owned().into()
-    }
-}
-
-impl FromStr for Proxy {
-    type Err = Infallible;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self::from(s))
-    }
-}
-
-impl From<Proxy> for String {
-    fn from(proxy: Proxy) -> Self {
-        match proxy {
-            Proxy::System => "system".to_owned(),
-            Proxy::None => "none".to_owned(),
-            Proxy::Url(url) => url,
-        }
-    }
 }
 
 /// Configuration parameters for building an HTTP client.
