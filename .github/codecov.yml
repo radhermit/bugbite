@@ -36,5 +36,13 @@ flags:
       - crates/cli/
     carryforward: true
 
+component_management:
+  individual_components:
+    - component_id: python
+      name: python
+      paths:
+        - crates/python/
+        - crates/python-macros/
+
 ignore:
   - crates/tui
