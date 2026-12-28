@@ -258,16 +258,16 @@ impl Merge for ClientParameters {
 impl ClientParameters {
     /// Resolve relative paths against a given config directory.
     pub(crate) fn resolve(&mut self, dir: Option<&Path>) -> crate::Result<()> {
-        if let Some(raw_path) = &self.certificate
-            && raw_path.is_relative()
+        if let Some(path) = &self.certificate
+            && path.is_relative()
         {
             let Some(config_dir) = dir else {
                 return Err(Error::InvalidValue(format!(
                     "cannot find relative certificate: {}",
-                    raw_path.display()
+                    path.display()
                 )));
             };
-            self.certificate = Some(config_dir.join("certificates").join(raw_path));
+            self.certificate = Some(config_dir.join("certificates").join(path));
         }
 
         Ok(())
@@ -297,28 +297,28 @@ impl ClientParameters {
         }
 
         // load certificate
-        if let Some(raw_path) = &self.certificate {
+        if let Some(path) = &self.certificate {
             // support relative paths from config directory if it exists
-            let path = if raw_path.is_relative() {
+            let cert_path = if path.is_relative() {
                 let Some(config_dir) = config_dir()? else {
                     return Err(Error::InvalidValue(format!(
                         "cannot find relative certificate: {}",
-                        raw_path.display()
+                        path.display()
                     )));
                 };
-                config_dir.join("certificates").join(raw_path)
+                config_dir.join("certificates").join(path)
             } else {
-                raw_path.clone()
+                path.clone()
             };
 
-            let data = fs::read(&path).map_err(|e| {
+            let data = fs::read(&cert_path).map_err(|e| {
                 Error::InvalidValue(format!(
                     "failed reading certificate: {}: {e}",
-                    path.display()
+                    cert_path.display()
                 ))
             })?;
             let cert = reqwest::tls::Certificate::from_pem(&data).map_err(|e| {
-                Error::InvalidValue(format!("invalid certificate: {}: {e}", path.display()))
+                Error::InvalidValue(format!("invalid certificate: {}: {e}", cert_path.display()))
             })?;
             builder = builder.add_root_certificate(cert);
         }
