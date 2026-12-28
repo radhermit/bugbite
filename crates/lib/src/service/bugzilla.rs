@@ -436,9 +436,13 @@ impl Api for BugField {
 }
 
 /// All possible fields that can be used for search filtering.
-#[derive(DeserializeFromStr, SerializeDisplay, Debug, Eq, PartialEq, Hash, Clone, Copy)]
+#[derive(
+    Display, DeserializeFromStr, SerializeDisplay, Debug, Eq, PartialEq, Hash, Clone, Copy,
+)]
 pub enum FilterField {
+    #[strum(transparent)]
     Bug(BugField),
+    #[strum(transparent)]
     Group(GroupField),
 }
 
@@ -451,26 +455,14 @@ impl FilterField {
     }
 }
 
-impl fmt::Display for FilterField {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            Self::Bug(value) => value.fmt(f),
-            Self::Group(value) => value.fmt(f),
-        }
-    }
-}
-
 impl FromStr for FilterField {
     type Err = Error;
 
     fn from_str(s: &str) -> crate::Result<Self> {
-        if let Ok(value) = BugField::from_str(s) {
-            Ok(Self::Bug(value))
-        } else if let Ok(value) = GroupField::from_str(s) {
-            Ok(Self::Group(value))
-        } else {
-            Err(Error::InvalidValue(format!("invalid filter field: {s}")))
-        }
+        s.parse()
+            .map(Self::Bug)
+            .or_else(|_| s.parse().map(Self::Group))
+            .map_err(|_| Error::InvalidValue(format!("invalid filter field: {s}")))
     }
 }
 
