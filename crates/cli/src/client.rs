@@ -24,8 +24,10 @@ pub(crate) struct ClientOptions {
     )]
     insecure: Option<bool>,
 
-    /// custom proxy
-    #[arg(short = 'P', long)]
+    /// proxy configuration (defaults to "system")
+    ///
+    /// Accepts "system" (inherit environment/OS settings), "none" (disable proxies), or a proxy URL.
+    #[arg(short = 'P', long, value_name = "PROXY")]
     proxy: Option<Proxy>,
 
     /// request timeout in seconds
