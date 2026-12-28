@@ -28,7 +28,7 @@ impl From<native::Config> for Config {
 }
 
 /// Generate shared methods for a service class.
-macro_rules! impl_service_new {
+macro_rules! impl_service {
     ($async:ident, $sync:ident, $native:ty) => {
         #[sync_methods($sync)]
         #[pymethods]
@@ -51,7 +51,7 @@ macro_rules! impl_service_new {
             #[new]
             #[pyo3(signature = (base, **kwargs))]
             pub(crate) fn new(base: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
-                let mut kwargs = Kwargs::try_from(kwargs)?;
+                let mut kwargs = $crate::kwargs::Kwargs::try_from(kwargs)?;
                 let name = kwargs.take::<String>("name")?;
                 let client = kwargs.extract()?;
                 let auth = kwargs.extract()?;
@@ -99,4 +99,4 @@ macro_rules! impl_service_new {
         }
     };
 }
-use impl_service_new;
+use impl_service;

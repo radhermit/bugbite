@@ -3,8 +3,6 @@ use bugbite_python_macros::{ServiceConfig, ToDict, sync_client, sync_methods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::kwargs::Kwargs;
-
 pub(crate) mod objects;
 pub(crate) mod request;
 
@@ -31,7 +29,7 @@ impl From<native::Bugzilla> for Bugzilla {
     }
 }
 
-super::impl_service_new!(Bugzilla, BugzillaSync, native::Bugzilla);
+super::impl_service!(Bugzilla, BugzillaSync, native::Bugzilla);
 
 #[sync_methods(BugzillaSync)]
 #[pymethods]

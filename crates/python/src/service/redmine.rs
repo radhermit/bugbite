@@ -3,8 +3,6 @@ use bugbite_python_macros::{FromDict, ServiceConfig, ToDict, sync_client, sync_m
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::kwargs::Kwargs;
-
 pub(crate) mod objects;
 pub(crate) mod request;
 
@@ -31,7 +29,7 @@ impl From<native::Redmine> for Redmine {
     }
 }
 
-super::impl_service_new!(Redmine, RedmineSync, native::Redmine);
+super::impl_service!(Redmine, RedmineSync, native::Redmine);
 
 #[sync_methods(RedmineSync)]
 #[pymethods]
