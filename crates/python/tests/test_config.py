@@ -1,5 +1,7 @@
 """Tests for service config."""
 
+from pathlib import Path
+
 import pytest
 from bugbite import BugbiteError
 from bugbite.bugzilla import Bugzilla
@@ -123,3 +125,15 @@ def test_services():
     # verify connection names are injected into services
     for name, service in config.services().items():
         assert service.name == name
+
+
+def test_dir(monkeypatch, testdata):
+    """Verify config directory handling."""
+    config = Config()
+    assert config.dir is None
+
+    with monkeypatch.context() as mp:
+        config_dir = Path(testdata / "config")
+        mp.setenv("BUGBITE_CONFIG_DIR", str(config_dir))
+        config = Config.from_env()
+        assert config.dir == config_dir

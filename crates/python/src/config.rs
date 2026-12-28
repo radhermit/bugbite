@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use bugbite::config as native;
 use bugbite::service::ServiceKind;
@@ -79,6 +79,12 @@ impl Config {
             .iter()
             .map(|(name, cfg)| Ok((name.clone(), self.build_service(name, cfg.kind())?)))
             .collect()
+    }
+
+    /// Return the configuration directory if set.
+    #[getter]
+    fn dir(&self) -> Option<&Path> {
+        self.0.dir()
     }
 
     fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {
