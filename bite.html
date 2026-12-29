@@ -534,40 +534,29 @@ for authenticated sessions.
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>BUGBITE_*</code> variables override values from configuration files. For connection
-fields, <code>&lt;CONNECTION&gt;</code> is uppercased, with non-alphanumeric ASCII runs
-collapsed to <code>_</code> (for example, <code>bug-tracker</code> becomes <code>BUG_TRACKER</code>).</p>
+fields, <code>&lt;CONNECTION&gt;</code> is uppercased, with hyphens replaced by <code>_</code> (for
+example, <code>bug-tracker</code> becomes <code>BUG_TRACKER</code>).</p>
 </div>
 <div class="dlist">
 <dl>
 <dt class="hdlist1"><code><strong>BUGBITE_CONNECTION</strong></code></dt>
 <dd>
-<p>Select a service connection to use (or a service URL directly)</p>
+<p>Select a service connection to use (or a service URL directly).</p>
 <div class="paragraph">
-<p>When targeting a service URL environment variable overrides will use the
+<p>When targeting a service URL, environment variable overrides use the
 <code>BUGBITE_CONNECTION_</code> prefix since no connection name exists.</p>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_KEY</strong></code></dt>
+<dt class="hdlist1"><code><strong>BUGBITE_SERVICE</strong></code></dt>
 <dd>
-<p>Set the API key for service access.</p>
+<p>Set the default service type when <code>BUGBITE_CONNECTION</code> (or <code>-c/--connection</code>)
+is a direct URL.</p>
 </dd>
-<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_KEY_COMMAND</strong></code></dt>
+<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_&lt;FIELD&gt;</strong></code></dt>
 <dd>
-<p>Set a shell command whose first line of output is the API key for service
-access. Ignored if <code>BUGBITE_&lt;CONNECTION&gt;_KEY</code> or <code>key</code> is set.</p>
-</dd>
-<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_USER</strong></code></dt>
-<dd>
-<p>Set the username for service access.</p>
-</dd>
-<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_PASSWORD</strong></code></dt>
-<dd>
-<p>Set the password for service access.</p>
-</dd>
-<dt class="hdlist1"><code><strong>BUGBITE_&lt;CONNECTION&gt;_PASSWORD_COMMAND</strong></code></dt>
-<dd>
-<p>Set a shell command whose first line of output is the password for service
-access. Ignored if <code>BUGBITE_&lt;CONNECTION&gt;_PASSWORD</code> or <code>password</code> is set.</p>
+<p>Override any configuration field for <code>&lt;CONNECTION&gt;</code> (for example,
+<code>BUGBITE_GENTOO_USER</code>, <code>BUGBITE_GENTOO_KEY</code>, or
+<code>BUGBITE_GENTOO_TIMEOUT</code>), where <code>&lt;FIELD&gt;</code> is the uppercased TOML field name.</p>
 </dd>
 </dl>
 </div>
@@ -724,7 +713,7 @@ environment variable handling for the default connection.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-29 07:51:30 UTC
+Last updated 2026-12-29 08:19:23 UTC
 </div>
 </div>
 </body>
