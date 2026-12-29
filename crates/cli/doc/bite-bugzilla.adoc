@@ -82,6 +82,8 @@ key = "a-random-api-key"
 max_search_results = 1000
 
 include::{docdir}/common/client-config.adoc[]
+
+include::{docdir}/common/auth-config.adoc[]
 ....
 
 == See Also

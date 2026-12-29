@@ -1,0 +1,23 @@
+# Common authentication parameters
+
+# username
+# default: unset
+user = "bugbite@bugbite.test"
+
+# password
+# default: unset
+#password = "bugbite"
+
+# alternatively, a shell command whose first line of output is the password
+# (run once, on the first request that uses password authentication)
+# default: unset
+#password_command = "pass show bugbite/password"
+
+# API key or personal access token for authentication
+# default: unset
+#key = "a-random-api-key"
+
+# alternatively, a shell command whose first line of output is the API key
+# (run once, on the first request)
+# default: unset
+#key_command = "pass show bugbite/api-key"
