@@ -622,15 +622,16 @@ proxy URL (e.g., `http://...`, `https://...`, `socks5://...`, or
 <h2 id="_configuration">Configuration</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>See the example below for a valid config including authentication information
-with descriptions of the custom service fields in comments:</p>
+<p>See the example below for a valid config including authentication and client
+settings with descriptions in comments (client settings override defaults in
+<code>bugbite.toml</code>, see <a href="bite.html">bite(1)</a>):</p>
 </div>
 <div class="literalblock">
 <div class="title">Config example</div>
 <div class="content">
 <pre>[gentoo]
 type = "bugzilla"
-base = "https://bugs.gentoo.org/"
+base = "https://bugs.gentoo.org"
 
 # username for authentication
 user = "bugbite@bugbite.test"
@@ -650,7 +651,55 @@ key = "a-random-api-key"
 #key_command = "pass show bugbite/api-key"
 
 # maximum number of results allowed per search request
-max_search_results = 1000</pre>
+max_search_results = 1000
+
+# Common client parameters
+
+# custom root certificate in PEM format (relative paths resolve under
+# &lt;config-dir&gt;/certificates/)
+# default: unset
+certificate = "custom-ca.pem"
+
+# maximum concurrent idle connections kept per host
+# default: 3
+concurrent = 5
+
+# allow connections to services with invalid or self-signed certificates
+# default: false
+insecure = false
+
+# proxy configuration: "system", "none", or a proxy URL (http://, https://,
+# socks5://, socks5h://)
+# default: "system"
+proxy = "system"
+
+# request timeout in seconds
+# default: 30.0
+timeout = 10.0
+
+# Common authentication parameters
+
+# username
+# default: unset
+user = "bugbite@bugbite.test"
+
+# password
+# default: unset
+#password = "bugbite"
+
+# alternatively, a shell command whose first line of output is the password
+# (run once, on the first request that uses password authentication)
+# default: unset
+#password_command = "pass show bugbite/password"
+
+# API key or personal access token for authentication
+# default: unset
+#key = "a-random-api-key"
+
+# alternatively, a shell command whose first line of output is the API key
+# (run once, on the first request)
+# default: unset
+#key_command = "pass show bugbite/api-key"</pre>
 </div>
 </div>
 </div>
@@ -666,7 +715,7 @@ max_search_results = 1000</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-28 21:19:12 UTC
+Last updated 2026-12-29 07:38:51 UTC
 </div>
 </div>
 </body>

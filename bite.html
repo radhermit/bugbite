@@ -620,7 +620,45 @@ access. Ignored if <code>BUGBITE_&lt;CONNECTION&gt;_PASSWORD</code> or <code>pas
 <h4 id="_bugbite_toml">bugbite.toml</h4>
 <div class="paragraph">
 <p>The main configuration file is <code><em>&lt;config-dir&gt;</em>/bugbite.toml</code> (by default,
-<code><em>$HOME</em>/.config/bugbite/bugbite.toml</code>).</p>
+<code><em>$HOME</em>/.config/bugbite/bugbite.toml</code>). It sets global defaults for connection
+selection and HTTP client parameters, which can be overridden per connection,
+via environment variables, or on the command line.</p>
+</div>
+<div class="literalblock">
+<div class="title">bugbite.toml example</div>
+<div class="content">
+<pre># default connection name or URL used when `-c/--connection` is omitted
+# default: unset
+connection = "gentoo"
+
+# default service type used when `connection` is a direct URL
+# default: unset
+service = "bugzilla"
+
+# Common client parameters
+
+# custom root certificate in PEM format (relative paths resolve under
+# &lt;config-dir&gt;/certificates/)
+# default: unset
+certificate = "custom-ca.pem"
+
+# maximum concurrent idle connections kept per host
+# default: 3
+concurrent = 5
+
+# allow connections to services with invalid or self-signed certificates
+# default: false
+insecure = false
+
+# proxy configuration: "system", "none", or a proxy URL (http://, https://,
+# socks5://, socks5h://)
+# default: "system"
+proxy = "system"
+
+# request timeout in seconds
+# default: 30.0
+timeout = 10.0</pre>
+</div>
 </div>
 </div>
 <div class="sect3">
@@ -652,42 +690,8 @@ connections.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The example below shows an example connection config with comments describing
-each field:</p>
-</div>
-<div class="literalblock">
-<div class="title">Service config example</div>
-<div class="content">
-<pre>[gentoo]
-# one of the service types supported by bugbite
-type = "bugzilla"
-
-# base URL of the service
-base = "https://bugs.gentoo.org/"
-
-# Additional, optional client-related parameters with defaults shown
-
-# custom root certificate in PEM format
-# default: unset
-certificate = "path/to/cert.pem"
-
-# concurrent requests limit
-# default: unset
-concurrent = 5
-
-# allow connection to services with insecure certificates
-# default: false
-insecure = true
-
-# request timeout in seconds (defaults to 30 if unset)
-# default: 30
-timeout = 10</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Each service type may support other config fields which are listed in the
-configuration section of the related service document along with a service
-specific example detailing all fields.</p>
+<p>See the configuration section of service man pages such as <a href="bite-bugzilla.html">bite-bugzilla(1)</a>
+for config examples and service-specific information.</p>
 </div>
 </div>
 </div>
@@ -720,7 +724,7 @@ environment variable handling for the default connection.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-28 21:19:12 UTC
+Last updated 2026-12-29 07:38:51 UTC
 </div>
 </div>
 </body>
