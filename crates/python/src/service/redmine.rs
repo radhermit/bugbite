@@ -1,5 +1,5 @@
 use bugbite::service::redmine as native;
-use bugbite_python_macros::{FromDict, ServiceConfig, ToDict, sync_client, sync_methods};
+use bugbite_python_macros::{ServiceConfig, ToDict, sync_client, sync_methods};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
@@ -8,7 +8,7 @@ pub(crate) mod request;
 
 /// Redmine service config.
 #[pyclass(module = "bugbite.redmine", frozen, eq)]
-#[derive(Clone, Debug, PartialEq, FromDict, ToDict, ServiceConfig)]
+#[derive(Clone, Debug, PartialEq, ToDict, ServiceConfig)]
 pub(crate) struct Config(native::Config);
 
 impl From<native::Config> for Config {
