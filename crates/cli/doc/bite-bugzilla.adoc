@@ -61,29 +61,13 @@ settings with descriptions in comments (client settings override defaults in
 type = "bugzilla"
 base = "https://bugs.gentoo.org"
 
-# username for authentication
-user = "bugbite@bugbite.test"
-
-# password for authentication
-password = "bugbite"
-
-# alternatively, a shell command whose first line of output is the password
-# (run once, on the first request that uses password authentication)
-#password_command = "pass show bugbite/password"
-
-# API key for authentication
-key = "a-random-api-key"
-
-# alternatively, a shell command whose first line of output is the API key
-# (run once, on the first request)
-#key_command = "pass show bugbite/api-key"
+include::{docdir}/common/auth-config.adoc[]
 
 # maximum number of results allowed per search request
-max_search_results = 1000
+# default: set by the service
+#max_search_results = 1000
 
 include::{docdir}/common/client-config.adoc[]
-
-include::{docdir}/common/auth-config.adoc[]
 ....
 
 == See Also

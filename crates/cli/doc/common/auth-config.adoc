@@ -1,5 +1,3 @@
-# Common authentication parameters
-
 # username
 # default: unset
 user = "bugbite@bugbite.test"
