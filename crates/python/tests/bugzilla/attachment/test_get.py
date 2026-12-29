@@ -1,4 +1,4 @@
-"""Tests for the Bugzilla client update method."""
+"""Tests for the Bugzilla client attachment.get() and attachment.get_item() methods."""
 
 import pytest
 from bugbite import BugbiteError

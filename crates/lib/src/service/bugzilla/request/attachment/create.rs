@@ -7,7 +7,9 @@ use byte_unit::Byte;
 use bytes::Bytes;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
-use serde_with::{base64::Base64, serde_as, skip_serializing_none};
+use serde_with::{
+    DeserializeFromStr, SerializeDisplay, base64::Base64, serde_as, skip_serializing_none,
+};
 use strum::{Display, EnumIter, EnumString, VariantNames};
 use tempfile::tempdir;
 use url::Url;
@@ -19,7 +21,18 @@ use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
 
 /// Compression variants supported by attachments.
 #[derive(
-    Display, EnumIter, EnumString, VariantNames, Default, Eq, PartialEq, Debug, Clone, Copy,
+    Display,
+    EnumIter,
+    EnumString,
+    VariantNames,
+    DeserializeFromStr,
+    SerializeDisplay,
+    Default,
+    Eq,
+    PartialEq,
+    Debug,
+    Clone,
+    Copy,
 )]
 #[strum(serialize_all = "lowercase")]
 pub enum Compression {
@@ -128,7 +141,8 @@ where
 }
 
 /// Attachment object.
-#[derive(Debug, Default)]
+#[derive(Serialize, Deserialize, Debug, Default, Clone)]
+#[serde(default)]
 pub struct Attachment {
     /// Path to the attachment.
     pub path: PathBuf,
