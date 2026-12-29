@@ -51,14 +51,15 @@ linkcmd:bite-bugzilla-version[1]::
 
 == Configuration
 
-See the example below for a valid config including authentication information
-with descriptions of the custom service fields in comments:
+See the example below for a valid config including authentication and client
+settings with descriptions in comments (client settings override defaults in
+`bugbite.toml`, see linkcmd:bite[1]):
 
 .Config example
 ....
 [gentoo]
 type = "bugzilla"
-base = "https://bugs.gentoo.org/"
+base = "https://bugs.gentoo.org"
 
 # username for authentication
 user = "bugbite@bugbite.test"
@@ -79,6 +80,8 @@ key = "a-random-api-key"
 
 # maximum number of results allowed per search request
 max_search_results = 1000
+
+include::{docdir}/common/client-config.adoc[]
 ....
 
 == See Also

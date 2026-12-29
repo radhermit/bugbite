@@ -81,7 +81,22 @@ Configuration directories are resolved in the following order:
 ==== bugbite.toml
 
 The main configuration file is `_<config-dir>_/bugbite.toml` (by default,
-`_$HOME_/.config/bugbite/bugbite.toml`).
+`_$HOME_/.config/bugbite/bugbite.toml`). It sets global defaults for connection
+selection and HTTP client parameters, which can be overridden per connection,
+via environment variables, or on the command line.
+
+.bugbite.toml example
+....
+# default connection name or URL used when `-c/--connection` is omitted
+# default: unset
+connection = "gentoo"
+
+# default service type used when `connection` is a direct URL
+# default: unset
+service = "bugzilla"
+
+include::{docdir}/common/client-config.adoc[]
+....
 
 ==== Services
 
@@ -101,40 +116,8 @@ List configured connections with:
 * `bite show connections` -- connection names only
 * `bite show services` -- connections with service details
 
-The example below shows an example connection config with comments describing
-each field:
-
-.Service config example
-....
-[gentoo]
-# one of the service types supported by bugbite
-type = "bugzilla"
-
-# base URL of the service
-base = "https://bugs.gentoo.org/"
-
-# Additional, optional client-related parameters with defaults shown
-
-# custom root certificate in PEM format
-# default: unset
-certificate = "path/to/cert.pem"
-
-# concurrent requests limit
-# default: unset
-concurrent = 5
-
-# allow connection to services with insecure certificates
-# default: false
-insecure = true
-
-# request timeout in seconds (defaults to 30 if unset)
-# default: 30
-timeout = 10
-....
-
-Each service type may support other config fields which are listed in the
-configuration section of the related service document along with a service
-specific example detailing all fields.
+See the configuration section of service man pages such as linkcmd:bite-bugzilla[1]
+for config examples and service-specific information.
 
 === Connections
 

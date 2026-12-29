@@ -1,0 +1,23 @@
+# Common client parameters
+
+# custom root certificate in PEM format (relative paths resolve under
+# <config-dir>/certificates/)
+# default: unset
+certificate = "custom-ca.pem"
+
+# maximum concurrent idle connections kept per host
+# default: 3
+concurrent = 5
+
+# allow connections to services with invalid or self-signed certificates
+# default: false
+insecure = false
+
+# proxy configuration: "system", "none", or a proxy URL (http://, https://,
+# socks5://, socks5h://)
+# default: "system"
+proxy = "system"
+
+# request timeout in seconds
+# default: 30.0
+timeout = 10.0
