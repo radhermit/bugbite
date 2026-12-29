@@ -29,31 +29,23 @@ include::{docdir}/common/global-options.adoc[]
 == Environment variables
 
 `BUGBITE_*` variables override values from configuration files. For connection
-fields, `<CONNECTION>` is uppercased, with non-alphanumeric ASCII runs
-collapsed to `_` (for example, `bug-tracker` becomes `BUG_TRACKER`).
+fields, `<CONNECTION>` is uppercased, with hyphens replaced by `_` (for
+example, `bug-tracker` becomes `BUG_TRACKER`).
 
 `*BUGBITE_CONNECTION*`::
-Select a service connection to use (or a service URL directly)
+Select a service connection to use (or a service URL directly).
 +
-When targeting a service URL environment variable overrides will use the
+When targeting a service URL, environment variable overrides use the
 `BUGBITE_CONNECTION_` prefix since no connection name exists.
 
-`*BUGBITE_<CONNECTION>_KEY*`::
-Set the API key for service access.
+`*BUGBITE_SERVICE*`::
+Set the default service type when `BUGBITE_CONNECTION` (or `-c/--connection`)
+is a direct URL.
 
-`*BUGBITE_<CONNECTION>_KEY_COMMAND*`::
-Set a shell command whose first line of output is the API key for service
-access. Ignored if `BUGBITE_<CONNECTION>_KEY` or `key` is set.
-
-`*BUGBITE_<CONNECTION>_USER*`::
-Set the username for service access.
-
-`*BUGBITE_<CONNECTION>_PASSWORD*`::
-Set the password for service access.
-
-`*BUGBITE_<CONNECTION>_PASSWORD_COMMAND*`::
-Set a shell command whose first line of output is the password for service
-access. Ignored if `BUGBITE_<CONNECTION>_PASSWORD` or `password` is set.
+`*BUGBITE_<CONNECTION>_<FIELD>*`::
+Override any configuration field for `<CONNECTION>` (for example,
+`BUGBITE_GENTOO_USER`, `BUGBITE_GENTOO_KEY`, or
+`BUGBITE_GENTOO_TIMEOUT`), where `<FIELD>` is the uppercased TOML field name.
 
 == Subcommands
 
