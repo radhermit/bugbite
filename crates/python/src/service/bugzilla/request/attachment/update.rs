@@ -16,14 +16,14 @@ impl super::AttachmentClient {
     ///     ids (int | Iterable[int]): Attachment ID(s) to update.
     ///
     /// Keyword Args:
-    ///     comment (str): Comment related to the attachment.
-    ///     description (str): Attachment description.
-    ///     flags (list[FlagChange]): Attachment flags to add, update, or remove.
-    ///     mime_type (str): MIME type of the attachment (e.g. ``"text/plain"``).
-    ///     name (str): Attachment file name.
-    ///     obsolete (bool): Mark the attachment as obsolete.
-    ///     patch (bool): Mark the attachment as a patch file.
-    ///     private (bool): Mark the attachment as private.
+    ///     comment (str | None): Comment related to the attachment.
+    ///     description (str | None): Attachment description.
+    ///     flags (list[FlagChange] | None): Attachment flags to add, update, or remove.
+    ///     mime_type (str | None): MIME type of the attachment (e.g. ``"text/plain"``).
+    ///     name (str | None): Attachment file name.
+    ///     obsolete (bool | None): Mark the attachment as obsolete.
+    ///     patch (bool | None): Mark the attachment as a patch file.
+    ///     private (bool | None): Mark the attachment as private.
     ///
     /// Returns:
     ///     list[int]: List of attachment IDs that were updated.

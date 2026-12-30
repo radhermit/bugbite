@@ -13,6 +13,8 @@ impl super::AttachmentClient {
     ///
     /// Args:
     ///     ids (int | Iterable[int]): ID(s) of attachments to retrieve.
+    ///
+    /// Keyword Args:
     ///     data (bool, optional): Include attachment data.
     ///     deleted (bool, optional): Include deleted attachments.
     ///

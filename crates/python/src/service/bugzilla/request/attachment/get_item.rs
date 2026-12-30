@@ -13,6 +13,8 @@ impl super::AttachmentClient {
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) whose attachments to retrieve.
+    ///
+    /// Keyword Args:
     ///     data (bool, optional): Include attachment data.
     ///     deleted (bool, optional): Include deleted attachments.
     ///     obsolete (bool, optional): Include obsolete attachments.

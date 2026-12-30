@@ -18,6 +18,8 @@ impl super::AttachmentClient {
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to attach files to.
     ///     files (str | PathLike | Iterable[str | PathLike]): File or directory path(s) to attach.
+    ///
+    /// Keyword Args:
     ///     comment (str | None): Comment related to the attachment.
     ///     description (str | None): Attachment description, defaults to the submitted file name.
     ///     flags (list[dict] | None): Attachment flags to set on creation.
