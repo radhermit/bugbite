@@ -6,6 +6,7 @@ use bugbite_python_macros::ToDict;
 use bytes::Bytes;
 use derive_more::Display;
 use indexmap::IndexSet;
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use pythonize::pythonize;
@@ -123,16 +124,28 @@ impl Attachment {
     ///
     /// Returns:
     ///     pathlib.Path: Path to the written file.
+    ///
+    /// Raises:
+    ///     ValueError: If the attachment has no data or its filename is invalid.
+    ///     OSError: If writing the file to disk fails.
     #[pyo3(signature = (path=None))]
     fn save(&self, py: Python<'_>, path: Option<PathBuf>) -> PyResult<PathBuf> {
-        let fallback_name = Path::new(&self.0.file_name)
-            .file_name()
-            .unwrap_or_else(|| std::ffi::OsStr::new("attachment"));
+        if self.0.data.is_empty() {
+            return Err(PyValueError::new_err("attachment has no data"));
+        }
 
+        // determine default file name
+        let safe_name = || {
+            Path::new(&self.0.file_name).file_name().ok_or_else(|| {
+                PyValueError::new_err(format!("invalid filename: {}", self.0.file_name))
+            })
+        };
+
+        // determine file path
         let dest = match path {
-            Some(p) if p.is_dir() => p.join(self.file_name()),
+            Some(p) if p.is_dir() => p.join(safe_name()?),
             Some(p) => p,
-            None => PathBuf::from(fallback_name),
+            None => PathBuf::from(safe_name()?),
         };
 
         // release the GIL while performing blocking disk I/O

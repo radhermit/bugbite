@@ -135,7 +135,7 @@ async def test_save_missing_parent_directory(attachment, tmp_path):
         attachment.save(dest)
 
 
-async def test_save_sanitizes_traversal_filename(
+async def test_save_sanitizes_traversal(
     server, client, testdata, tmp_path, monkeypatch
 ):
     """Verify save() strips directory traversal components from filenames."""
@@ -146,23 +146,56 @@ async def test_save_sanitizes_traversal_filename(
 
     (attachment,) = await client.attachment.get(123)
     assert attachment.file_name == "../escaped.txt"
-    saved = attachment.save()
 
+    # saving strips traversal from file name
+    saved = attachment.save()
     assert saved == Path("escaped.txt")
-    assert (tmp_path / "escaped.txt").read_text() == "hello"
+    assert (tmp_path / "escaped.txt").read_bytes() == b"hello"
     assert not (tmp_path.parent / "escaped.txt").exists()
 
+    # verify explicit directory target also sanitizes traversal
+    subdir = tmp_path / "sub"
+    subdir.mkdir()
+    saved = attachment.save(subdir)
+    assert saved == subdir / "escaped.txt"
+    assert saved.read_bytes() == b"hello"
 
-async def test_save_fallback_filename(server, client, testdata, tmp_path, monkeypatch):
-    """Verify save() overrides invalid filenames with fallback."""
+
+async def test_save_invalid_filename(server, client, testdata, tmp_path, monkeypatch):
+    """Verify save() with invalid filename."""
     monkeypatch.chdir(tmp_path)
     server.respond_one(
         200, testdata / "bugzilla/attachment/get/single-bad-filename.json"
     )
 
     (attachment,) = await client.attachment.get(123)
-    assert attachment.file_name == ".."
-    saved = attachment.save()
 
+    with pytest.raises(ValueError, match="invalid filename: .."):
+        attachment.save()
+    with pytest.raises(ValueError, match="invalid filename: .."):
+        attachment.save(tmp_path)
+
+    saved = attachment.save("attachment")
     assert saved == Path("attachment")
-    assert (tmp_path / "attachment").read_text() == "hello"
+    assert (tmp_path / "attachment").read_bytes() == b"hello"
+
+
+async def test_save_overwrites_existing_file(attachment, tmp_path):
+    """Verify save() overwrites an existing destination file."""
+    dest = tmp_path / "existing.txt"
+    dest.write_text("old content")
+
+    saved = attachment.save(dest)
+    assert saved == dest
+    assert dest.read_bytes() == bytes(attachment)
+
+
+async def test_save_empty_attachment(server, client, testdata):
+    """Verify save() raises ValueError when attachment has no data."""
+    server.respond_one(
+        200, testdata / "bugzilla/attachment/get/single-without-data.json"
+    )
+    (attachment,) = await client.attachment.get(123, data=False)
+    assert attachment.is_empty
+    with pytest.raises(ValueError, match="attachment has no data"):
+        attachment.save()
