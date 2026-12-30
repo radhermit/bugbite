@@ -9,7 +9,7 @@ use pythonize::pythonize;
 
 use crate::types::{FrozenSet, Timestamp};
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, hash, str)]
 #[derive(Debug, PartialEq, Eq, Hash, Display, ToDict)]
 #[display("{}: {} ({})", _0.id, _0.file_name, _0.summary)]
 pub(crate) struct Attachment(native::Attachment);
@@ -132,7 +132,7 @@ impl From<native::Attachment> for Attachment {
     }
 }
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, ToDict)]
 pub(crate) struct Bug(native::Bug);
 
@@ -354,7 +354,7 @@ impl From<native::Bug> for Bug {
     }
 }
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, ToDict)]
 pub(crate) struct Comment(native::Comment);
 
@@ -431,7 +431,7 @@ impl From<native::Comment> for Comment {
     }
 }
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
 pub(crate) struct Event(native::Event);
 
@@ -462,7 +462,7 @@ impl From<native::Event> for Event {
     }
 }
 
-#[pyclass(module = "bugbite.bugzilla", frozen, eq)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq)]
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Change(native::Change);
 
@@ -500,7 +500,7 @@ impl From<native::Change> for Change {
 }
 
 /// Flag metadata attached to a Bugzilla bug or attachment.
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, ToDict)]
 pub(crate) struct Flag(native::Flag);
 

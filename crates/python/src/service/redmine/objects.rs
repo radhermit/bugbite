@@ -8,7 +8,7 @@ use pythonize::pythonize;
 use crate::types::Timestamp;
 
 /// Redmine issue record containing metadata, comments, and custom fields.
-#[pyclass(module = "bugbite.redmine", frozen, eq, str)]
+#[pyclass(module = "bugbite.redmine.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display, ToDict)]
 pub(crate) struct Issue(native::Issue);
 
@@ -95,7 +95,7 @@ impl From<native::Issue> for Issue {
 }
 
 /// Comment or journal note posted on a Redmine issue.
-#[pyclass(module = "bugbite.redmine", frozen, eq, str)]
+#[pyclass(module = "bugbite.redmine.objects", frozen, eq, str)]
 #[derive(Debug, PartialEq, Eq, Display)]
 pub(crate) struct Comment(native::Comment);
 

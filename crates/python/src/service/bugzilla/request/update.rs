@@ -126,7 +126,7 @@ impl Merge<Params> for native::Parameters {
 }
 
 /// Summary of changes applied to a single bug during an update request.
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, Clone, PartialEq, Eq, Display, ToDict)]
 pub(crate) struct BugChange(native::BugChange);
 
@@ -217,7 +217,7 @@ impl From<native::BugChange> for BugChange {
 }
 
 /// Represents the before-and-after values for a single modified Bugzilla field.
-#[pyclass(module = "bugbite.bugzilla", frozen, eq, hash, str)]
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, hash, str)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display, ToDict)]
 pub(crate) struct FieldChange(native::FieldChange);
 

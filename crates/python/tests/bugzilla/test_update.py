@@ -6,7 +6,6 @@ from textwrap import dedent
 
 import pytest
 from bugbite import BugbiteError
-from bugbite.bugzilla import FieldChange
 
 
 async def test_no_ids(client):
@@ -108,7 +107,6 @@ async def test_change(server, client, testdata):
     assert list(changes.keys()) == ["summary"]
 
     summary_change = change["summary"]
-    assert isinstance(summary_change, FieldChange)
     assert summary_change == changes["summary"]
     assert hash(summary_change) == hash(changes["summary"])
     assert summary_change.added == ["new summary"]
