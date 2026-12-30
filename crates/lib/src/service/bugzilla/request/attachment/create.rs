@@ -145,6 +145,7 @@ where
 #[serde(default)]
 pub struct Attachment {
     /// Path to the attachment.
+    #[serde(skip)]
     pub path: PathBuf,
 
     /// Comment related to the attachment.
@@ -171,7 +172,7 @@ pub struct Attachment {
     /// Compress the attachment using a given compression type.
     pub compress: Option<Compression>,
 
-    /// Automatically compress the attachment if it exceeds a given size in MB.
+    /// Automatically compress the attachment if it exceeds a given size.
     pub auto_compress: Option<Byte>,
 
     /// Automatically truncate plain text attachments if exceeding a number of lines.
