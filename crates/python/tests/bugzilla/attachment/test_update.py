@@ -8,27 +8,47 @@ from bugbite import BugbiteError
 
 
 async def test_no_ids(client):
+    """Verify attachment.update() raises TypeError when called without arguments."""
     with pytest.raises(TypeError):
         await client.attachment.update()
 
 
 async def test_invalid_ids(client):
-    with pytest.raises(TypeError):
-        await client.attachment.update("id")
+    """Verify attachment.update() rejects invalid ID types and strings."""
+    for value in [True, False, "", "id", object()]:
+        with pytest.raises(TypeError):
+            await client.attachment.update(value)
 
 
 async def test_nonexistent_attachment(server, client, testdata):
+    """Verify attachment.update() raises BugbiteError when the attachment does not exist."""
     server.respond_one(404, testdata / "bugzilla/attachment/update/nonexistent.json")
     with pytest.raises(BugbiteError, match="The attachment id 0 is invalid"):
         await client.attachment.update(0, description="new")
 
 
 async def test_no_parameters(server, client):
+    """Verify attachment.update() raises BugbiteError when no update fields are specified."""
     with pytest.raises(BugbiteError, match="no parameters specified"):
         await client.attachment.update(0)
 
 
+async def test_attachment_object(server, client, testdata):
+    """Verify attachment.update() accepts an Attachment instance directly."""
+    server.respond_one(200, testdata / "bugzilla/attachment/get/single-plain-text.json")
+    (attachment,) = await client.attachment.get(123)
+
+    server.respond_one(
+        200,
+        testdata / "bugzilla/attachment/update/no-change.json",
+        target="/rest/bug/attachment/123",
+    )
+    (update,) = await client.attachment.update(attachment, description="new")
+    assert update.id == 1
+
+
 async def test_no_changes(server, client, testdata):
+    """Verify attachment.update() handles responses with no modified fields."""
     server.respond_one(200, testdata / "bugzilla/attachment/update/no-change.json")
     (update,) = await client.attachment.update(1, description="new")
     assert not update
@@ -43,6 +63,7 @@ async def test_no_changes(server, client, testdata):
 
 
 async def test_single_change(server, client, testdata):
+    """Verify attachment.update() parses field changes and supports mapping operations."""
     server.respond_one(200, testdata / "bugzilla/attachment/update/single-change.json")
     (update,) = await client.attachment.update(1, description="new")
     assert update

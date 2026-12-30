@@ -73,9 +73,16 @@ impl<T: Eq> From<RangeOrValue<T>> for native::RangeOrValue<T> {
 #[derive(Debug, Clone)]
 pub(crate) struct SetChange<T>(native::SetChange<T>);
 
-impl<T> From<SetChange<T>> for native::SetChange<T> {
+impl<T, U> From<SetChange<T>> for native::SetChange<U>
+where
+    U: From<T>,
+{
     fn from(val: SetChange<T>) -> Self {
-        val.0
+        match val.0 {
+            native::SetChange::Add(v) => native::SetChange::Add(v.into()),
+            native::SetChange::Remove(v) => native::SetChange::Remove(v.into()),
+            native::SetChange::Set(v) => native::SetChange::Set(v.into()),
+        }
     }
 }
 

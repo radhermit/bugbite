@@ -7,16 +7,18 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany};
+use crate::args::OneOrMany;
 use crate::kwargs::Kwargs;
+use crate::service::bugzilla::types::BugRef;
 
 #[sync_methods(super::AttachmentClientSync)]
 #[pymethods]
 impl super::AttachmentClient {
-    /// Create attachments for one or more bug IDs.
+    /// Create attachments for one or more bugs.
     ///
     /// Args:
-    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to attach files to.
+    ///     ids (int | str | Bug | Iterable[int | str | Bug]): Bug ID(s), alias(es),
+    ///         or ``Bug`` instance(s) to attach files to.
     ///     files (str | PathLike | Iterable[str | PathLike]): File or directory path(s) to attach.
     ///
     /// Keyword Args:
@@ -37,7 +39,7 @@ impl super::AttachmentClient {
     fn create<'py>(
         &self,
         py: Python<'py>,
-        ids: OneOrMany<ItemId>,
+        ids: OneOrMany<BugRef>,
         files: OneOrMany<PathBuf>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {

@@ -3,17 +3,19 @@ use bugbite_python_macros::sync_methods;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany};
+use crate::args::OneOrMany;
 use crate::service::bugzilla::objects::Bug;
+use crate::service::bugzilla::types::BugRef;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
 #[sync_methods(BugzillaSync)]
 #[pymethods]
 impl Bugzilla {
-    /// Fetch one or more bugs by ID or alias.
+    /// Fetch one or more bugs.
     ///
     /// Args:
-    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to retrieve.
+    ///     ids (int | str | Bug | Iterable[int | str | Bug]): Bug ID(s), alias(es),
+    ///         or ``Bug`` instance(s) to retrieve.
     ///
     /// Keyword Args:
     ///     attachments (bool, optional): Include bug attachments in the response. Defaults to ``False``.
@@ -26,7 +28,7 @@ impl Bugzilla {
     fn get<'py>(
         &self,
         py: Python<'py>,
-        ids: OneOrMany<ItemId>,
+        ids: OneOrMany<BugRef>,
         attachments: bool,
         comments: bool,
         history: bool,

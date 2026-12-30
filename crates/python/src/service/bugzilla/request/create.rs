@@ -8,7 +8,7 @@ use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemIds, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::objects::FlagChange;
+use crate::service::bugzilla::types::FlagChange;
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
 struct Params {

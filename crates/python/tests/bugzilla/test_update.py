@@ -9,26 +9,38 @@ from bugbite import BugbiteError
 
 
 async def test_no_ids(client):
+    """Verify update() raises TypeError when called without arguments."""
     with pytest.raises(TypeError):
         await client.update()
 
 
 async def test_multiple_id_params(client):
+    """Verify update() raises TypeError when passed multiple positional arguments."""
     with pytest.raises(TypeError):
         await client.update(1, 2, 3)
 
 
+async def test_invalid_id(client):
+    """Verify update() rejects invalid ID types and empty string aliases."""
+    for value in [True, False, "", object()]:
+        with pytest.raises(TypeError):
+            await client.update(value, summary="summary")
+
+
 async def test_no_parameters(client):
+    """Verify update() raises BugbiteError when no update fields are specified."""
     with pytest.raises(BugbiteError, match="no parameters specified"):
         await client.update(1)
 
 
 async def test_authentication_required(client_no_auth):
+    """Verify update() raises BugbiteError when client has no credentials."""
     with pytest.raises(BugbiteError, match="authentication required"):
         await client_no_auth.update(1, comment="comment")
 
 
 async def test_unexpected_kwargs(client):
+    """Verify update() raises TypeError on unknown keyword arguments."""
     with pytest.raises(
         TypeError, match=re.escape("unexpected keyword argument(s): kwargs")
     ):
@@ -37,13 +49,20 @@ async def test_unexpected_kwargs(client):
 
 @pytest.mark.parametrize(
     "value",
-    ["", "+alias", "-alias", "=alias", "alias"],
+    ["", "+alias", "-alias", "=alias", "alias", True],
     ids=repr,
 )
 async def test_kwargs_blocks_invalid(client, value):
     """Verify invalid blocks parameter parsing."""
     with pytest.raises(TypeError):
         await client.update(1, blocks=value)
+
+
+@pytest.mark.parametrize("value", [True, False, "", "alias", object()], ids=repr)
+async def test_kwargs_duplicate_of_invalid(client, value):
+    """Verify invalid duplicate_of parameter types raise TypeError."""
+    with pytest.raises(TypeError):
+        await client.update(1, duplicate_of=value)
 
 
 @pytest.mark.parametrize(
@@ -57,7 +76,23 @@ async def test_kwargs_blocks_valid(server, client, testdata, value):
     await client.update(1, blocks=value)
 
 
+async def test_bug_objects(server, client, testdata):
+    """Verify update() accepts Bug instances for target ids and relation fields."""
+    server.respond_one(200, testdata / "bugzilla/get/single-bug.json")
+    (bug,) = await client.get(1)
+
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    (update,) = await client.update(
+        bug,
+        blocks=bug,
+        depends=[bug],
+        duplicate_of=bug,
+    )
+    assert update.id == bug.id
+
+
 async def test_no_changes(server, client, testdata):
+    """Verify update() handles responses with no modified fields."""
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
     (change,) = await client.update(
         1,
@@ -83,6 +118,7 @@ async def test_no_changes(server, client, testdata):
 
 
 async def test_change(server, client, testdata):
+    """Verify update() parses field changes and supports mapping operations."""
     server.respond_one(200, testdata / "bugzilla/update/summary.json")
     (update,) = await client.update(1, summary="new summary")
 
@@ -159,3 +195,13 @@ async def test_templates(server, client, testdata, tmp_path):
         status = "+"
     """).strip()
     assert expected == merged_path.read_text().strip()
+
+
+async def test_update_multiple(server, client, testdata):
+    """Verify update() accepts a mixed sequence of IDs, aliases, and Bug instances."""
+    server.respond_one(200, testdata / "bugzilla/get/single-bug.json")
+    (bug,) = await client.get(1)
+
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    updates = await client.update([1, "alias", bug], status="ASSIGNED")
+    assert len(updates) >= 1

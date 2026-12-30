@@ -5,6 +5,7 @@ use pyo3::types::PyDict;
 
 pub(crate) mod objects;
 pub(crate) mod request;
+pub(crate) mod types;
 
 /// Bugzilla service config.
 #[pyclass(module = "bugbite.bugzilla", frozen, eq)]

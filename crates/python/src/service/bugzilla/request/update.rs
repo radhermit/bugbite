@@ -9,22 +9,22 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDateTime, PyDict, PyIterator, PyList, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany};
+use crate::args::OneOrMany;
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::objects::FlagChange;
+use crate::service::bugzilla::types::{BugId, BugRef, FlagChange};
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 use crate::types::SetChange;
 
 struct Params {
     alias: Option<OneOrMany<SetChange<String>>>,
     assignee: Option<String>,
-    blocks: Option<OneOrMany<SetChange<u64>>>,
+    blocks: Option<OneOrMany<SetChange<BugId>>>,
     cc: Option<OneOrMany<SetChange<String>>>,
     comment: Option<String>,
     comment_is_private: Option<bool>,
     component: Option<String>,
-    depends: Option<OneOrMany<SetChange<u64>>>,
-    duplicate_of: Option<u64>,
+    depends: Option<OneOrMany<SetChange<BugId>>>,
+    duplicate_of: Option<BugId>,
     flags: Option<OneOrMany<FlagChange>>,
     groups: Option<OneOrMany<SetChange<String>>>,
     keywords: Option<OneOrMany<SetChange<String>>>,
@@ -96,7 +96,7 @@ impl Merge<Params> for native::Parameters {
             comment_is_private: other.comment_is_private,
             component: other.component,
             depends: other.depends.map(Into::into),
-            duplicate_of: other.duplicate_of,
+            duplicate_of: other.duplicate_of.map(Into::into),
             flags: other.flags.map(Into::into),
             groups: other.groups.map(Into::into),
             keywords: other.keywords.map(Into::into),
@@ -246,33 +246,38 @@ impl BugChange {
 #[sync_methods(BugzillaSync)]
 #[pymethods]
 impl Bugzilla {
-    /// Update bug(s).
+    /// Update one or more bugs.
     ///
     /// Args:
-    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to update.
+    ///     ids (int | str | Bug | Iterable[int | str | Bug]): Bug ID(s), alias(es),
+    ///         or ``Bug`` instance(s) to update.
     ///
     /// Keyword Args:
-    ///     alias (str | list[str], optional): Unique alias or sequence of aliases for the bug.
+    ///     alias (str | list[str], optional): Alias change(s) for the bug.
     ///     assignee (str, optional): Login name of the user to assign the bug to.
-    ///     blocks (int | list[int], optional): Bug ID(s) that this bug blocks.
-    ///     cc (str | list[str], optional): User login name(s) to add to the CC list.
+    ///     blocks (int | Bug | list[int | Bug], optional): Bug ID(s) or ``Bug``
+    ///         instance(s) that this bug blocks.
+    ///     cc (str | list[str], optional): User login name(s) to update on the CC list.
     ///     comment (str, optional): Comment to add to the bug.
     ///     comment_is_private (bool, optional): Enable/disable comment privacy.
     ///     component (str, optional): Name of a valid component within the target product.
-    ///     depends (int | list[int], optional): Bug ID(s) that this bug depends on.
-    ///     duplicate_of (int, optional): Bug ID that this bug is a duplicate of.
-    ///     flags (str | list[str], optional): Flag change(s) to apply (e.g. ``"review+"`` or ``"needinfo?"``).
-    ///     groups (str | list[str], optional): Group name(s) to put the bug into.
-    ///     keywords (str | list[str], optional): Keyword(s) to attach to the bug.
+    ///     depends (int | Bug | list[int | Bug], optional): Bug ID(s) or ``Bug``
+    ///         instance(s) that this bug depends on.
+    ///     duplicate_of (int | Bug, optional): Bug ID or ``Bug`` instance that this bug
+    ///         is a duplicate of.
+    ///     flags (str | list[str], optional): Flag change(s) to apply (e.g. ``"review+"``
+    ///         or ``"needinfo?"``).
+    ///     groups (str | list[str], optional): Group name(s) to add or remove.
+    ///     keywords (str | list[str], optional): Keyword(s) to add or remove.
     ///     os (str, optional): Operating system (e.g. ``"Linux"``, ``"All"``).
     ///     platform (str, optional): Hardware platform (e.g. ``"All"``, ``"PC"``).
     ///     priority (str, optional): Priority level (e.g. ``"Normal"``, ``"High"``).
-    ///     product (str, optional): Name of the product the bug is being filed against.
+    ///     product (str, optional): Name of the product the bug belongs to.
     ///     qa (str, optional): Login name of the QA contact for the bug.
-    ///     resolution (str, optional): Initial resolution if creating a closed bug (e.g. ``"FIXED"``).
-    ///     see_also (str | list[str], optional): External URL(s) or bug reference(s) to link.
+    ///     resolution (str, optional): Resolution status (e.g. ``"FIXED"``).
+    ///     see_also (str | list[str], optional): External URL(s) or bug reference(s) to update.
     ///     severity (str, optional): Severity level (e.g. ``"normal"``, ``"major"``, ``"enhancement"``).
-    ///     status (str, optional): Initial bug status (defaults to the server's default status).
+    ///     status (str, optional): Bug status (e.g. ``"ASSIGNED"``, ``"RESOLVED"``).
     ///     summary (str, optional): Brief one-line summary of the bug.
     ///     target (str, optional): Target milestone for the bug.
     ///     url (str, optional): URL associated with the bug.
@@ -281,15 +286,15 @@ impl Bugzilla {
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
     ///     cf_* (str | Sequence[str] | None, optional): Custom fields accepting a string,
-    ///         a sequence of strings, or `None` to match unset fields.
+    ///         a sequence of strings, or ``None`` to clear fields.
     ///
     /// Returns:
-    ///     int: The newly created bug ID.
+    ///     list[BugUpdate]: Summary of changes applied to each updated bug.
     #[pyo3(signature = (ids, *, **kwargs))]
     fn update<'py>(
         &self,
         py: Python<'py>,
-        ids: OneOrMany<ItemId>,
+        ids: OneOrMany<BugRef>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut kwargs = Kwargs::try_from(kwargs)?;

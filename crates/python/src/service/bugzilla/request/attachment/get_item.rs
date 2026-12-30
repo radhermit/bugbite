@@ -3,8 +3,9 @@ use bugbite_python_macros::sync_methods;
 use pyo3::prelude::*;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemId, OneOrMany};
+use crate::args::OneOrMany;
 use crate::service::bugzilla::objects::Attachment;
+use crate::service::bugzilla::types::BugRef;
 
 #[sync_methods(super::AttachmentClientSync)]
 #[pymethods]
@@ -12,7 +13,8 @@ impl super::AttachmentClient {
     /// Retrieve attachments for one or more bugs.
     ///
     /// Args:
-    ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) whose attachments to retrieve.
+    ///     ids (int | str | Bug | Iterable[int | str | Bug]): Bug ID(s), alias(es),
+    ///         or ``Bug`` instance(s) whose attachments to retrieve.
     ///
     /// Keyword Args:
     ///     data (bool, optional): Include attachment data.
@@ -25,7 +27,7 @@ impl super::AttachmentClient {
     fn get_item<'py>(
         &self,
         py: Python<'py>,
-        ids: OneOrMany<ItemId>,
+        ids: OneOrMany<BugRef>,
         data: bool,
         deleted: bool,
         obsolete: bool,

@@ -5,22 +5,26 @@ from bugbite import BugbiteError
 
 
 async def test_no_ids(client):
+    """Verify get() raises TypeError when called without arguments."""
     with pytest.raises(TypeError):
         await client.get()
 
 
 async def test_multiple_id_params(client):
+    """Verify get() raises TypeError when passed multiple positional arguments."""
     with pytest.raises(TypeError):
         await client.get(1, 2, 3)
 
 
 async def test_invalid_id(client):
-    for value in [True, False, object()]:
+    """Verify get() rejects invalid ID types and empty string aliases."""
+    for value in [True, False, "", object()]:
         with pytest.raises(TypeError):
             await client.get(value)
 
 
 async def test_nonexistent_bug(server, client, testdata):
+    """Verify get() raises BugbiteError when the target bug does not exist."""
     server.respond_one(404, testdata / "bugzilla/errors/nonexistent-bug.json")
 
     with pytest.raises(BugbiteError, match="Bug #1 does not exist"):
@@ -28,6 +32,7 @@ async def test_nonexistent_bug(server, client, testdata):
 
 
 async def test_invalid_response(server, client, testdata):
+    """Verify get() raises BugbiteError when the server returns malformed JSON."""
     server.respond_one(200, testdata / "bugzilla/get/invalid.json")
 
     with pytest.raises(
@@ -39,6 +44,7 @@ async def test_invalid_response(server, client, testdata):
 
 @pytest.mark.parametrize("id", [1, "1", [1], ["1"]], ids=repr)
 async def test_get_single(server, client, testdata, id):
+    """Verify get() retrieves a single bug by ID, alias, or Bug instance with optional sub-resources."""
     server.respond_every(
         200, testdata / "bugzilla/get/single-bug.json", target="/rest/bug/1"
     )
@@ -63,6 +69,10 @@ async def test_get_single(server, client, testdata, id):
     assert not bug.comments
     assert not bug.history
 
+    # re-fetch using Bug object directly
+    (refetched,) = await client.get(bug)
+    assert refetched == bug
+
     # bug with all extra data
     (bug,) = await client.get(id, attachments=True, comments=True, history=True)
     assert bug.id == 1
@@ -72,6 +82,7 @@ async def test_get_single(server, client, testdata, id):
 
 
 async def test_get_multiple(server, client, testdata):
+    """Verify get() retrieves multiple bugs in a single request."""
     server.respond_one(200, testdata / "bugzilla/get/multiple-bugs.json")
     ids = [12345, 23456, 34567]
     bugs = await client.get(ids)

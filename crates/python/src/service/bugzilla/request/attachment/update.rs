@@ -11,6 +11,7 @@ use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::OneOrMany;
 use crate::kwargs::Kwargs;
+use crate::service::bugzilla::types::AttachmentId;
 use crate::traits::PyRepr;
 
 /// Summary of changes applied to a single bug during an update request.
@@ -128,15 +129,16 @@ impl AttachmentChange {
 #[sync_methods(super::AttachmentClientSync)]
 #[pymethods]
 impl super::AttachmentClient {
-    /// Update attachments.
+    /// Update one or more attachments.
     ///
     /// Args:
-    ///     ids (int | Iterable[int]): Attachment ID(s) to update.
+    ///     ids (int | Attachment | Iterable[int | Attachment]): Attachment ID(s) or
+    ///         ``Attachment`` instance(s) to update.
     ///
     /// Keyword Args:
     ///     comment (str | None): Comment related to the attachment.
     ///     description (str | None): Attachment description.
-    ///     flags (list[FlagChange] | None): Attachment flags to add, update, or remove.
+    ///     flags (str | list[str] | None): Attachment flag change(s) to apply (e.g. ``"review+"``).
     ///     mime_type (str | None): MIME type of the attachment (e.g. ``"text/plain"``).
     ///     name (str | None): Attachment file name.
     ///     obsolete (bool | None): Mark the attachment as obsolete.
@@ -144,16 +146,16 @@ impl super::AttachmentClient {
     ///     private (bool | None): Mark the attachment as private.
     ///
     /// Returns:
-    ///     list[int]: List of attachment IDs that were updated.
+    ///     list[AttachmentUpdate]: Summary of changes applied to each updated attachment.
     #[pyo3(signature = (ids, *, **kwargs))]
     fn update<'py>(
         &self,
         py: Python<'py>,
-        ids: OneOrMany<u64>,
+        ids: OneOrMany<AttachmentId>,
         kwargs: Option<&Bound<'py, PyDict>>,
     ) -> PyResult<Bound<'py, PyAny>> {
         let mut kwargs = Kwargs::try_from(kwargs)?;
-        let mut request = self.0.attachment().update(ids);
+        let mut request = self.0.attachment().update(Vec::<u64>::from(ids));
         request.params = kwargs.extract()?;
         kwargs.ensure_empty()?;
 
