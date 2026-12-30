@@ -128,10 +128,10 @@ impl Merge<Params> for native::Parameters {
 /// Summary of changes applied to a single bug during an update request.
 #[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
 #[derive(Debug, Clone, PartialEq, Eq, Display, ToDict)]
-pub(crate) struct BugChange(native::BugChange);
+pub(crate) struct BugUpdate(native::BugUpdate);
 
 #[pymethods]
-impl BugChange {
+impl BugUpdate {
     /// The unique numeric ID of the updated bug.
     #[getter]
     fn id(&self) -> u64 {
@@ -143,8 +143,8 @@ impl BugChange {
     ///
     /// If no changes occured then this is the last time the bug was updated.
     #[getter]
-    fn updated<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDateTime>> {
-        let dt = TimeZone::UTC.to_datetime(self.0.updated);
+    fn time<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDateTime>> {
+        let dt = TimeZone::UTC.to_datetime(self.0.time);
         let utc = PyTzInfo::utc(py)?;
         PyDateTime::new(
             py,
@@ -165,13 +165,13 @@ impl BugChange {
         self.0.comment.clone()
     }
 
-    /// Mapping of modified field names to their corresponding `FieldChange` details.
+    /// Mapping of modified fields to their corresponding changes.
     #[getter]
-    fn changes(&self) -> IndexMap<String, FieldChange> {
+    fn changes(&self) -> IndexMap<String, BugChange> {
         self.0
             .changes
             .iter()
-            .map(|(k, v)| (k.clone(), FieldChange(v.clone())))
+            .map(|(k, v)| (k.clone(), BugChange(v.clone())))
             .collect()
     }
 
@@ -185,7 +185,7 @@ impl BugChange {
 
     fn __repr__(&self) -> String {
         format!(
-            "<BugChange id={} changes={} comment={}>",
+            "<BugUpdate id={} changes={} comment={}>",
             self.0.id,
             self.0.changes.len(),
             self.0.comment.is_some(),
@@ -196,12 +196,12 @@ impl BugChange {
         self.0.changes.contains_key(key)
     }
 
-    fn __getitem__(&self, key: &str) -> PyResult<FieldChange> {
+    fn __getitem__(&self, key: &str) -> PyResult<BugChange> {
         self.0
             .changes
             .get(key)
             .cloned()
-            .map(FieldChange)
+            .map(BugChange)
             .ok_or_else(|| PyKeyError::new_err(key.to_string()))
     }
 
@@ -210,8 +210,8 @@ impl BugChange {
     }
 }
 
-impl From<native::BugChange> for BugChange {
-    fn from(value: native::BugChange) -> Self {
+impl From<native::BugUpdate> for BugUpdate {
+    fn from(value: native::BugUpdate) -> Self {
         Self(value)
     }
 }
@@ -219,10 +219,10 @@ impl From<native::BugChange> for BugChange {
 /// Represents the before-and-after values for a single modified Bugzilla field.
 #[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, hash, str)]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Display, ToDict)]
-pub(crate) struct FieldChange(native::FieldChange);
+pub(crate) struct BugChange(native::BugChange);
 
 #[pymethods]
-impl FieldChange {
+impl BugChange {
     /// The values added to the field.
     #[getter]
     fn added(&self) -> Vec<String> {
@@ -237,7 +237,7 @@ impl FieldChange {
 
     fn __repr__(&self) -> String {
         format!(
-            "FieldChange(added={:?}, removed={:?})",
+            "BugChange(added={:?}, removed={:?})",
             self.0.added, self.0.removed
         )
     }
@@ -309,7 +309,7 @@ impl Bugzilla {
 
         future_into_py(py, async move {
             let changes = request.send().await?;
-            Ok(changes.into_iter().map(BugChange::from).collect::<Vec<_>>())
+            Ok(changes.into_iter().map(BugUpdate::from).collect::<Vec<_>>())
         })
     }
 }

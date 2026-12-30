@@ -38,7 +38,7 @@ mod ext {
                 AttachmentChange, AttachmentUpdate,
             };
             #[pymodule_export]
-            use crate::service::bugzilla::request::update::{BugChange, FieldChange};
+            use crate::service::bugzilla::request::update::{BugChange, BugUpdate};
         }
     }
 

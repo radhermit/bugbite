@@ -73,7 +73,7 @@ async def test_no_changes(server, client, testdata):
     assert not change
     assert len(change) == 0
     assert change.id == 1
-    assert change.updated == datetime.fromisoformat("2024-08-19T10:49:01Z")
+    assert change.time == datetime.fromisoformat("2024-08-19T10:49:01Z")
     assert change.comment is None
     assert change.changes == {}
     assert list(change) == []
@@ -84,29 +84,29 @@ async def test_no_changes(server, client, testdata):
 
 async def test_change(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/update/summary.json")
-    (change,) = await client.update(1, summary="new summary")
+    (update,) = await client.update(1, summary="new summary")
 
-    assert change
-    assert len(change) == 1
-    assert change.id == 123
-    assert change.updated == datetime.fromisoformat("2024-08-19T10:49:01Z")
-    assert change.comment is None
+    assert update
+    assert len(update) == 1
+    assert update.id == 123
+    assert update.time == datetime.fromisoformat("2024-08-19T10:49:01Z")
+    assert update.comment is None
     expected = dedent("""
         === Bug #123 ===
         --- Updated fields ---
         summary: old summary -> new summary
     """).strip()
-    assert str(change) == expected
-    assert repr(change) == "<BugChange id=123 changes=1 comment=false>"
+    assert str(update) == expected
+    assert repr(update) == "<BugUpdate id=123 changes=1 comment=false>"
 
-    assert "summary" in change
-    assert "status" not in change
-    assert list(change) == ["summary"]
+    assert "summary" in update
+    assert "status" not in update
+    assert list(update) == ["summary"]
 
-    changes = change.changes
+    changes = update.changes
     assert list(changes.keys()) == ["summary"]
 
-    summary_change = change["summary"]
+    summary_change = update["summary"]
     assert summary_change == changes["summary"]
     assert hash(summary_change) == hash(changes["summary"])
     assert summary_change.added == ["new summary"]
@@ -117,7 +117,7 @@ async def test_change(server, client, testdata):
     }
     assert (
         repr(summary_change)
-        == 'FieldChange(added=["new summary"], removed=["old summary"])'
+        == 'BugChange(added=["new summary"], removed=["old summary"])'
     )
 
 

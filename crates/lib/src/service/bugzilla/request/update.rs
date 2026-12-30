@@ -90,16 +90,16 @@ pub struct Request {
     pub params: Parameters,
 }
 
-/// Changes made to a field.
+/// Changes made to a specific bug field.
 #[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Hash, Clone)]
-pub struct FieldChange {
+pub struct BugChange {
     #[serde(deserialize_with = "comma_space_separated")]
     pub added: Vec<String>,
     #[serde(deserialize_with = "comma_space_separated")]
     pub removed: Vec<String>,
 }
 
-impl fmt::Display for FieldChange {
+impl fmt::Display for BugChange {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let removed = self.removed.join(", ");
         let added = self.added.join(", ");
@@ -107,23 +107,23 @@ impl fmt::Display for FieldChange {
             (false, false) => write!(f, "{removed} -> {added}"),
             (false, true) => write!(f, "-{removed}"),
             (true, false) => write!(f, "+{added}"),
-            (true, true) => panic!("invalid FieldChange"),
+            (true, true) => panic!("invalid BugChange"),
         }
     }
 }
 
 /// Changes made to a bug.
 #[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Clone)]
-pub struct BugChange {
+pub struct BugUpdate {
     pub id: u64,
     #[serde(rename = "last_change_time")]
-    pub updated: Timestamp,
+    pub time: Timestamp,
     #[serde(skip)]
     pub comment: Option<String>,
-    pub changes: IndexMap<String, FieldChange>,
+    pub changes: IndexMap<String, BugChange>,
 }
 
-impl fmt::Display for BugChange {
+impl fmt::Display for BugUpdate {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         writeln!(f, "=== Bug #{} ===", self.id)?;
         write!(f, "--- Updated fields ---")?;
@@ -147,11 +147,11 @@ impl fmt::Display for BugChange {
 /// Bugzilla REST API response to a bug update request.
 #[derive(Deserialize, Debug)]
 struct Response {
-    bugs: Vec<BugChange>,
+    bugs: Vec<BugUpdate>,
 }
 
 impl RequestSend for Request {
-    type Output = Vec<BugChange>;
+    type Output = Vec<BugUpdate>;
 
     async fn send(&self) -> crate::Result<Self::Output> {
         let url = self.url()?;
