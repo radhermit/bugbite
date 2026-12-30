@@ -180,10 +180,14 @@ async def test_save_invalid_filename(server, client, testdata, tmp_path, monkeyp
     assert (tmp_path / "attachment").read_bytes() == b"hello"
 
 
-async def test_save_overwrites_existing_file(attachment, tmp_path):
-    """Verify save() overwrites an existing destination file."""
+async def test_save_overwrite(attachment, tmp_path):
+    """Verify save() overwrites existing files by default and raises when overwrite=False."""
     dest = tmp_path / "existing.txt"
     dest.write_text("old content")
+
+    with pytest.raises(FileExistsError):
+        attachment.save(dest, overwrite=False)
+    assert dest.read_text() == "old content"
 
     saved = attachment.save(dest)
     assert saved == dest

@@ -1,4 +1,5 @@
-use std::fs;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use bugbite::service::bugzilla as native;
@@ -121,17 +122,20 @@ impl Attachment {
     /// Args:
     ///     path (str | os.PathLike | None, optional): Destination file path or existing
     ///         directory. Defaults to ``file_name`` in the current working directory.
+    ///     overwrite (bool, optional): Overwrite the destination file if it already
+    ///         exists. Defaults to True.
     ///
     /// Returns:
     ///     pathlib.Path: Path to the written file.
     ///
     /// Raises:
     ///     ValueError: If the attachment has no data or its filename is invalid.
+    ///     FileExistsError: If ``overwrite`` is False and the destination file exists.
     ///     OSError: If writing the file to disk fails.
-    #[pyo3(signature = (path=None))]
-    fn save(&self, py: Python<'_>, path: Option<PathBuf>) -> PyResult<PathBuf> {
+    #[pyo3(signature = (path=None, *, overwrite=true))]
+    fn save(&self, py: Python<'_>, path: Option<PathBuf>, overwrite: bool) -> PyResult<PathBuf> {
         if self.0.data.is_empty() {
-            return Err(PyValueError::new_err("attachment has no data"));
+            return Err(PyValueError::new_err("attachment has no data to save"));
         }
 
         // determine default file name
@@ -149,7 +153,17 @@ impl Attachment {
         };
 
         // release the GIL while performing blocking disk I/O
-        py.detach(|| fs::write(&dest, &self.0.data))?;
+        py.detach(|| {
+            if overwrite {
+                fs::write(&dest, &self.0.data)
+            } else {
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&dest)?;
+                file.write_all(&self.0.data)
+            }
+        })?;
 
         Ok(dest)
     }
