@@ -96,10 +96,14 @@ options.
 Custom field names must match the raw values used by bugzilla itself in the form of
 `cf_custom_field_name`.
 +
-Multiple arguments can be specified via multiple options.
+Values are parsed as JSON (e.g. numbers, arrays, `null`) or treated as plain strings
+if invalid JSON. Multiple arguments can be specified via multiple options.
 +
-.Create bug with custom field:
+.Create bug with string custom field:
  bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'
++
+.Create bug with multi-select custom field:
+ bite bugzilla create --cf cf_flags '["flag1", "flag2"]'
 
 *-d, --depends* <id[,...]>::
     Set dependencies.

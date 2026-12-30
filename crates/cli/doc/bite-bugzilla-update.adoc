@@ -187,8 +187,17 @@ suffix, the privacy of all matching comments is toggled.
 Custom field names must match the raw values used by bugzilla itself in the form of
 `cf_custom_field_name`.
 +
-.Update custom field:
+Values are parsed as JSON (e.g. numbers, arrays, `null` to clear a field) or treated
+as plain strings if invalid JSON.
++
+.Update string custom field:
  bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"
++
+.Update multi-select custom field:
+ bite bugzilla update 10 --cf cf_flags '["flag1", "flag2"]'
++
+.Clear custom field:
+ bite bugzilla update 10 --cf cf_stabilisation_atoms null
 
 *-d, --depends* <id[,...]>::
     Add, remove, or set dependencies.
