@@ -5,7 +5,7 @@
 
 Library and tools for bug, issue, and ticket mangling.
 
-- bugbite: core library
+- [bugbite]: core library
 - [bite]: CLI client
 - chew: TUI client
 - [python]: Python bindings
@@ -40,6 +40,7 @@ related container. For example, to run the bugzilla integration tests:
 cargo nextest run --all-features --profile bugzilla --workspace --tests
 ```
 
+[bugbite]: <https://github.com/radhermit/bugbite/tree/main/crates/lib>
 [bite]: <https://github.com/radhermit/bugbite/tree/main/crates/cli>
 [python]: <https://github.com/radhermit/bugbite/tree/main/crates/python>
 [nextest]: <https://nexte.st/>
