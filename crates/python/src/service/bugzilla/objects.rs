@@ -1,3 +1,6 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
 use bugbite::service::bugzilla as native;
 use bugbite_python_macros::ToDict;
 use bytes::Bytes;
@@ -110,6 +113,32 @@ impl Attachment {
     #[getter]
     fn is_deleted(&self) -> bool {
         self.0.is_deleted()
+    }
+
+    /// Save attachment data to a file.
+    ///
+    /// Args:
+    ///     path (str | os.PathLike | None, optional): Destination file path or existing
+    ///         directory. Defaults to ``file_name`` in the current working directory.
+    ///
+    /// Returns:
+    ///     pathlib.Path: Path to the written file.
+    #[pyo3(signature = (path=None))]
+    fn save(&self, py: Python<'_>, path: Option<PathBuf>) -> PyResult<PathBuf> {
+        let fallback_name = Path::new(&self.0.file_name)
+            .file_name()
+            .unwrap_or_else(|| std::ffi::OsStr::new("attachment"));
+
+        let dest = match path {
+            Some(p) if p.is_dir() => p.join(self.file_name()),
+            Some(p) => p,
+            None => PathBuf::from(fallback_name),
+        };
+
+        // release the GIL while performing blocking disk I/O
+        py.detach(|| fs::write(&dest, &self.0.data))?;
+
+        Ok(dest)
     }
 
     fn __bytes__(&self) -> Bytes {
