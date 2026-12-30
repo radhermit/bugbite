@@ -1804,12 +1804,12 @@
           <tr class="doc-section-item">
             <td><code>cf_*</code></td>
             <td>
-                  <code><span title="str">str</span> | Sequence[<span title="str">str</span>] | None</code>
+                  <code><span title="str">str</span> | <span title="int">int</span> | Sequence[<span title="str">str</span>] | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Custom fields accepting a string,
-a sequence of strings, or <code>None</code> to match unset fields.</p>
+                <p>Custom field values
+accepting a string, integer, sequence of strings, or <code>None</code> to clear fields.</p>
               </div>
             </td>
           </tr>
@@ -1951,7 +1951,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Fetch one or more bugs by ID or alias.</p>
+        <p>Fetch one or more bugs.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1970,11 +1970,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to retrieve.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) to retrieve.</p>
               </div>
             </td>
             <td>
@@ -2091,11 +2092,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) whose history to retrieve.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) whose history to retrieve.</p>
               </div>
             </td>
             <td>
@@ -2289,7 +2291,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Update bug(s).</p>
+        <p>Update one or more bugs.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2308,11 +2310,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to update.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) to update.</p>
               </div>
             </td>
             <td>
@@ -2340,7 +2343,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Unique alias or sequence of aliases for the bug.</p>
+                <p>Alias change(s) for the bug.</p>
               </div>
             </td>
           </tr>
@@ -2358,11 +2361,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>blocks</code></td>
             <td>
-                  <code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>]</code>
+                  <code><span title="int">int</span> | Bug | <span title="list">list</span>[<span title="int">int</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) that this bug blocks.</p>
+                <p>Bug ID(s) or <code>Bug</code>
+instance(s) that this bug blocks.</p>
               </div>
             </td>
           </tr>
@@ -2373,7 +2377,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>User login name(s) to add to the CC list.</p>
+                <p>User login name(s) to update on the CC list.</p>
               </div>
             </td>
           </tr>
@@ -2413,22 +2417,24 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>depends</code></td>
             <td>
-                  <code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>]</code>
+                  <code><span title="int">int</span> | Bug | <span title="list">list</span>[<span title="int">int</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) that this bug depends on.</p>
+                <p>Bug ID(s) or <code>Bug</code>
+instance(s) that this bug depends on.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td><code>duplicate_of</code></td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="int">int</span> | Bug</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID that this bug is a duplicate of.</p>
+                <p>Bug ID or <code>Bug</code> instance that this bug
+is a duplicate of.</p>
               </div>
             </td>
           </tr>
@@ -2439,7 +2445,8 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Flag change(s) to apply (e.g. <code>"review+"</code> or <code>"needinfo?"</code>).</p>
+                <p>Flag change(s) to apply (e.g. <code>"review+"</code>
+or <code>"needinfo?"</code>).</p>
               </div>
             </td>
           </tr>
@@ -2450,7 +2457,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Group name(s) to put the bug into.</p>
+                <p>Group name(s) to add or remove.</p>
               </div>
             </td>
           </tr>
@@ -2461,7 +2468,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Keyword(s) to attach to the bug.</p>
+                <p>Keyword(s) to add or remove.</p>
               </div>
             </td>
           </tr>
@@ -2505,7 +2512,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Name of the product the bug is being filed against.</p>
+                <p>Name of the product the bug belongs to.</p>
               </div>
             </td>
           </tr>
@@ -2527,7 +2534,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Initial resolution if creating a closed bug (e.g. <code>"FIXED"</code>).</p>
+                <p>Resolution status (e.g. <code>"FIXED"</code>).</p>
               </div>
             </td>
           </tr>
@@ -2538,7 +2545,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>External URL(s) or bug reference(s) to link.</p>
+                <p>External URL(s) or bug reference(s) to update.</p>
               </div>
             </td>
           </tr>
@@ -2560,7 +2567,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Initial bug status (defaults to the server's default status).</p>
+                <p>Bug status (e.g. <code>"ASSIGNED"</code>, <code>"RESOLVED"</code>).</p>
               </div>
             </td>
           </tr>
@@ -2644,12 +2651,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>cf_*</code></td>
             <td>
-                  <code><span title="str">str</span> | Sequence[<span title="str">str</span>] | None</code>
+                  <code><span title="str">str</span> | <span title="int">int</span> | Sequence[<span title="str">str</span>] | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Custom fields accepting a string,
-a sequence of strings, or <code>None</code> to match unset fields.</p>
+                <p>Custom field values
+accepting a string, integer, sequence of strings, or <code>None</code> to clear fields.</p>
               </div>
             </td>
           </tr>
@@ -2661,18 +2668,18 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
     <table>
       <thead>
         <tr>
-<th>Name</th>          <th>Type</th>
+          <th>Type</th>
           <th>Description</th>
         </tr>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>int</code></td>            <td>
+            <td>
                   <code><span title="typing.Any">Any</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The newly created bug ID.</p>
+                <p>list[BugUpdate]: Summary of changes applied to each updated bug.</p>
               </div>
             </td>
           </tr>
@@ -3209,12 +3216,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>cf_*</code></td>
             <td>
-                  <code><span title="str">str</span> | Sequence[<span title="str">str</span>] | None</code>
+                  <code><span title="str">str</span> | <span title="int">int</span> | Sequence[<span title="str">str</span>] | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Custom fields accepting a string,
-a sequence of strings, or <code>None</code> to match unset fields.</p>
+                <p>Custom field values
+accepting a string, integer, sequence of strings, or <code>None</code> to clear fields.</p>
               </div>
             </td>
           </tr>
@@ -3356,7 +3363,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Fetch one or more bugs by ID or alias.</p>
+        <p>Fetch one or more bugs.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3375,11 +3382,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to retrieve.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) to retrieve.</p>
               </div>
             </td>
             <td>
@@ -3496,11 +3504,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) whose history to retrieve.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) whose history to retrieve.</p>
               </div>
             </td>
             <td>
@@ -3694,7 +3703,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Update bug(s).</p>
+        <p>Update one or more bugs.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -3713,11 +3722,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Bug | Iterable[<span title="int">int</span> | <span title="str">str</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to update.</p>
+                <p>Bug ID(s), alias(es),
+or <code>Bug</code> instance(s) to update.</p>
               </div>
             </td>
             <td>
@@ -3745,7 +3755,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Unique alias or sequence of aliases for the bug.</p>
+                <p>Alias change(s) for the bug.</p>
               </div>
             </td>
           </tr>
@@ -3763,11 +3773,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>blocks</code></td>
             <td>
-                  <code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>]</code>
+                  <code><span title="int">int</span> | Bug | <span title="list">list</span>[<span title="int">int</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) that this bug blocks.</p>
+                <p>Bug ID(s) or <code>Bug</code>
+instance(s) that this bug blocks.</p>
               </div>
             </td>
           </tr>
@@ -3778,7 +3789,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>User login name(s) to add to the CC list.</p>
+                <p>User login name(s) to update on the CC list.</p>
               </div>
             </td>
           </tr>
@@ -3818,22 +3829,24 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>depends</code></td>
             <td>
-                  <code><span title="int">int</span> | <span title="list">list</span>[<span title="int">int</span>]</code>
+                  <code><span title="int">int</span> | Bug | <span title="list">list</span>[<span title="int">int</span> | Bug]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID(s) that this bug depends on.</p>
+                <p>Bug ID(s) or <code>Bug</code>
+instance(s) that this bug depends on.</p>
               </div>
             </td>
           </tr>
           <tr class="doc-section-item">
             <td><code>duplicate_of</code></td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="int">int</span> | Bug</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Bug ID that this bug is a duplicate of.</p>
+                <p>Bug ID or <code>Bug</code> instance that this bug
+is a duplicate of.</p>
               </div>
             </td>
           </tr>
@@ -3844,7 +3857,8 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Flag change(s) to apply (e.g. <code>"review+"</code> or <code>"needinfo?"</code>).</p>
+                <p>Flag change(s) to apply (e.g. <code>"review+"</code>
+or <code>"needinfo?"</code>).</p>
               </div>
             </td>
           </tr>
@@ -3855,7 +3869,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Group name(s) to put the bug into.</p>
+                <p>Group name(s) to add or remove.</p>
               </div>
             </td>
           </tr>
@@ -3866,7 +3880,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Keyword(s) to attach to the bug.</p>
+                <p>Keyword(s) to add or remove.</p>
               </div>
             </td>
           </tr>
@@ -3910,7 +3924,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Name of the product the bug is being filed against.</p>
+                <p>Name of the product the bug belongs to.</p>
               </div>
             </td>
           </tr>
@@ -3932,7 +3946,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Initial resolution if creating a closed bug (e.g. <code>"FIXED"</code>).</p>
+                <p>Resolution status (e.g. <code>"FIXED"</code>).</p>
               </div>
             </td>
           </tr>
@@ -3943,7 +3957,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>External URL(s) or bug reference(s) to link.</p>
+                <p>External URL(s) or bug reference(s) to update.</p>
               </div>
             </td>
           </tr>
@@ -3965,7 +3979,7 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Initial bug status (defaults to the server's default status).</p>
+                <p>Bug status (e.g. <code>"ASSIGNED"</code>, <code>"RESOLVED"</code>).</p>
               </div>
             </td>
           </tr>
@@ -4049,12 +4063,12 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
           <tr class="doc-section-item">
             <td><code>cf_*</code></td>
             <td>
-                  <code><span title="str">str</span> | Sequence[<span title="str">str</span>] | None</code>
+                  <code><span title="str">str</span> | <span title="int">int</span> | Sequence[<span title="str">str</span>] | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Custom fields accepting a string,
-a sequence of strings, or <code>None</code> to match unset fields.</p>
+                <p>Custom field values
+accepting a string, integer, sequence of strings, or <code>None</code> to clear fields.</p>
               </div>
             </td>
           </tr>
@@ -4066,18 +4080,18 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
     <table>
       <thead>
         <tr>
-<th>Name</th>          <th>Type</th>
+          <th>Type</th>
           <th>Description</th>
         </tr>
       </thead>
       <tbody>
           <tr class="doc-section-item">
-<td><code>int</code></td>            <td>
+            <td>
                   <code><span title="typing.Any">Any</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The newly created bug ID.</p>
+                <p>list[BugUpdate]: Summary of changes applied to each updated bug.</p>
               </div>
             </td>
           </tr>
