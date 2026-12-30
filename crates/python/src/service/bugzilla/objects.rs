@@ -9,7 +9,7 @@ use derive_more::Display;
 use indexmap::IndexSet;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyDict};
+use pyo3::types::{PyBytes, PyDict, PyString};
 use pythonize::pythonize;
 
 use crate::types::{FrozenSet, Timestamp};
@@ -164,6 +164,33 @@ impl Attachment {
             }
             _ => Err(PyValueError::new_err(format!("invalid mode: {mode:?}"))),
         }
+    }
+
+    /// Decode attachment data as text.
+    ///
+    /// Args:
+    ///     encoding (str | None, optional): Text encoding to use. Defaults to ``"utf-8"``.
+    ///     errors (str | None, optional): Error handling scheme (e.g., ``"strict"``,
+    ///         ``"ignore"``, ``"replace"``). Defaults to ``"strict"``.
+    ///
+    /// Returns:
+    ///     str: Decoded text content.
+    ///
+    /// Raises:
+    ///     ValueError: If the attachment has no data to decode.
+    ///     UnicodeDecodeError: If decoding fails under the given ``encoding`` and ``errors``.
+    ///     LookupError: If ``encoding`` or ``errors`` is unknown.
+    #[pyo3(signature = (encoding=None, errors=None))]
+    fn text<'py>(
+        &self,
+        py: Python<'py>,
+        encoding: Option<&str>,
+        errors: Option<&str>,
+    ) -> PyResult<Bound<'py, PyString>> {
+        self.open(py, "r", encoding, errors)?
+            .call_method0("read")?
+            .cast_into()
+            .map_err(Into::into)
     }
 
     /// Save attachment data to a file.

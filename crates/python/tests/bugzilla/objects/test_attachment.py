@@ -232,3 +232,16 @@ async def test_open(attachment, server, client, testdata):
     (attachment,) = await client.attachment.get(123, data=False)
     with pytest.raises(ValueError, match="attachment has no data"):
         attachment.open()
+
+
+async def test_text(attachment, server, client, testdata):
+    """Verify text() decodes attachment data via open()."""
+    assert attachment.text() == "bugbite\n"
+
+    # empty attachment raises ValueError
+    server.respond_one(
+        200, testdata / "bugzilla/attachment/get/single-without-data.json"
+    )
+    (attachment,) = await client.attachment.get(123, data=False)
+    with pytest.raises(ValueError, match="attachment has no data"):
+        attachment.text()
