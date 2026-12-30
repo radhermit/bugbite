@@ -8,28 +8,35 @@ from bugbite.bugzilla import Bugzilla
 from bugbite.config import Config
 
 
-def test_service():
+def test_service(tmp_path):
     """Verify creating clients from defined service connections."""
     config = Config()
+    assert config.connection is None
 
-    # nonexistent
+    # no default connection and no name provided
+    with pytest.raises(KeyError, match="no default connection"):
+        config.service()
+
+    # nonexistent connection
     with pytest.raises(KeyError):
         config.service("nonexistent")
 
-    # bundled connections
-    for name, cfg in config:
-        client = config.service(name)
-        assert client.kind == cfg.kind
+    # default connection fallback
+    (tmp_path / "bugbite.toml").write_text('connection = "gcc"\n')
+    config = Config(tmp_path, bundled=True)
+    assert config.connection == "gcc"
+    client = config.service()
+    assert isinstance(client, Bugzilla)
+    assert client.name == "gcc"
 
 
 def test_load(tmp_path):
     """Test loading connections into a Config instance."""
     # empty by default
     config = Config()
-    assert len(config) == 0
-    assert len(list(config)) == 0
+    assert config.services == {}
     with pytest.raises(KeyError):
-        config["nonexistent"]
+        config.services["nonexistent"]
 
     # no parameters
     with pytest.raises(TypeError):
@@ -46,9 +53,8 @@ def test_load(tmp_path):
         base = "https://url/to/bug/tracker"
     """)
     config.load(file_path)
-    assert len(config) == 1
-    assert len(list(config)) == 1
-    assert "file" in config
+    assert len(config.services) == 1
+    assert "file" in config.services
 
     # duplicate connection
     file_path = tmp_path / "file.toml"
@@ -59,8 +65,7 @@ def test_load(tmp_path):
         user = "user@email.com"
     """)
     config.load(file_path)
-    assert len(config) == 1
-    assert len(list(config)) == 1
+    assert len(config.services) == 1
 
     # invalid file target lacking *.toml extension
     file_path = tmp_path / "file"
@@ -101,30 +106,29 @@ def test_load(tmp_path):
 
     # load connections recursively from dir
     config.load(base_path)
-    assert len(config) == 3
-    assert len(list(config)) == 3
-    assert "nested" in config
-    assert "non-toml" not in config
-    assert config["base"] == config["base"]
-    assert config["base"] != config["nested"]
+    assert len(config.services) == 3
+    assert "nested" in config.services
+    assert "non-toml" not in config.services
+    assert config.services["base"] == config.services["base"]
+    assert config.services["base"] != config.services["nested"]
 
     # load multiple connections
     config.load([base_path, nested_path])
 
 
 def test_services():
-    """Test creating service instances from a config."""
+    """Test service configurations and instantiation from env config."""
     config = Config.from_env()
     gcc = config.service("gcc")
     gentoo = config.service("gentoo")
     assert gcc != gentoo
-    assert gentoo in config.services().values()
-    assert gentoo == config.services()["gentoo"]
+    assert "gentoo" in config.services
     assert isinstance(gentoo, Bugzilla)
 
-    # verify connection names are injected into services
-    for name, service in config.services().items():
-        assert service.name == name
+    # verify connection names are injected into configs and services
+    for name, cfg in config.services.items():
+        assert cfg.name == name
+        assert config.service(name).name == name
 
 
 def test_dir(monkeypatch, testdata):

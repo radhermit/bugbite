@@ -5,12 +5,11 @@ use bugbite::config as native;
 use bugbite::service::ServiceKind;
 use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
-use pyo3::types::{PyIterator, PyList};
 
 use crate::args::OneOrMany;
 use crate::service;
 
-#[pyclass(mapping, module = "bugbite.config")]
+#[pyclass(module = "bugbite.config")]
 pub(super) struct Config(native::Config);
 
 impl Config {
@@ -63,8 +62,19 @@ impl Config {
         Ok(())
     }
 
-    /// Get a service instance using a configured connection name.
-    fn service(&self, name: &str) -> PyResult<service::Service> {
+    /// Return the default connection name if set.
+    #[getter]
+    fn connection(&self) -> Option<&str> {
+        self.0.connection.as_deref()
+    }
+
+    /// Get a service instance using a configured connection name, or the default connection.
+    #[pyo3(signature = (name=None))]
+    fn service(&self, name: Option<&str>) -> PyResult<service::Service> {
+        let name = name.or(self.0.connection.as_deref()).ok_or_else(|| {
+            PyKeyError::new_err("no connection specified and no default connection set")
+        })?;
+
         let Some(cfg) = self.0.services().get(name) else {
             return Err(PyKeyError::new_err(name.to_owned()));
         };
@@ -72,12 +82,13 @@ impl Config {
         self.build_service(name, cfg.kind())
     }
 
-    /// Return a dictionary mapping connection names to instantiated services.
-    fn services(&self) -> PyResult<BTreeMap<String, service::Service>> {
+    /// Return a dictionary mapping connection names to their configurations.
+    #[getter]
+    fn services(&self) -> BTreeMap<String, service::Config> {
         self.0
             .services()
             .iter()
-            .map(|(name, cfg)| Ok((name.clone(), self.build_service(name, cfg.kind())?)))
+            .map(|(name, cfg)| (name.clone(), cfg.clone().into()))
             .collect()
     }
 
@@ -85,35 +96,5 @@ impl Config {
     #[getter]
     fn dir(&self) -> Option<&Path> {
         self.0.dir()
-    }
-
-    fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {
-        let items = self
-            .0
-            .services()
-            .iter()
-            .map(|(name, cfg)| (name.clone(), service::Config::from(cfg.clone())));
-
-        PyList::new(py, items)?.try_iter()
-    }
-
-    fn __len__(&self) -> usize {
-        self.0.services().len()
-    }
-
-    fn __contains__(&self, object: &Bound<'_, PyAny>) -> bool {
-        object
-            .extract::<&str>()
-            .is_ok_and(|name| self.0.services().contains_key(name))
-    }
-
-    fn __getitem__(&self, object: &Bound<'_, PyAny>) -> PyResult<service::Config> {
-        if let Ok(name) = object.extract::<&str>()
-            && let Some(service) = self.0.services().get(name)
-        {
-            Ok(service.clone().into())
-        } else {
-            Err(PyKeyError::new_err(object.clone().unbind()))
-        }
     }
 }
