@@ -154,9 +154,12 @@ impl From<Params> for Parameters {
             version: value.version,
             whiteboard: value.whiteboard,
 
-            custom_fields: value
-                .custom_fields
-                .map(|x| x.into_iter().tuples().collect()),
+            custom_fields: value.custom_fields.map(|x| {
+                x.into_iter()
+                    .tuples()
+                    .map(|(k, v)| (k, serde_json::Value::String(v)))
+                    .collect()
+            }),
         }
     }
 }
