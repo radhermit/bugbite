@@ -248,6 +248,10 @@ impl Attachment {
         self.0.data.clone()
     }
 
+    fn __len__(&self) -> usize {
+        self.0.data.len()
+    }
+
     fn __repr__(slf: &Bound<'_, Self>) -> String {
         let inner = &slf.borrow().0;
         let ptr = slf.as_ptr();

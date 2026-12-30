@@ -48,6 +48,8 @@ async def test_attrs(server, client, testdata):
     assert bytes(attachment) == attachment.data
     assert repr(attachment) == f'<Attachment 123 "test.txt" at {id(attachment):#x}>'
     assert str(attachment) == "123: test.txt (test.txt)"
+    assert len(attachment) == 8
+    assert bool(attachment)
 
     # attr methods
     for field, value in attrs.items():
@@ -78,6 +80,8 @@ async def test_is_empty(server, client, testdata):
     )
     (attachment,) = await client.attachment.get(123, data=False)
     assert attachment.is_empty
+    assert len(attachment) == 0
+    assert not bool(attachment)
 
 
 @pytest.fixture
