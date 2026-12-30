@@ -117,6 +117,17 @@ async def test_create_all_fields_one(server, client, testdata):
     assert id == 123
 
 
+async def test_bug_objects(server, client, testdata):
+    """Verify create() accepts Bug instances for blocks and depends."""
+    server.respond_one(200, testdata / "bugzilla/get/single-bug.json")
+    (bug,) = await client.get(1)
+
+    server.respond_one(200, testdata / "bugzilla/create/creation.json")
+    kwargs = {field: "value" for field in REQUIRED_FIELDS_WITHOUT_DEFAULTS}
+    id = await client.create(**kwargs, blocks=bug, depends=[bug])
+    assert id == 123
+
+
 async def test_templates(server, client, testdata, tmp_path):
     """Verify saving, loading, and overriding create parameters via TOML templates."""
     base_path = tmp_path / "base.toml"

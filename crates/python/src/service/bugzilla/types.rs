@@ -73,6 +73,12 @@ impl From<BugRef> for ItemId {
     }
 }
 
+impl From<BugRef> for String {
+    fn from(value: BugRef) -> Self {
+        value.to_string()
+    }
+}
+
 impl<'a, 'py> FromPyObject<'a, 'py> for BugRef {
     type Error = PyErr;
 

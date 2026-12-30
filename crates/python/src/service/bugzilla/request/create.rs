@@ -6,18 +6,18 @@ use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use pyo3_async_runtimes::tokio::future_into_py;
 
-use crate::args::{ItemIds, OneOrMany, Strings};
+use crate::args::{OneOrMany, Strings};
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::types::{CustomFieldValue, FlagChange};
+use crate::service::bugzilla::types::{BugRef, CustomFieldValue, FlagChange};
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
 struct Params {
     alias: Option<Strings>,
     assignee: Option<String>,
-    blocks: Option<ItemIds>,
+    blocks: Option<OneOrMany<BugRef>>,
     cc: Option<Strings>,
     component: Option<String>,
-    depends: Option<ItemIds>,
+    depends: Option<OneOrMany<BugRef>>,
     description: Option<String>,
     flags: Option<OneOrMany<FlagChange>>,
     groups: Option<Strings>,
