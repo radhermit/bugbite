@@ -840,10 +840,26 @@ suffix, the privacy of all matching comments is toggled.</p>
 <p>Custom field names must match the raw values used by bugzilla itself in the form of
 <code>cf_custom_field_name</code>.</p>
 </div>
+<div class="paragraph">
+<p>Values are parsed as JSON (e.g. numbers, arrays, <code>null</code> to clear a field) or treated
+as plain strings if invalid JSON.</p>
+</div>
 <div class="literalblock">
-<div class="title">Update custom field:</div>
+<div class="title">Update string custom field:</div>
 <div class="content">
 <pre>bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="title">Update multi-select custom field:</div>
+<div class="content">
+<pre>bite bugzilla update 10 --cf cf_flags '["flag1", "flag2"]'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="title">Clear custom field:</div>
+<div class="content">
+<pre>bite bugzilla update 10 --cf cf_stabilisation_atoms null</pre>
 </div>
 </div>
 </dd>
@@ -1111,7 +1127,7 @@ Unprefixed values will be added to the list.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-29 08:19:23 UTC
+Last updated 2026-12-30 23:49:34 UTC
 </div>
 </div>
 </body>

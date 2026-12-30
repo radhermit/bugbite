@@ -687,12 +687,19 @@ options.</p>
 <code>cf_custom_field_name</code>.</p>
 </div>
 <div class="paragraph">
-<p>Multiple arguments can be specified via multiple options.</p>
+<p>Values are parsed as JSON (e.g. numbers, arrays, <code>null</code>) or treated as plain strings
+if invalid JSON. Multiple arguments can be specified via multiple options.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug with custom field:</div>
+<div class="title">Create bug with string custom field:</div>
 <div class="content">
 <pre>bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="title">Create bug with multi-select custom field:</div>
+<div class="content">
+<pre>bite bugzilla create --cf cf_flags '["flag1", "flag2"]'</pre>
 </div>
 </div>
 </dd>
@@ -845,7 +852,7 @@ options.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-29 08:19:23 UTC
+Last updated 2026-12-30 23:49:34 UTC
 </div>
 </div>
 </body>
