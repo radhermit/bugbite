@@ -248,8 +248,10 @@ impl FieldChange {
 impl Bugzilla {
     /// Update bug(s).
     ///
-    /// Keyword Args:
+    /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to update.
+    ///
+    /// Keyword Args:
     ///     alias (str | list[str], optional): Unique alias or sequence of aliases for the bug.
     ///     assignee (str, optional): Login name of the user to assign the bug to.
     ///     blocks (int | list[int], optional): Bug ID(s) that this bug blocks.

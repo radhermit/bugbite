@@ -14,11 +14,13 @@ impl Redmine {
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Issue ID(s) to retrieve.
+    ///
+    /// Keyword Args:
     ///     comments (bool, optional): Include bug comments in the response. Defaults to ``False``.
     ///
     /// Returns:
     ///     list[Issue]: Matching issue objects.
-    #[pyo3(signature = (ids, *, comments = false))]
+    #[pyo3(signature = (ids, *, comments=false))]
     fn get<'py>(
         &self,
         py: Python<'py>,

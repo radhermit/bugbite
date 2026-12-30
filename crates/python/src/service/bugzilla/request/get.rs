@@ -14,6 +14,8 @@ impl Bugzilla {
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to retrieve.
+    ///
+    /// Keyword Args:
     ///     attachments (bool, optional): Include bug attachments in the response. Defaults to ``False``.
     ///     comments (bool, optional): Include bug comments in the response. Defaults to ``False``.
     ///     history (bool, optional): Include bug change history in the response. Defaults to ``False``.
