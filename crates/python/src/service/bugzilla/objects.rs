@@ -23,97 +23,97 @@ pub(crate) struct Attachment(native::Attachment);
 impl Attachment {
     /// Unique numeric identifier of the attachment.
     #[getter]
-    fn id(&self) -> u64 {
+    pub(crate) fn id(&self) -> u64 {
         self.0.id
     }
 
     /// ID of the bug this attachment belongs to.
     #[getter]
-    fn bug_id(&self) -> u64 {
+    pub(crate) fn bug_id(&self) -> u64 {
         self.0.bug_id
     }
 
     /// Name of the attached file.
     #[getter]
-    fn file_name(&self) -> &str {
+    pub(crate) fn file_name(&self) -> &str {
         &self.0.file_name
     }
 
     /// Short description or summary of the attachment.
     #[getter]
-    fn summary(&self) -> &str {
+    pub(crate) fn summary(&self) -> &str {
         &self.0.summary
     }
 
     /// Size of the attachment data in bytes.
     #[getter]
-    fn size(&self) -> u64 {
+    pub(crate) fn size(&self) -> u64 {
         self.0.size.as_u64()
     }
 
     /// Login identifier of the user who uploaded the attachment.
     #[getter]
-    fn creator(&self) -> &str {
+    pub(crate) fn creator(&self) -> &str {
         &self.0.creator
     }
 
     /// MIME content type of the attachment (e.g., ``"text/plain"``).
     #[getter]
-    fn content_type(&self) -> &str {
+    pub(crate) fn content_type(&self) -> &str {
         &self.0.content_type
     }
 
     /// Whether the attachment is restricted to private visibility.
     #[getter]
-    fn is_private(&self) -> bool {
+    pub(crate) fn is_private(&self) -> bool {
         self.0.is_private
     }
 
     /// Whether the attachment has been marked as obsolete.
     #[getter]
-    fn is_obsolete(&self) -> bool {
+    pub(crate) fn is_obsolete(&self) -> bool {
         self.0.is_obsolete
     }
 
     /// Whether the attachment is a patch file.
     #[getter]
-    fn is_patch(&self) -> bool {
+    pub(crate) fn is_patch(&self) -> bool {
         self.0.is_patch
     }
 
     /// Time when the attachment was created.
     #[getter]
-    fn created(&self) -> Timestamp {
+    pub(crate) fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
     /// Time when the attachment was last modified.
     #[getter]
-    fn updated(&self) -> Timestamp {
+    pub(crate) fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)
     }
 
     /// Flags set on the attachment.
     #[getter]
-    fn flags(&self) -> Vec<Flag> {
+    pub(crate) fn flags(&self) -> Vec<Flag> {
         self.0.flags.iter().cloned().map(Into::into).collect()
     }
 
     /// Raw attachment payload (`bytes`).
     #[getter]
-    fn data(&self) -> Bytes {
+    pub(crate) fn data(&self) -> Bytes {
         self.0.data.clone()
     }
 
     /// Return `True` if the attachment has no data loaded.
     #[getter]
-    fn is_empty(&self) -> bool {
+    pub(crate) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 
     /// Return `True` if the attachment has been deleted.
     #[getter]
-    fn is_deleted(&self) -> bool {
+    pub(crate) fn is_deleted(&self) -> bool {
         self.0.is_deleted()
     }
 
@@ -134,7 +134,7 @@ impl Attachment {
     ///     ValueError: If the attachment has no data, ``mode`` is invalid, or
     ///         ``encoding``/``errors`` are passed in binary mode.
     #[pyo3(signature = (mode="rb", encoding=None, errors=None))]
-    fn open<'py>(
+    pub(crate) fn open<'py>(
         &self,
         py: Python<'py>,
         mode: &str,
@@ -181,7 +181,7 @@ impl Attachment {
     ///     UnicodeDecodeError: If decoding fails under the given ``encoding`` and ``errors``.
     ///     LookupError: If ``encoding`` or ``errors`` is unknown.
     #[pyo3(signature = (encoding=None, errors=None))]
-    fn text<'py>(
+    pub(crate) fn text<'py>(
         &self,
         py: Python<'py>,
         encoding: Option<&str>,
@@ -209,7 +209,12 @@ impl Attachment {
     ///     FileExistsError: If ``overwrite`` is False and the destination file exists.
     ///     OSError: If writing the file to disk fails.
     #[pyo3(signature = (path=None, *, overwrite=true))]
-    fn save(&self, py: Python<'_>, path: Option<PathBuf>, overwrite: bool) -> PyResult<PathBuf> {
+    pub(crate) fn save(
+        &self,
+        py: Python<'_>,
+        path: Option<PathBuf>,
+        overwrite: bool,
+    ) -> PyResult<PathBuf> {
         if self.0.data.is_empty() {
             return Err(PyValueError::new_err("attachment has no data to save"));
         }
@@ -276,205 +281,205 @@ pub(crate) struct Bug(native::Bug);
 impl Bug {
     /// Unique numeric identifier of the bug.
     #[getter]
-    fn id(&self) -> u64 {
+    pub(crate) fn id(&self) -> u64 {
         self.0.id
     }
 
     /// Unique string aliases assigned to the bug.
     #[getter]
-    fn alias(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn alias(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.alias)
     }
 
     /// Login identifier of the user the bug is assigned to.
     #[getter]
-    fn assigned_to(&self) -> Option<&str> {
+    pub(crate) fn assigned_to(&self) -> Option<&str> {
         self.0.assigned_to.as_deref()
     }
 
     /// Time when the bug was created.
     #[getter]
-    fn created(&self) -> Option<Timestamp> {
+    pub(crate) fn created(&self) -> Option<Timestamp> {
         self.0.created.map(Timestamp)
     }
 
     /// Time when the bug was last modified.
     #[getter]
-    fn updated(&self) -> Option<Timestamp> {
+    pub(crate) fn updated(&self) -> Option<Timestamp> {
         self.0.updated.map(Timestamp)
     }
 
     /// Login identifier of the user who reported the bug.
     #[getter]
-    fn creator(&self) -> Option<&str> {
+    pub(crate) fn creator(&self) -> Option<&str> {
         self.0.creator.as_deref()
     }
 
     /// Short summary or title of the bug.
     #[getter]
-    fn summary(&self) -> Option<&str> {
+    pub(crate) fn summary(&self) -> Option<&str> {
         self.0.summary.as_deref()
     }
 
     /// Current workflow status of the bug (e.g., ``"NEW"``, ``"RESOLVED"``).
     #[getter]
-    fn status(&self) -> Option<&str> {
+    pub(crate) fn status(&self) -> Option<&str> {
         self.0.status.as_deref()
     }
 
     /// Resolution state if the bug is closed (e.g., ``"FIXED"``, ``"DUPLICATE"``).
     #[getter]
-    fn resolution(&self) -> Option<&str> {
+    pub(crate) fn resolution(&self) -> Option<&str> {
         self.0.resolution.as_deref()
     }
 
     /// Free-form status whiteboard text.
     #[getter]
-    fn whiteboard(&self) -> Option<&str> {
+    pub(crate) fn whiteboard(&self) -> Option<&str> {
         self.0.whiteboard.as_deref()
     }
 
     /// Name of the product the bug is filed against.
     #[getter]
-    fn product(&self) -> Option<&str> {
+    pub(crate) fn product(&self) -> Option<&str> {
         self.0.product.as_deref()
     }
 
     /// Name of the product component the bug is filed against.
     #[getter]
-    fn component(&self) -> Option<&str> {
+    pub(crate) fn component(&self) -> Option<&str> {
         self.0.component.as_deref()
     }
 
     /// Product version associated with the bug.
     #[getter]
-    fn version(&self) -> Option<&str> {
+    pub(crate) fn version(&self) -> Option<&str> {
         self.0.version.as_deref()
     }
 
     /// Hardware platform the bug was reported on (e.g., ``"x86_64"``, ``"All"``).
     #[getter]
-    fn platform(&self) -> Option<&str> {
+    pub(crate) fn platform(&self) -> Option<&str> {
         self.0.platform.as_deref()
     }
 
     /// Operating system the bug was reported on (e.g., ``"Linux"``, ``"Windows"``).
     #[getter]
-    fn op_sys(&self) -> Option<&str> {
+    pub(crate) fn op_sys(&self) -> Option<&str> {
         self.0.op_sys.as_deref()
     }
 
     /// Target milestone scheduled for resolving the bug.
     #[getter]
-    fn target(&self) -> Option<&str> {
+    pub(crate) fn target(&self) -> Option<&str> {
         self.0.target.as_deref()
     }
 
     /// Priority level assigned to the bug (e.g., ``"P1"``, ``"High"``).
     #[getter]
-    fn priority(&self) -> Option<&str> {
+    pub(crate) fn priority(&self) -> Option<&str> {
         self.0.priority.as_deref()
     }
 
     /// Login identifier of the QA contact for the bug.
     #[getter]
-    fn qa_contact(&self) -> Option<&str> {
+    pub(crate) fn qa_contact(&self) -> Option<&str> {
         self.0.qa_contact.as_deref()
     }
 
     /// Severity level of the bug (e.g., ``"normal"``, ``"critical"``).
     #[getter]
-    fn severity(&self) -> Option<&str> {
+    pub(crate) fn severity(&self) -> Option<&str> {
         self.0.severity.as_deref()
     }
 
     /// Security or access control groups restricting visibility of the bug.
     #[getter]
-    fn groups(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn groups(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.groups)
     }
 
     /// Bugzilla keywords attached to the bug.
     #[getter]
-    fn keywords(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn keywords(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.keywords)
     }
 
     /// Login identifiers of users on the CC list.
     #[getter]
-    fn cc(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn cc(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.cc)
     }
 
     /// Personal or shared tags applied to the bug.
     #[getter]
-    fn tags(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn tags(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.tags)
     }
 
     /// External URLs or cross-tracker references linked to the bug.
     #[getter]
-    fn see_also(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn see_also(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.see_also)
     }
 
     /// URL associated with the bug.
     #[getter]
-    fn url(&self) -> Option<&str> {
+    pub(crate) fn url(&self) -> Option<&str> {
         self.0.url.as_deref()
     }
 
     /// ID of the bug this bug is marked as a duplicate of.
     #[getter]
-    fn duplicate_of(&self) -> Option<u64> {
+    pub(crate) fn duplicate_of(&self) -> Option<u64> {
         self.0.duplicate_of
     }
 
     /// Flags set on the bug.
     #[getter]
-    fn flags(&self) -> Vec<Flag> {
+    pub(crate) fn flags(&self) -> Vec<Flag> {
         self.0.flags.iter().cloned().map(Into::into).collect()
     }
 
     /// IDs of bugs that this bug blocks.
     #[getter]
-    fn blocks(&self) -> FrozenSet<&IndexSet<u64>> {
+    pub(crate) fn blocks(&self) -> FrozenSet<&IndexSet<u64>> {
         FrozenSet(&self.0.blocks)
     }
 
     /// IDs of bugs that this bug depends on.
     #[getter]
-    fn depends_on(&self) -> FrozenSet<&IndexSet<u64>> {
+    pub(crate) fn depends_on(&self) -> FrozenSet<&IndexSet<u64>> {
         FrozenSet(&self.0.depends_on)
     }
 
     /// Initial description text (comment 0) of the bug.
     #[getter]
-    fn description(&self) -> Option<&str> {
+    pub(crate) fn description(&self) -> Option<&str> {
         self.0.description()
     }
 
     /// Attachments uploaded to the bug.
     #[getter]
-    fn attachments(&self) -> Vec<Attachment> {
+    pub(crate) fn attachments(&self) -> Vec<Attachment> {
         self.0.attachments.iter().cloned().map(Into::into).collect()
     }
 
     /// Comments posted on the bug.
     #[getter]
-    fn comments(&self) -> Vec<Comment> {
+    pub(crate) fn comments(&self) -> Vec<Comment> {
         self.0.comments.iter().cloned().map(Into::into).collect()
     }
 
     /// Audit log of historical changes made to the bug.
     #[getter]
-    fn history(&self) -> Vec<Event> {
+    pub(crate) fn history(&self) -> Vec<Event> {
         self.0.history.clone().into_iter().map(Into::into).collect()
     }
 
     /// Custom fields (``cf_*``) attached to the bug.
     #[getter]
-    fn custom_fields<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+    pub(crate) fn custom_fields<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let obj = pythonize(py, &self.0.custom_fields)?;
         Ok(obj.cast_into()?)
     }
@@ -498,55 +503,55 @@ pub(crate) struct Comment(native::Comment);
 impl Comment {
     /// Unique numeric identifier of the comment.
     #[getter]
-    fn id(&self) -> u64 {
+    pub(crate) fn id(&self) -> u64 {
         self.0.id
     }
 
     /// ID of the bug this comment belongs to.
     #[getter]
-    fn bug_id(&self) -> u64 {
+    pub(crate) fn bug_id(&self) -> u64 {
         self.0.bug_id
     }
 
     /// ID of the attachment associated with this comment, if any.
     #[getter]
-    fn attachment_id(&self) -> Option<u64> {
+    pub(crate) fn attachment_id(&self) -> Option<u64> {
         self.0.attachment_id
     }
 
     /// Zero-based sequential index of the comment on the bug.
     #[getter]
-    fn count(&self) -> usize {
+    pub(crate) fn count(&self) -> usize {
         self.0.count
     }
 
     /// Body text of the comment.
     #[getter]
-    fn text(&self) -> &str {
+    pub(crate) fn text(&self) -> &str {
         &self.0.text
     }
 
     /// Login identifier of the user who posted the comment.
     #[getter]
-    fn creator(&self) -> &str {
+    pub(crate) fn creator(&self) -> &str {
         &self.0.creator
     }
 
     /// Time when the comment was created.
     #[getter]
-    fn created(&self) -> Timestamp {
+    pub(crate) fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
     /// Whether the comment is restricted to private visibility.
     #[getter]
-    fn is_private(&self) -> bool {
+    pub(crate) fn is_private(&self) -> bool {
         self.0.is_private
     }
 
     /// Tags applied to the comment.
     #[getter]
-    fn tags(&self) -> FrozenSet<&IndexSet<String>> {
+    pub(crate) fn tags(&self) -> FrozenSet<&IndexSet<String>> {
         FrozenSet(&self.0.tags)
     }
 
@@ -575,19 +580,19 @@ pub(crate) struct Event(native::Event);
 impl Event {
     /// Login identifier of the user who made the changes.
     #[getter]
-    fn who(&self) -> &str {
+    pub(crate) fn who(&self) -> &str {
         &self.0.who
     }
 
     /// Time when the changes were made.
     #[getter]
-    fn when(&self) -> Timestamp {
+    pub(crate) fn when(&self) -> Timestamp {
         Timestamp(self.0.when)
     }
 
     /// Individual field changes recorded in this history event.
     #[getter]
-    fn changes(&self) -> Vec<Change> {
+    pub(crate) fn changes(&self) -> Vec<Change> {
         self.0.changes.clone().into_iter().map(Into::into).collect()
     }
 }
@@ -606,25 +611,25 @@ pub(crate) struct Change(native::Change);
 impl Change {
     /// Name of the bug or attachment field that was modified.
     #[getter]
-    fn field_name(&self) -> &str {
+    pub(crate) fn field_name(&self) -> &str {
         &self.0.field_name
     }
 
     /// Previous value removed from the field, if any.
     #[getter]
-    fn removed(&self) -> Option<&str> {
+    pub(crate) fn removed(&self) -> Option<&str> {
         self.0.removed.as_deref()
     }
 
     /// New value added to the field, if any.
     #[getter]
-    fn added(&self) -> Option<&str> {
+    pub(crate) fn added(&self) -> Option<&str> {
         self.0.added.as_deref()
     }
 
     /// ID of the modified attachment, if the change applies to an attachment.
     #[getter]
-    fn attachment_id(&self) -> Option<u64> {
+    pub(crate) fn attachment_id(&self) -> Option<u64> {
         self.0.attachment_id
     }
 }
@@ -644,31 +649,31 @@ pub(crate) struct Flag(native::Flag);
 impl Flag {
     /// Flag name (e.g., ``"review"`` or ``"needinfo"``).
     #[getter]
-    fn name(&self) -> &str {
+    pub(crate) fn name(&self) -> &str {
         &self.0.name
     }
 
     /// Flag status symbol (``"+"``, ``"-"``, or ``"?"``).
     #[getter]
-    fn status(&self) -> String {
+    pub(crate) fn status(&self) -> String {
         self.0.status.to_string()
     }
 
     /// Login identifier of the user who set the flag.
     #[getter]
-    fn setter(&self) -> &str {
+    pub(crate) fn setter(&self) -> &str {
         &self.0.setter
     }
 
     /// Creation time of the flag.
     #[getter]
-    fn created(&self) -> Timestamp {
+    pub(crate) fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
     /// Last modification time of the flag.
     #[getter]
-    fn updated(&self) -> Timestamp {
+    pub(crate) fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)
     }
 
