@@ -138,15 +138,31 @@ async def test_save_missing_parent_directory(attachment, tmp_path):
 async def test_save_sanitizes_traversal_filename(
     server, client, testdata, tmp_path, monkeypatch
 ):
-    """Verify save() strips directory traversal components from server-supplied filenames."""
+    """Verify save() strips directory traversal components from filenames."""
     monkeypatch.chdir(tmp_path)
     server.respond_one(
         200, testdata / "bugzilla/attachment/get/single-relative-path.json"
     )
 
     (attachment,) = await client.attachment.get(123)
+    assert attachment.file_name == "../escaped.txt"
     saved = attachment.save()
 
     assert saved == Path("escaped.txt")
-    assert (tmp_path / "escaped.txt").read_bytes() == b"hello"
+    assert (tmp_path / "escaped.txt").read_text() == "hello"
     assert not (tmp_path.parent / "escaped.txt").exists()
+
+
+async def test_save_fallback_filename(server, client, testdata, tmp_path, monkeypatch):
+    """Verify save() overrides invalid filenames with fallback."""
+    monkeypatch.chdir(tmp_path)
+    server.respond_one(
+        200, testdata / "bugzilla/attachment/get/single-bad-filename.json"
+    )
+
+    (attachment,) = await client.attachment.get(123)
+    assert attachment.file_name == ".."
+    saved = attachment.save()
+
+    assert saved == Path("attachment")
+    assert (tmp_path / "attachment").read_text() == "hello"
