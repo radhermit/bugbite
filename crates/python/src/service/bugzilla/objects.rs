@@ -9,7 +9,7 @@ use derive_more::Display;
 use indexmap::IndexSet;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyBytes, PyDict};
 use pythonize::pythonize;
 
 use crate::types::{FrozenSet, Timestamp};
@@ -115,6 +115,55 @@ impl Attachment {
     #[getter]
     fn is_deleted(&self) -> bool {
         self.0.is_deleted()
+    }
+
+    /// Open attachment data as an in-memory file object.
+    ///
+    /// Args:
+    ///     mode (str, optional): File mode, either ``"rb"`` (binary) or ``"r"`` / ``"rt"``
+    ///         (text). Defaults to ``"rb"``.
+    ///     encoding (str | None, optional): Text encoding used when ``mode`` is text.
+    ///         Defaults to ``"utf-8"`` in text mode; must be None in binary mode.
+    ///     errors (str | None, optional): Error handling scheme used when ``mode`` is
+    ///         text. Defaults to ``"strict"`` in text mode; must be None in binary mode.
+    ///
+    /// Returns:
+    ///     io.BytesIO | io.TextIOWrapper: A readable, seekable stream over the data.
+    ///
+    /// Raises:
+    ///     ValueError: If the attachment has no data, ``mode`` is invalid, or
+    ///         ``encoding``/``errors`` are passed in binary mode.
+    #[pyo3(signature = (mode="rb", encoding=None, errors=None))]
+    fn open<'py>(
+        &self,
+        py: Python<'py>,
+        mode: &str,
+        encoding: Option<&str>,
+        errors: Option<&str>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        if self.0.data.is_empty() {
+            return Err(PyValueError::new_err("attachment has no data"));
+        }
+
+        let io = py.import("io")?;
+        let bytes_io = io.call_method1("BytesIO", (PyBytes::new(py, &self.0.data),))?;
+
+        match mode {
+            "rb" => {
+                if encoding.is_some() || errors.is_some() {
+                    return Err(PyValueError::new_err(
+                        "binary mode doesn't take an encoding or errors argument",
+                    ));
+                }
+                Ok(bytes_io)
+            }
+            "r" | "rt" => {
+                let enc = encoding.unwrap_or("utf-8");
+                let err = errors.unwrap_or("strict");
+                io.call_method1("TextIOWrapper", (bytes_io, enc, err))
+            }
+            _ => Err(PyValueError::new_err(format!("invalid mode: {mode:?}"))),
+        }
     }
 
     /// Save attachment data to a file.

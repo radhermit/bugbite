@@ -203,3 +203,32 @@ async def test_save_empty_attachment(server, client, testdata):
     assert attachment.is_empty
     with pytest.raises(ValueError, match="attachment has no data"):
         attachment.save()
+
+
+async def test_open(attachment, server, client, testdata):
+    """Verify open() supports both binary and text modes."""
+    # default binary mode ("rb")
+    with attachment.open() as f:
+        assert f.read() == b"bugbite\n"
+        f.seek(0)
+        assert f.read(3) == b"bug"
+
+    # text mode ("r" and "rt")
+    with attachment.open("r") as f:
+        assert f.read() == "bugbite\n"
+    with attachment.open("rt", encoding="utf-8") as f:
+        assert f.readline() == "bugbite\n"
+
+    # invalid mode or binary + encoding raises ValueError
+    with pytest.raises(ValueError, match="invalid mode"):
+        attachment.open("wb")
+    with pytest.raises(ValueError, match="binary mode"):
+        attachment.open("rb", encoding="utf-8")
+
+    # empty attachment raises ValueError
+    server.respond_one(
+        200, testdata / "bugzilla/attachment/get/single-without-data.json"
+    )
+    (attachment,) = await client.attachment.get(123, data=False)
+    with pytest.raises(ValueError, match="attachment has no data"):
+        attachment.open()
