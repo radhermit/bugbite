@@ -86,6 +86,8 @@ struct Params {
     component: Option<String>,
 
     /// update custom field
+    ///
+    /// VALUE is parsed as JSON (e.g. numbers, arrays, null) or treated as a string.
     #[arg(long = "cf", num_args = 2, value_names = ["NAME", "VALUE"])]
     custom_fields: Option<Vec<String>>,
 
@@ -218,7 +220,11 @@ impl From<Params> for Parameters {
             custom_fields: value.custom_fields.map(|x| {
                 x.into_iter()
                     .tuples()
-                    .map(|(k, v)| (k, serde_json::Value::String(v)))
+                    .map(|(k, v)| {
+                        // parse JSON literals (numbers, arrays, null) or fall back to a plain string
+                        let v = serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v));
+                        (k, v)
+                    })
                     .collect()
             }),
         }

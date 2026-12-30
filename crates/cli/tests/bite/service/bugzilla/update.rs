@@ -503,3 +503,34 @@ async fn comment_privacy() {
             .success();
     }
 }
+
+#[tokio::test]
+async fn custom_fields() {
+    let server = TestServer::new().await;
+
+    server
+        .respond_match(
+            matchers::body_partial_json(serde_json::json!({
+                "cf_str": "value",
+                "cf_quoted": "123",
+                "cf_int": 42,
+                "cf_list": ["a", "b"],
+                "cf_clear": null,
+            })),
+            200,
+            TEST_DATA.join("update/no-changes.json"),
+        )
+        .await;
+
+    cmd!("bite bugzilla update 1")
+        .args(["--cf", "cf_str", "value"])
+        .args(["--cf", "cf_quoted", "\"123\""])
+        .args(["--cf", "cf_int", "42"])
+        .args(["--cf", "cf_list", r#"["a", "b"]"#])
+        .args(["--cf", "cf_clear", "null"])
+        .server_with_auth(&server)
+        .assert()
+        .stdout("")
+        .stderr("")
+        .success();
+}

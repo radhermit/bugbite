@@ -159,3 +159,34 @@ async fn template() {
         .stderr("")
         .success();
 }
+
+#[tokio::test]
+async fn custom_fields() {
+    let server = TestServer::new().await;
+
+    server
+        .respond_match(
+            matchers::body_partial_json(serde_json::json!({
+                "cf_str": "value",
+                "cf_quoted": "123",
+                "cf_int": 42,
+                "cf_list": ["a", "b"],
+                "cf_clear": null,
+            })),
+            200,
+            TEST_DATA.join("create/creation.json"),
+        )
+        .await;
+
+    default_cmd!()
+        .args(["--cf", "cf_str", "value"])
+        .args(["--cf", "cf_quoted", "\"123\""])
+        .args(["--cf", "cf_int", "42"])
+        .args(["--cf", "cf_list", r#"["a", "b"]"#])
+        .args(["--cf", "cf_clear", "null"])
+        .server_with_auth(&server)
+        .assert()
+        .stdout(predicate::str::diff("123").trim())
+        .stderr("")
+        .success();
+}
