@@ -6,6 +6,7 @@ mod kwargs;
 mod service;
 mod stream;
 mod template;
+mod traits;
 mod types;
 
 /// Python library for bugbite.
@@ -31,6 +32,10 @@ mod ext {
             #[pymodule_export]
             use crate::service::bugzilla::objects::{
                 Attachment, Bug, Change, Comment, Event, Flag,
+            };
+            #[pymodule_export]
+            use crate::service::bugzilla::request::attachment::update::{
+                AttachmentChange, AttachmentUpdate,
             };
             #[pymodule_export]
             use crate::service::bugzilla::request::update::{BugChange, FieldChange};

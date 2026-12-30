@@ -1,11 +1,129 @@
+use bugbite::service::bugzilla::attachment::update as native;
 use bugbite::traits::RequestSend;
-use bugbite_python_macros::sync_methods;
+use bugbite_python_macros::{ToDict, sync_methods};
+use derive_more::Display;
+use indexmap::IndexMap;
+use jiff::tz::TimeZone;
+use pyo3::exceptions::PyKeyError;
 use pyo3::prelude::*;
-use pyo3::types::PyDict;
+use pyo3::types::{PyDateTime, PyDict, PyIterator, PyList, PyTzInfo};
 use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::OneOrMany;
 use crate::kwargs::Kwargs;
+use crate::traits::PyRepr;
+
+/// Summary of changes applied to a single bug during an update request.
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, str)]
+#[derive(Debug, Clone, PartialEq, Eq, Display, ToDict)]
+pub(crate) struct AttachmentUpdate(native::AttachmentUpdate);
+
+impl From<native::AttachmentUpdate> for AttachmentUpdate {
+    fn from(value: native::AttachmentUpdate) -> Self {
+        Self(value)
+    }
+}
+
+#[pymethods]
+impl AttachmentUpdate {
+    /// The unique numeric ID of the updated attachment.
+    #[getter]
+    fn id(&self) -> u64 {
+        self.0.id
+    }
+
+    // TODO: migrate to native PyO3 jiff support once a jiff-1 feature is added
+    /// The exact time that this update was done at in UTC.
+    ///
+    /// If no changes occured then this is the last time the attachment was updated.
+    #[getter]
+    fn time<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDateTime>> {
+        let dt = TimeZone::UTC.to_datetime(self.0.time);
+        let utc = PyTzInfo::utc(py)?;
+        PyDateTime::new(
+            py,
+            dt.year() as i32,
+            dt.month() as u8,
+            dt.day() as u8,
+            dt.hour() as u8,
+            dt.minute() as u8,
+            dt.second() as u8,
+            (dt.subsec_nanosecond() / 1_000) as u32,
+            Some(&utc),
+        )
+    }
+
+    /// Mapping of modified fields to their corresponding changes.
+    #[getter]
+    fn changes(&self) -> IndexMap<String, AttachmentChange> {
+        self.0
+            .changes
+            .iter()
+            .map(|(k, v)| (k.clone(), AttachmentChange(v.clone())))
+            .collect()
+    }
+
+    fn __bool__(&self) -> bool {
+        !self.0.changes.is_empty()
+    }
+
+    fn __len__(&self) -> usize {
+        self.0.changes.len()
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "<AttachmentUpdate id={} changes={}>",
+            self.0.id,
+            self.0.changes.len(),
+        )
+    }
+
+    fn __contains__(&self, key: &str) -> bool {
+        self.0.changes.contains_key(key)
+    }
+
+    fn __getitem__(&self, key: &str) -> PyResult<AttachmentChange> {
+        self.0
+            .changes
+            .get(key)
+            .cloned()
+            .map(AttachmentChange)
+            .ok_or_else(|| PyKeyError::new_err(key.to_string()))
+    }
+
+    fn __iter__<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyIterator>> {
+        PyList::new(py, self.0.changes.keys())?.try_iter()
+    }
+}
+
+/// Represents the before-and-after values for a single modified Bugzilla field.
+#[pyclass(module = "bugbite.bugzilla.objects", frozen, eq, hash, str)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Display, ToDict)]
+pub(crate) struct AttachmentChange(native::AttachmentChange);
+
+#[pymethods]
+impl AttachmentChange {
+    /// The values added to the field.
+    #[getter]
+    fn added(&self) -> Option<&str> {
+        self.0.added.as_deref()
+    }
+
+    /// The values removed from the field.
+    #[getter]
+    fn removed(&self) -> Option<&str> {
+        self.0.removed.as_deref()
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "AttachmentChange(added={}, removed={})",
+            self.0.added.py_repr(),
+            self.0.removed.py_repr()
+        )
+    }
+}
 
 #[sync_methods(super::AttachmentClientSync)]
 #[pymethods]
@@ -40,8 +158,11 @@ impl super::AttachmentClient {
         kwargs.ensure_empty()?;
 
         future_into_py(py, async move {
-            let attachment_ids = request.send().await?;
-            Ok(attachment_ids)
+            let changes = request.send().await?;
+            Ok(changes
+                .into_iter()
+                .map(AttachmentUpdate::from)
+                .collect::<Vec<_>>())
         })
     }
 }

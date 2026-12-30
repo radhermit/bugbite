@@ -1,4 +1,5 @@
 use std::fmt;
+use std::hash::Hash;
 
 use indexmap::IndexMap;
 use jiff::Timestamp;
@@ -129,39 +130,66 @@ impl Request {
 }
 
 #[serde_as]
-#[derive(Deserialize, Debug)]
-struct Change {
+#[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Hash, Clone)]
+pub struct AttachmentChange {
     #[serde(deserialize_with = "non_empty_str")]
-    #[serde(rename = "added")]
-    _added: Option<String>,
+    pub added: Option<String>,
 
     #[serde(deserialize_with = "non_empty_str")]
-    #[serde(rename = "removed")]
-    _removed: Option<String>,
+    pub removed: Option<String>,
 }
 
-#[derive(Deserialize, Debug)]
-struct AttachmentChanges {
+impl fmt::Display for AttachmentChange {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        if let Some(value) = &self.removed {
+            writeln!(f, "-{value}")?;
+        }
+
+        if let Some(value) = &self.added {
+            writeln!(f, "+{value}")?;
+        }
+
+        Ok(())
+    }
+}
+
+#[derive(Deserialize, Serialize, Debug, Eq, PartialEq, Clone)]
+pub struct AttachmentUpdate {
     /// Attachment ID
-    id: u64,
+    pub id: u64,
 
     /// Attachment update time
     #[serde(rename = "last_change_time")]
-    _updated: Timestamp,
+    pub time: Timestamp,
 
     /// Attachment changes made
-    #[serde(rename = "changes")]
-    _changes: IndexMap<String, Change>,
+    pub changes: IndexMap<String, AttachmentChange>,
+}
+
+impl fmt::Display for AttachmentUpdate {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        writeln!(f, "=== Attachment #{} ===", self.id)?;
+        if !self.changes.is_empty() {
+            for (name, change) in &self.changes {
+                writeln!(f, "--- {name} ---")?;
+                write!(f, "{change}")?;
+            }
+        } else {
+            write!(f, "\nNone")?;
+        }
+
+        Ok(())
+    }
 }
 
 /// Bugzilla REST API response to an attachment update request.
 #[derive(Deserialize, Debug)]
 struct Response {
-    attachments: Vec<AttachmentChanges>,
+    attachments: Vec<AttachmentUpdate>,
 }
 
 impl RequestSend for Request {
-    type Output = Vec<u64>;
+    type Output = Vec<AttachmentUpdate>;
 
     async fn send(&self) -> crate::Result<Self::Output> {
         let url = self.url()?;
@@ -175,12 +203,7 @@ impl RequestSend for Request {
         let response = request.send().await?;
         let data: Response = self.service.parse_response(response).await?;
 
-        let mut ids = vec![];
-        for change in data.attachments {
-            ids.push(change.id);
-        }
-
-        Ok(ids)
+        Ok(data.attachments)
     }
 }
 

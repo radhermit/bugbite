@@ -63,7 +63,7 @@ async fn filters() -> anyhow::Result<()> {
 
     // update attachment
     let uuid = Uuid::new_v4();
-    let (updated_id,) = SERVICE
+    let (update,) = SERVICE
         .attachment()
         .update([id1])
         .comment(uuid)
@@ -77,7 +77,7 @@ async fn filters() -> anyhow::Result<()> {
         .into_iter()
         .collect_tuple()
         .unwrap();
-    assert_eq!(updated_id, id1);
+    assert_eq!(update.id, id1);
 
     // search by description
     for opt in ["-d", "--description"] {
@@ -110,7 +110,7 @@ async fn filters() -> anyhow::Result<()> {
     }
 
     // mark attachment obsolete
-    let (updated_id,) = SERVICE
+    let (update,) = SERVICE
         .attachment()
         .update([id1])
         .obsolete(true)
@@ -119,7 +119,7 @@ async fn filters() -> anyhow::Result<()> {
         .into_iter()
         .collect_tuple()
         .unwrap();
-    assert_eq!(updated_id, id1);
+    assert_eq!(update.id, id1);
 
     // obsolete attachments aren't returned by default
     cmd!("bite bugzilla attachment search -d {uuid}")

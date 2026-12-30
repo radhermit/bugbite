@@ -139,7 +139,7 @@ impl BugChange {
     }
 
     // TODO: migrate to native PyO3 jiff support once a jiff-1 feature is added
-    /// The exact time that this update was done at, for the bug (in UTC).
+    /// The exact time that this update was done at in UTC.
     ///
     /// If no changes occured then this is the last time the bug was updated.
     #[getter]

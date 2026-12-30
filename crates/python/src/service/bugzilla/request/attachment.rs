@@ -4,10 +4,10 @@ use pyo3::prelude::*;
 
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
-mod create;
-mod get;
-mod get_item;
-mod update;
+pub(crate) mod create;
+pub(crate) mod get;
+pub(crate) mod get_item;
+pub(crate) mod update;
 
 #[sync_subclient(AttachmentClientSync)]
 #[pyclass(module = "bugbite.bugzilla", frozen)]

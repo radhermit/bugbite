@@ -1,5 +1,8 @@
 """Tests for the Bugzilla client attachment.update() method."""
 
+from datetime import datetime
+from textwrap import dedent
+
 import pytest
 from bugbite import BugbiteError
 
@@ -27,11 +30,48 @@ async def test_no_parameters(server, client):
 
 async def test_no_changes(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/attachment/update/no-change.json")
-    ids = await client.attachment.update(1, description="new")
-    assert ids == [1]
+    (update,) = await client.attachment.update(1, description="new")
+    assert not update
+    assert len(update) == 0
+    assert update.id == 1
+    assert update.time == datetime.fromisoformat("2026-08-30T02:19:44Z")
+    assert update.changes == {}
+    assert list(update) == []
+    assert "summary" not in update
+    with pytest.raises(KeyError):
+        _ = update["summary"]
 
 
 async def test_single_change(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/attachment/update/single-change.json")
-    ids = await client.attachment.update(1, description="new")
-    assert ids == [1]
+    (update,) = await client.attachment.update(1, description="new")
+    assert update
+    assert len(update) == 1
+    assert update.id == 1
+    assert update.time == datetime.fromisoformat("2026-08-30T02:31:30Z")
+    expected = dedent("""\
+        === Attachment #1 ===
+        --- summary ---
+        -old
+        +new
+    """)
+    assert str(update) == expected
+    assert repr(update) == "<AttachmentUpdate id=1 changes=1>"
+
+    assert "summary" in update
+    assert "name" not in update
+    assert list(update) == ["summary"]
+
+    changes = update.changes
+    assert list(changes.keys()) == ["summary"]
+
+    summary_change = update["summary"]
+    assert summary_change == changes["summary"]
+    assert hash(summary_change) == hash(changes["summary"])
+    assert summary_change.added == "new"
+    assert summary_change.removed == "old"
+    assert summary_change.to_dict() == {
+        "added": "new",
+        "removed": "old",
+    }
+    assert repr(summary_change) == 'AttachmentChange(added="new", removed="old")'
