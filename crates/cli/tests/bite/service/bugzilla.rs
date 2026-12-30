@@ -18,8 +18,7 @@ mod update;
 mod user;
 mod version;
 
-static TEST_DATA: LazyLock<PathBuf> =
-    LazyLock::new(|| crate::TEST_DATA_PATH.join("bugbite/bugzilla"));
+static TEST_DATA: LazyLock<PathBuf> = LazyLock::new(|| crate::TEST_DATA_PATH.join("bugzilla"));
 static TEST_OUTPUT: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("output/bugzilla"));
 

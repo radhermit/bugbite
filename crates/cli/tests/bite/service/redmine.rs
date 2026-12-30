@@ -7,8 +7,7 @@ use predicates::prelude::*;
 mod get;
 mod search;
 
-static TEST_DATA: LazyLock<PathBuf> =
-    LazyLock::new(|| crate::TEST_DATA_PATH.join("bugbite/redmine"));
+static TEST_DATA: LazyLock<PathBuf> = LazyLock::new(|| crate::TEST_DATA_PATH.join("redmine"));
 static TEST_OUTPUT: LazyLock<PathBuf> =
     LazyLock::new(|| crate::TEST_DATA_PATH.join("output/redmine"));
 

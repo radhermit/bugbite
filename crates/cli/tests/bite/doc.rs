@@ -31,7 +31,6 @@ async fn run_doc_content(stem: &str, doc: &str) {
     let cmd_args: Vec<_> = stem.split('-').collect();
     let cmd_str = cmd_args.join(" ");
     let data = TEST_DATA_PATH
-        .join("bugbite")
         .join(cmd_args.iter().skip(1).join("/"))
         .join("valid");
 
