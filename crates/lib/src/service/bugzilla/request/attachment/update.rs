@@ -185,7 +185,7 @@ impl RequestSend for Request {
 }
 
 /// Attachment update parameters.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, Debug, Default, PartialEq, Eq)]
 pub struct Parameters {
     /// Comment related to the attachment.
     pub comment: Option<String>,

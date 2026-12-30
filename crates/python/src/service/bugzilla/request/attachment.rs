@@ -7,6 +7,7 @@ use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 mod create;
 mod get;
 mod get_item;
+mod update;
 
 #[sync_subclient(AttachmentClientSync)]
 #[pyclass(module = "bugbite.bugzilla", frozen)]
