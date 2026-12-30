@@ -81,13 +81,13 @@ impl Attachment {
         self.0.is_patch
     }
 
-    /// Timestamp when the attachment was created.
+    /// Time when the attachment was created.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
-    /// Timestamp when the attachment was last modified.
+    /// Time when the attachment was last modified.
     #[getter]
     fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)
@@ -292,13 +292,13 @@ impl Bug {
         self.0.assigned_to.as_deref()
     }
 
-    /// Timestamp when the bug was created.
+    /// Time when the bug was created.
     #[getter]
     fn created(&self) -> Option<Timestamp> {
         self.0.created.map(Timestamp)
     }
 
-    /// Timestamp when the bug was last modified.
+    /// Time when the bug was last modified.
     #[getter]
     fn updated(&self) -> Option<Timestamp> {
         self.0.updated.map(Timestamp)
@@ -532,7 +532,7 @@ impl Comment {
         &self.0.creator
     }
 
-    /// Timestamp when the comment was created.
+    /// Time when the comment was created.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
@@ -579,7 +579,7 @@ impl Event {
         &self.0.who
     }
 
-    /// Timestamp when the changes were made.
+    /// Time when the changes were made.
     #[getter]
     fn when(&self) -> Timestamp {
         Timestamp(self.0.when)
@@ -642,31 +642,31 @@ pub(crate) struct Flag(native::Flag);
 
 #[pymethods]
 impl Flag {
-    /// str: Flag name (e.g., ``"review"`` or ``"needinfo"``).
+    /// Flag name (e.g., ``"review"`` or ``"needinfo"``).
     #[getter]
     fn name(&self) -> &str {
         &self.0.name
     }
 
-    /// str: Flag status symbol (``"+"``, ``"-"``, or ``"?"``).
+    /// Flag status symbol (``"+"``, ``"-"``, or ``"?"``).
     #[getter]
     fn status(&self) -> String {
         self.0.status.to_string()
     }
 
-    /// str: Login identifier of the user who set the flag.
+    /// Login identifier of the user who set the flag.
     #[getter]
     fn setter(&self) -> &str {
         &self.0.setter
     }
 
-    /// datetime.datetime: Creation timestamp of the flag.
+    /// Creation time of the flag.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
     }
 
-    /// datetime.datetime: Last modification timestamp of the flag.
+    /// Last modification time of the flag.
     #[getter]
     fn updated(&self) -> Timestamp {
         Timestamp(self.0.updated)

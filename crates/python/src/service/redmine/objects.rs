@@ -56,19 +56,19 @@ impl Issue {
         self.0.tracker.as_deref()
     }
 
-    /// Timestamp when the issue was closed, if applicable.
+    /// Time when the issue was closed, if applicable.
     #[getter]
     fn closed(&self) -> Option<Timestamp> {
         self.0.closed.map(Timestamp)
     }
 
-    /// Timestamp when the issue was created.
+    /// Time when the issue was created.
     #[getter]
     fn created(&self) -> Option<Timestamp> {
         self.0.created.map(Timestamp)
     }
 
-    /// Timestamp when the issue was last modified.
+    /// Time when the issue was last modified.
     #[getter]
     fn updated(&self) -> Option<Timestamp> {
         self.0.updated.map(Timestamp)
@@ -119,7 +119,7 @@ impl Comment {
         self.0.user.to_string()
     }
 
-    /// Timestamp when the comment was created.
+    /// Time when the comment was created.
     #[getter]
     fn created(&self) -> Timestamp {
         Timestamp(self.0.created)
