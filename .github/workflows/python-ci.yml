@@ -273,7 +273,7 @@ jobs:
           cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           files: coverage/lcov
           disable_search: true
