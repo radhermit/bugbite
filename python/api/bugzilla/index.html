@@ -5570,10 +5570,22 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <em>required</em>
             </td>
           </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Other Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
           <tr class="doc-section-item">
-            <td>
-                <code>attachments</code>
-            </td>
+            <td><code>attachments</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -5582,14 +5594,9 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <p>Include bug attachments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
-            <td>
-                  <code>False</code>
-            </td>
           </tr>
           <tr class="doc-section-item">
-            <td>
-                <code>comments</code>
-            </td>
+            <td><code>comments</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -5598,14 +5605,9 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <p>Include bug comments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
-            <td>
-                  <code>False</code>
-            </td>
           </tr>
           <tr class="doc-section-item">
-            <td>
-                <code>history</code>
-            </td>
+            <td><code>history</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -5613,9 +5615,6 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
               <div class="doc-md-description">
                 <p>Include bug change history in the response. Defaults to <code>False</code>.</p>
               </div>
-            </td>
-            <td>
-                  <code>False</code>
             </td>
           </tr>
       </tbody>
@@ -5882,6 +5881,37 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
         <p>Update bug(s).</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>ids</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bug ID(s) or alias(es) to update.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 <p><span class="doc-section-title">Other Parameters:</span></p>
     <table>
       <thead>
@@ -5892,17 +5922,6 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
         </tr>
       </thead>
       <tbody>
-          <tr class="doc-section-item">
-            <td><code>ids</code></td>
-            <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to update.</p>
-              </div>
-            </td>
-          </tr>
           <tr class="doc-section-item">
             <td><code>alias</code></td>
             <td>
@@ -6956,10 +6975,22 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <em>required</em>
             </td>
           </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Other Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
           <tr class="doc-section-item">
-            <td>
-                <code>attachments</code>
-            </td>
+            <td><code>attachments</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -6968,14 +6999,9 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <p>Include bug attachments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
-            <td>
-                  <code>False</code>
-            </td>
           </tr>
           <tr class="doc-section-item">
-            <td>
-                <code>comments</code>
-            </td>
+            <td><code>comments</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -6984,14 +7010,9 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
                 <p>Include bug comments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
-            <td>
-                  <code>False</code>
-            </td>
           </tr>
           <tr class="doc-section-item">
-            <td>
-                <code>history</code>
-            </td>
+            <td><code>history</code></td>
             <td>
                   <code><span title="bool">bool</span></code>
             </td>
@@ -6999,9 +7020,6 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
               <div class="doc-md-description">
                 <p>Include bug change history in the response. Defaults to <code>False</code>.</p>
               </div>
-            </td>
-            <td>
-                  <code>False</code>
             </td>
           </tr>
       </tbody>
@@ -7268,6 +7286,37 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
         <p>Update bug(s).</p>
 
 
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>ids</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bug ID(s) or alias(es) to update.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 <p><span class="doc-section-title">Other Parameters:</span></p>
     <table>
       <thead>
@@ -7278,17 +7327,6 @@ a sequence of strings, or <code>None</code> to match unset fields.</p>
         </tr>
       </thead>
       <tbody>
-          <tr class="doc-section-item">
-            <td><code>ids</code></td>
-            <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Bug ID(s) or alias(es) to update.</p>
-              </div>
-            </td>
-          </tr>
           <tr class="doc-section-item">
             <td><code>alias</code></td>
             <td>
