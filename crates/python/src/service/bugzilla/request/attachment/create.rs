@@ -13,11 +13,21 @@ use crate::kwargs::Kwargs;
 #[sync_methods(super::AttachmentClientSync)]
 #[pymethods]
 impl super::AttachmentClient {
-    /// Retrieve attachments for one or more IDs.
+    /// Create attachments for one or more bug IDs.
     ///
     /// Args:
     ///     ids (int | str | Iterable[int | str]): Bug ID(s) or alias(es) to attach files to.
-    ///     files (str | PathLike | Iterable[str | PathLike]): File path(s) to attach.
+    ///     files (str | PathLike | Iterable[str | PathLike]): File or directory path(s) to attach.
+    ///     comment (str | None): Comment related to the attachment.
+    ///     description (str | None): Attachment description, defaults to the submitted file name.
+    ///     flags (list[dict] | None): Attachment flags to set on creation.
+    ///     mime_type (str | None): MIME type of the attachment, auto-detected if omitted.
+    ///     name (str | None): Attachment file name, defaults to the submitted file name.
+    ///     is_patch (bool | None): Whether the attachment is a patch file.
+    ///     is_private (bool | None): Whether to mark the attachment private on creation.
+    ///     compress (str | None): Compression format to apply ("bz2", "gz", "lz", "xz", or "zstd").
+    ///     auto_compress (str | int | None): Size threshold above which attachments are compressed (e.g. "1000KiB").
+    ///     auto_truncate (int | None): Maximum trailing lines to keep for text attachments before compressing.
     ///
     /// Returns:
     ///     list[list[int]]: List of attachment ID lists corresponding to created attachments.
