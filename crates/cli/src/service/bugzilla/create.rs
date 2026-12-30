@@ -156,8 +156,12 @@ impl From<Params> for Parameters {
                 x.into_iter()
                     .tuples()
                     .map(|(k, v)| {
-                        // parse JSON literals (numbers, arrays, null) or fall back to a plain string
-                        let v = serde_json::from_str(&v).unwrap_or(serde_json::Value::String(v));
+                        // parse JSON literals (numbers, arrays, null -> "") or fall back to string
+                        let v = match serde_json::from_str(&v) {
+                            Ok(serde_json::Value::Null) => serde_json::Value::String(String::new()),
+                            Ok(v) => v,
+                            Err(_) => serde_json::Value::String(v),
+                        };
                         (k, v)
                     })
                     .collect()

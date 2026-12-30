@@ -160,7 +160,10 @@ impl<'a, 'py> FromPyObject<'a, 'py> for CustomFieldValue {
     type Error = PyErr;
 
     fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        let val = pythonize::depythonize(&obj)?;
+        let val = match pythonize::depythonize(&obj)? {
+            serde_json::Value::Null => serde_json::Value::String(String::new()),
+            v => v,
+        };
         Ok(Self(val))
     }
 }

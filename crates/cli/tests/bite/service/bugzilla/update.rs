@@ -515,7 +515,7 @@ async fn custom_fields() {
                 "cf_quoted": "123",
                 "cf_int": 42,
                 "cf_list": ["a", "b"],
-                "cf_clear": null,
+                "cf_clear": "",
             })),
             200,
             TEST_DATA.join("update/no-changes.json"),
