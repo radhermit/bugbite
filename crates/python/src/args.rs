@@ -3,7 +3,8 @@ use std::num::ParseIntError;
 use bugbite::args as native;
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
-use pyo3::types::PyBool;
+
+use crate::types::Int;
 
 /// Accepts either a single value or a sequence of values from Python.
 #[derive(FromPyObject)]
@@ -47,12 +48,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for ItemId {
     type Error = PyErr;
 
     fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        // don't allow bool values that would otherwise get extracted as an int
-        if ob.is_instance_of::<PyBool>() {
-            return Err(PyTypeError::new_err("item ID cannot be a bool"));
-        }
-
-        if let Ok(id) = ob.extract::<u64>() {
+        if let Ok(Int(id)) = ob.extract::<Int<u64>>() {
             Ok(Self::Int(id))
         } else if let Ok(id) = ob.extract::<String>() {
             Ok(Self::Str(id))

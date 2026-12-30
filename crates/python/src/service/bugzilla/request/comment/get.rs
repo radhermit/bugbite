@@ -5,6 +5,7 @@ use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::OneOrMany;
 use crate::service::bugzilla::objects::Comment;
+use crate::types::Int;
 
 #[sync_methods(super::CommentClientSync)]
 #[pymethods]
@@ -16,8 +17,8 @@ impl super::CommentClient {
     ///
     /// Returns:
     ///     list[Comment]: List of comments corresponding to each requested ID.
-    fn get<'py>(&self, py: Python<'py>, ids: OneOrMany<u64>) -> PyResult<Bound<'py, PyAny>> {
-        let request = self.0.comment().get(ids);
+    fn get<'py>(&self, py: Python<'py>, ids: OneOrMany<Int<u64>>) -> PyResult<Bound<'py, PyAny>> {
+        let request = self.0.comment().get(Vec::<u64>::from(ids));
 
         future_into_py(py, async move {
             let comments = request.send().await?;

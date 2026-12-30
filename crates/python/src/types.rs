@@ -1,9 +1,10 @@
 use std::str::FromStr;
 
 use bugbite::objects as native;
+use derive_more::{Deref, Display, From};
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDateTime, PyFrozenSet, PyTzInfo};
+use pyo3::types::{PyBool, PyDateTime, PyFrozenSet, PyTzInfo};
 
 /// Wrapper to convert `jiff::Timestamp` into a Python UTC `datetime`.
 pub(crate) struct Timestamp(pub(crate) jiff::Timestamp);
@@ -104,5 +105,30 @@ where
         // non-string values directly map to `Set`
         let val = obj.extract::<T>().map_err(Into::into)?;
         Ok(SetChange(native::SetChange::Set(val)))
+    }
+}
+
+/// Strict integer extractor that rejects Python `bool` subclasses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deref, Display, From)]
+pub(crate) struct Int<T>(pub T);
+
+impl From<Int<u64>> for u64 {
+    fn from(val: Int<u64>) -> Self {
+        val.0
+    }
+}
+
+impl<'a, 'py, T> FromPyObject<'a, 'py> for Int<T>
+where
+    for<'b> T: FromPyObject<'b, 'py>,
+    for<'b> <T as FromPyObject<'b, 'py>>::Error: Into<PyErr>,
+{
+    type Error = PyErr;
+
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
+        if obj.is_instance_of::<PyBool>() {
+            return Err(PyTypeError::new_err("expected int, got bool"));
+        }
+        obj.extract::<T>().map(Self).map_err(Into::into)
     }
 }

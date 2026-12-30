@@ -5,10 +5,10 @@ use bugbite::service::bugzilla as native;
 use derive_more::Display;
 use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::PyBool;
 
 use super::objects::{Attachment, Bug};
 use crate::args::ItemId;
+use crate::types::Int;
 
 /// Numeric bug identifier extractor (accepts `int` or `Bug`).
 #[derive(Display, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -38,10 +38,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for BugId {
     type Error = PyErr;
 
     fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        if obj.is_instance_of::<PyBool>() {
-            return Err(PyTypeError::new_err("bug ID cannot be a bool"));
-        }
-        if let Ok(id) = obj.extract::<u64>() {
+        if let Ok(Int(id)) = obj.extract::<Int<u64>>() {
             return Ok(Self(id));
         }
         if let Ok(bug) = obj.cast::<Bug>() {
@@ -116,10 +113,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for AttachmentId {
     type Error = PyErr;
 
     fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        if obj.is_instance_of::<PyBool>() {
-            return Err(PyTypeError::new_err("attachment ID cannot be a bool"));
-        }
-        if let Ok(id) = obj.extract::<u64>() {
+        if let Ok(Int(id)) = obj.extract::<Int<u64>>() {
             return Ok(Self(id));
         }
         if let Ok(attachment) = obj.cast::<Attachment>() {
