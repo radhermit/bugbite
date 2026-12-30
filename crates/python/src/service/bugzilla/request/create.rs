@@ -8,7 +8,7 @@ use pyo3_async_runtimes::tokio::future_into_py;
 
 use crate::args::{ItemIds, OneOrMany, Strings};
 use crate::kwargs::Kwargs;
-use crate::service::bugzilla::types::FlagChange;
+use crate::service::bugzilla::types::{CustomFieldValue, FlagChange};
 use crate::service::bugzilla::{Bugzilla, BugzillaSync};
 
 struct Params {
@@ -36,7 +36,7 @@ struct Params {
     url: Option<String>,
     version: Option<String>,
     whiteboard: Option<String>,
-    custom_fields: Option<IndexMap<String, String>>,
+    custom_fields: Option<IndexMap<String, CustomFieldValue>>,
 }
 
 impl<'py> TryFrom<Kwargs<'py>> for Params {
@@ -104,7 +104,9 @@ impl Merge<Params> for Parameters {
             url: other.url,
             version: other.version,
             whiteboard: other.whiteboard,
-            custom_fields: other.custom_fields,
+            custom_fields: other
+                .custom_fields
+                .map(|m| m.into_iter().map(|(k, v)| (k, v.into())).collect()),
         };
 
         self.merge(params)
@@ -143,8 +145,8 @@ impl Bugzilla {
     ///     whiteboard (str, optional): Status whiteboard text.
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
-    ///     cf_* (str | Sequence[str] | None, optional): Custom fields accepting a string,
-    ///         a sequence of strings, or `None` to match unset fields.
+    ///     cf_* (str | int | Sequence[str] | None, optional): Custom field values
+    ///         accepting a string, integer, sequence of strings, or ``None`` to clear fields.
     ///
     /// Returns:
     ///     int: The newly created bug ID.

@@ -142,3 +142,25 @@ impl From<FlagChange> for native::FlagChange {
         value.0
     }
 }
+
+/// Custom field value extractor for Bugzilla create and update requests.
+///
+/// Accepts JSON-compatible values (`str`, `int`, `Sequence[str]`, or `None`),
+/// converting them into `serde_json::Value` via `pythonize`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct CustomFieldValue(serde_json::Value);
+
+impl From<CustomFieldValue> for serde_json::Value {
+    fn from(val: CustomFieldValue) -> Self {
+        val.0
+    }
+}
+
+impl<'a, 'py> FromPyObject<'a, 'py> for CustomFieldValue {
+    type Error = PyErr;
+
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
+        let val = pythonize::depythonize(&obj)?;
+        Ok(Self(val))
+    }
+}

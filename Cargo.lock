@@ -418,6 +418,7 @@ dependencies = [
  "pyo3-async-runtimes",
  "pythonize",
  "serde",
+ "serde_json",
  "tokio",
 ]
 

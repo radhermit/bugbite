@@ -342,16 +342,16 @@ impl Request {
         self
     }
 
-    pub fn custom_fields<I, S1, S2>(mut self, value: I) -> Self
+    pub fn custom_fields<I, K, V>(mut self, value: I) -> Self
     where
-        I: IntoIterator<Item = (S1, S2)>,
-        S1: fmt::Display,
-        S2: fmt::Display,
+        I: IntoIterator<Item = (K, V)>,
+        K: fmt::Display,
+        V: Into<serde_json::Value>,
     {
         self.params.custom_fields = Some(
             value
                 .into_iter()
-                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .map(|(k, v)| (k.to_string(), v.into()))
                 .collect(),
         );
         self
@@ -388,7 +388,7 @@ pub struct Parameters {
     pub whiteboard: Option<String>,
 
     #[serde(flatten)]
-    pub custom_fields: Option<IndexMap<String, String>>,
+    pub custom_fields: Option<IndexMap<String, serde_json::Value>>,
 }
 
 impl Merge for Parameters {
@@ -471,7 +471,7 @@ struct RequestParameters<'a> {
     whiteboard: Option<&'a str>,
 
     #[serde(flatten)]
-    custom_fields: Option<&'a IndexMap<String, String>>,
+    custom_fields: Option<&'a IndexMap<String, serde_json::Value>>,
 }
 
 #[cfg(test)]

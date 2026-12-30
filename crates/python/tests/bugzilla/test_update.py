@@ -205,3 +205,18 @@ async def test_update_multiple(server, client, testdata):
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
     updates = await client.update([1, "alias", bug], status="ASSIGNED")
     assert len(updates) >= 1
+
+
+async def test_custom_fields(server, client, testdata):
+    """Verify cf_* custom field updates accept strings, ints, lists, and None."""
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+    await client.update(
+        1,
+        cf_str="value",
+        cf_int=42,
+        cf_list=["a", "b"],
+        cf_clear=None,
+    )
+
+    with pytest.raises(TypeError):
+        await client.update(1, cf_invalid=object())

@@ -153,3 +153,28 @@ async def test_templates(server, client, testdata, tmp_path):
         summary = "Overridden summary"
     """).strip()
     assert expected == merged_path.read_text().strip()
+
+
+async def test_custom_fields(server, client, testdata):
+    """Verify cf_* custom fields on create accept strings, ints, lists, and None."""
+    server.respond_one(200, testdata / "bugzilla/create/creation.json")
+    bug_id = await client.create(
+        product="TestProduct",
+        component="TestComponent",
+        summary="summary",
+        description="description",
+        cf_str="value",
+        cf_int=42,
+        cf_list=["a", "b"],
+        cf_clear=None,
+    )
+    assert bug_id == 123
+
+    with pytest.raises(TypeError):
+        await client.create(
+            product="TestProduct",
+            component="TestComponent",
+            summary="summary",
+            description="description",
+            cf_invalid=object(),
+        )

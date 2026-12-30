@@ -450,7 +450,7 @@ pub struct Parameters {
     pub whiteboard: Option<String>,
 
     #[serde(flatten)]
-    pub custom_fields: Option<IndexMap<String, String>>,
+    pub custom_fields: Option<IndexMap<String, serde_json::Value>>,
 }
 
 impl Merge for Parameters {
@@ -572,7 +572,7 @@ struct RequestParameters<'a> {
     whiteboard: Option<&'a str>,
 
     #[serde(flatten)]
-    custom_fields: Option<&'a IndexMap<String, String>>,
+    custom_fields: Option<&'a IndexMap<String, serde_json::Value>>,
 }
 
 #[cfg(test)]
