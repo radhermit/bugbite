@@ -23,14 +23,14 @@ include::{docdir}/common/global-options.adoc[]
 `*-b, --browser*`::
     Open in a browser.
 +
-This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.
+    This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.
 
 == Arguments
 
 <ids>::
     IDs of issues to fetch.
 +
-Taken from standard input when `-`.
+    Taken from standard input when `-`.
 
 == See Also
 

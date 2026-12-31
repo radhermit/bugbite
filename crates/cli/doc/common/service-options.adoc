@@ -3,39 +3,39 @@
 `*-c, --connection <NAME>*`::
     Define a service connection to use.
 +
-    This can either be a pre-configured connection name or a service URL.
+	This can either be a pre-configured connection name or a service URL.
 
 `*-C, --concurrent <VALUE>*`::
     Maximum number of concurrent requests to a service.
 +
-    Certain types of actions such as searching can automatically send concurrent
-    requests to support faster result paging. By default, concurrent requests are
-    disabled.
+	Certain types of actions such as searching can automatically send concurrent
+	requests to support faster result paging. By default, concurrent requests are
+	disabled.
 
 `*--certificate <PATH>*`::
     Add a custom root certificate.
 +
-    Adds the certificate (single PEM, PEM bundle, or DER) to the TLS trust
-    store. This can be used to connect to a server with a self-signed or
-    private CA certificate without having to use `--insecure`. Relative
-    paths are resolved from the `certificates/` directory within the
-    configuration directory.
+	Adds the certificate (single PEM, PEM bundle, or DER) to the TLS trust
+	store. This can be used to connect to a server with a self-signed or
+	private CA certificate without having to use `--insecure`. Relative
+	paths are resolved from the `certificates/` directory within the
+	configuration directory.
 
 `*-I, --insecure*`::
     Ignore invalid service certificates when connecting.
 +
-    Disables TLS certificate and hostname verification. This can be used to
-    connect to servers with self-signed or expired certificates without
-    `--certificate`, though connections are vulnerable to man-in-the-middle
-    (MITM) attacks.
+	Disables TLS certificate and hostname verification. This can be used to
+	connect to servers with self-signed or expired certificates without
+	`--certificate`, though connections are vulnerable to man-in-the-middle
+	(MITM) attacks.
 
 `*-P, --proxy <PROXY>*`::
     Configure proxy behavior (defaults to `system`).
 +
-    Accepts `system` (inherit `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and
-    `NO_PROXY` environment and OS settings), `none` (disable all proxies), or a
-    proxy URL (e.g., `http://...`, `https://...`, `socks5://...`, or
-    `socks5h://...`).
+	Accepts `system` (inherit `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and
+	`NO_PROXY` environment and OS settings), `none` (disable all proxies), or a
+	proxy URL (e.g., `http://...`, `https://...`, `socks5://...`, or
+	`socks5h://...`).
 
 `*-t, --timeout <SECONDS>*`::
     Set the request timeout in seconds, defaults to 30.

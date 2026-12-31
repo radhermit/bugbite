@@ -40,7 +40,7 @@ include::{docdir}/common/global-options.adoc[]
 `*<ids>*`::
     Bug IDs to target for comments.
 +
-Taken from standard input when `-`.
+    Taken from standard input when `-`.
 
 == See Also
 

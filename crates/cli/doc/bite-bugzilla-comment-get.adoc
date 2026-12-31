@@ -34,7 +34,7 @@ include::{docdir}/common/global-options.adoc[]
 `*<ids>*`::
     Bug IDs or aliases of comments to fetch.
 +
-Taken from standard input when `-`.
+    Taken from standard input when `-`.
 
 == See Also
 

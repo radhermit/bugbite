@@ -35,8 +35,8 @@ example, `bug-tracker` becomes `BUG_TRACKER`).
 `*BUGBITE_CONNECTION*`::
 Select a service connection to use (or a service URL directly).
 +
-When targeting a service URL, environment variable overrides use the
-`BUGBITE_CONNECTION_` prefix since no connection name exists.
+    When targeting a service URL, environment variable overrides use the
+    `BUGBITE_CONNECTION_` prefix since no connection name exists.
 
 `*BUGBITE_SERVICE*`::
 Set the default service type when `BUGBITE_CONNECTION` (or `-c/--connection`)

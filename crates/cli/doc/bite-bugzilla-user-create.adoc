@@ -26,8 +26,8 @@ include::{docdir}/common/global-options.adoc[]
 *-p, --password* <value>::
     Password for the user.
 +
-By default it is unspecified forcing a new user to reset their password before initially
-logging in.
+    By default it is unspecified forcing a new user to reset their password before initially
+    logging in.
 
 == Arguments
 

@@ -40,7 +40,7 @@ include::{docdir}/common/global-options.adoc[]
 <id[,...]>::
     User IDs or names.
 +
-Taken from standard input when `-`.
+    Taken from standard input when `-`.
 
 == See Also
 

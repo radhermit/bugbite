@@ -30,8 +30,8 @@ include::{docdir}/common/template-options.adoc[]
 *-c, --creator* <value>::
     Filter by creator.
 +
-.Attachments created by user:
- bite bugzilla attachment search --creator user
+    .Attachments created by user:
+     bite bugzilla attachment search --creator user
 
 *-d, --description* <value>::
     Filter by description.
@@ -45,8 +45,8 @@ include::{docdir}/common/template-options.adoc[]
 *-m, --mime* <type>::
     Filter by MIME type.
 +
-.Text-based attachments:
- bite bugzilla attachment search -m '=* text/.+'
+    .Text-based attachments:
+     bite bugzilla attachment search -m '=* text/.+'
 
 *-s, --size* <value>::
     Filter by size.

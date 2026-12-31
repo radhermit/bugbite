@@ -49,7 +49,7 @@ include::{docdir}/common/global-options.adoc[]
 <id[,...]>::
     Attachment IDs.
 +
-Taken from standard input when `-`.
+    Taken from standard input when `-`.
 
 == See Also
 
