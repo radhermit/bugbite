@@ -875,8 +875,9 @@ suffix, the privacy of all matching comments is toggled.</pre>
 <p>Update custom fields.</p>
 <div class="literalblock">
 <div class="content">
-<pre>Custom field names must match the raw values used by bugzilla itself in the form of
-`cf_custom_field_name`.</pre>
+<pre>Custom field names can be specified using either the internal Bugzilla name
+(in the form of `cf_custom_field_name`) or the human-readable display name
+matched case-insensitively.</pre>
 </div>
 </div>
 <div class="literalblock">
@@ -889,6 +890,12 @@ as plain strings if invalid JSON.</pre>
 <div class="content">
 <pre>.Update string custom field:
  bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Update custom field using display name:
+ bite bugzilla update 10 --cf "Package list" "sys-libs/pkgcraft arm64"</pre>
 </div>
 </div>
 <div class="literalblock">
@@ -1202,7 +1209,7 @@ Unprefixed values will be added to the list.</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 06:33:28 UTC
+Last updated 2026-12-31 17:39:22 UTC
 </div>
 </div>
 </body>

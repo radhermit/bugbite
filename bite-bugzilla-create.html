@@ -705,8 +705,9 @@ options.</pre>
 <p>Set custom fields.</p>
 <div class="literalblock">
 <div class="content">
-<pre>Custom field names must match the raw values used by bugzilla itself in the form of
-`cf_custom_field_name`.</pre>
+<pre>Custom field names can be specified using either the internal Bugzilla name
+(in the form of `cf_custom_field_name`) or the human-readable display name
+matched case-insensitively.</pre>
 </div>
 </div>
 <div class="literalblock">
@@ -719,6 +720,12 @@ if invalid JSON. Multiple arguments can be specified via multiple options.</pre>
 <div class="content">
 <pre>.Create bug with string custom field:
  bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug using display name:
+ bite bugzilla create --cf "Package list" '=cat/pkg-1'</pre>
 </div>
 </div>
 <div class="literalblock">
@@ -901,7 +908,7 @@ options.</pre>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 06:33:28 UTC
+Last updated 2026-12-31 17:39:22 UTC
 </div>
 </div>
 </body>
