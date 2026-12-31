@@ -1532,7 +1532,7 @@
 
     <div class="doc doc-contents ">
 
-        <p>Fetch one or more issues by ID.</p>
+        <p>Fetch one or more issues.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1551,11 +1551,12 @@
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | Issue | Iterable[<span title="int">int</span> | Issue]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Issue ID(s) to retrieve.</p>
+                <p>Issue ID(s) or <code>Issue</code>
+instance(s) to retrieve.</p>
               </div>
             </td>
             <td>
@@ -1583,7 +1584,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Include bug comments in the response. Defaults to <code>False</code>.</p>
+                <p>Include issue comments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
           </tr>
@@ -2048,7 +2049,7 @@ no related issues.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Fetch one or more issues by ID.</p>
+        <p>Fetch one or more issues.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2067,11 +2068,12 @@ no related issues.</p>
                 <code>ids</code>
             </td>
             <td>
-                  <code><span title="int">int</span> | <span title="str">str</span> | Iterable[<span title="int">int</span> | <span title="str">str</span>]</code>
+                  <code><span title="int">int</span> | Issue | Iterable[<span title="int">int</span> | Issue]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Issue ID(s) to retrieve.</p>
+                <p>Issue ID(s) or <code>Issue</code>
+instance(s) to retrieve.</p>
               </div>
             </td>
             <td>
@@ -2099,7 +2101,7 @@ no related issues.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Include bug comments in the response. Defaults to <code>False</code>.</p>
+                <p>Include issue comments in the response. Defaults to <code>False</code>.</p>
               </div>
             </td>
           </tr>
