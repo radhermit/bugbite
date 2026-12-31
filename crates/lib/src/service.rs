@@ -191,7 +191,7 @@ pub enum Proxy {
 #[skip_serializing_none]
 #[derive(Deserialize, Serialize, Debug, Default, Clone, PartialEq)]
 pub struct ClientParameters {
-    /// Path to an additional root CA certificate.
+    /// Path to a custom root certificate.
     pub certificate: Option<PathBuf>,
 
     /// Maximum idle connections kept per host (defaults to `3`).
@@ -260,7 +260,7 @@ impl ClientParameters {
             }
         }
 
-        // load certificate
+        // load certificates
         if let Some(path) = &self.certificate {
             // support relative paths from config directory if it exists
             let cert_path = if path.is_relative() {
@@ -281,10 +281,26 @@ impl ClientParameters {
                     cert_path.display()
                 ))
             })?;
-            let cert = reqwest::tls::Certificate::from_pem(&data).map_err(|e| {
-                Error::InvalidValue(format!("invalid certificate: {}: {e}", cert_path.display()))
-            })?;
-            builder = builder.add_root_certificate(cert);
+
+            let certs = reqwest::tls::Certificate::from_pem_bundle(&data)
+                .or_else(|_| reqwest::tls::Certificate::from_der(&data).map(|c| vec![c]))
+                .map_err(|e| {
+                    Error::InvalidValue(format!(
+                        "invalid certificate: {}: {e}",
+                        cert_path.display()
+                    ))
+                })?;
+
+            if certs.is_empty() {
+                return Err(Error::InvalidValue(format!(
+                    "no certificates found in: {}",
+                    cert_path.display()
+                )));
+            }
+
+            for cert in certs {
+                builder = builder.add_root_certificate(cert);
+            }
         }
 
         builder

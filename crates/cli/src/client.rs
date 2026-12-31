@@ -11,10 +11,14 @@ pub(crate) struct ClientOptions {
     concurrent: Option<usize>,
 
     /// custom root certificate
+    ///
+    /// Adds the certificate (single PEM, PEM bundle, or DER) to the TLS trust store.
     #[arg(long, value_name = "PATH", conflicts_with = "insecure")]
     certificate: Option<PathBuf>,
 
     /// ignore invalid certificates
+    ///
+    /// Disables TLS certificate and hostname verification when connecting to a service.
     #[arg(
         short = 'I',
         long,
