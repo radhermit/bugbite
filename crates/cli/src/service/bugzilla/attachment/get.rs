@@ -5,6 +5,7 @@ use std::process::ExitCode;
 
 use anyhow::{Context, anyhow};
 use bugbite::args::MaybeStdinVec;
+use bugbite::output::{RenderExt, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::traits::RequestSend;
 use clap::Args;
@@ -102,8 +103,10 @@ impl Command {
             .filter(|x| self.options.obsolete || (!x.is_obsolete && !x.is_deleted()));
 
         if self.options.list {
+            // text wrap width
+            let width = columns().min(90);
             for attachment in attachments {
-                write!(f, "{attachment}")?;
+                service.write_item(attachment, f, width)?;
             }
         } else if let Some(name) = self.options.file.as_deref() {
             for attachment in attachments {

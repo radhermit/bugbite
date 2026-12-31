@@ -49,7 +49,7 @@ impl Command {
                 .comments(!self.options.no_comments)
                 .send()
                 .await?;
-            render_items(f, &issues)?;
+            render_items(service, f, &issues)?;
         }
 
         Ok(ExitCode::SUCCESS)

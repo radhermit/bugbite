@@ -41,7 +41,7 @@ impl Command {
             launch_browser(urls)?;
         } else {
             let issues = service.get(ids).send().await?;
-            render_items(f, &issues)?;
+            render_items(service, f, &issues)?;
         }
 
         Ok(ExitCode::SUCCESS)

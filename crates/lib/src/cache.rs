@@ -1,28 +1,33 @@
 //! Persistent service metadata caching backed by [`redb`].
 //!
 //! Stores per-connection metadata (such as registered fields or name-to-ID mappings)
-//! in a shared `redb` database partitioned by [`ServiceKind`], with an in-memory layer
-//! for fast repeat lookups and unnamed test connections.
+//! in a shared `redb` database partitioned by [`ServiceKind`], with a typed in-memory
+//! layer for zero-deserialization repeat lookups and unnamed test connections.
 
+use std::any::Any;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
-use redb::{Database, ReadableDatabase, TableDefinition};
+use redb::{Database, ReadOnlyDatabase, ReadableDatabase, TableDefinition};
 use serde::{Serialize, de::DeserializeOwned};
 
 use crate::Error;
 use crate::service::ServiceKind;
 use crate::utils::cache_dir;
 
+/// Persistent per-connection metadata cache backed by [`redb`] and an in-memory map.
+///
+/// Partitions entries by [`ServiceKind`] and connection name, keeping unnamed
+/// connections and default test instances purely in memory.
 #[derive(Debug)]
 pub struct ServiceCache {
     kind: ServiceKind,
     connection: Option<String>,
     path: Option<PathBuf>,
-    /// In-memory layer keyed by `sub_key` -> serialized JSON bytes.
-    memory: RwLock<HashMap<String, Vec<u8>>>,
+    /// Typed in-memory layer keyed by `sub_key` -> `Arc<T>` for zero-deserialization repeat reads.
+    memory: RwLock<HashMap<String, Arc<dyn Any + Send + Sync>>>,
 }
 
 impl ServiceCache {
@@ -61,10 +66,13 @@ impl ServiceCache {
     }
 
     /// Read a cached value by `key` from memory or the service's `redb` table.
-    pub fn get<T: DeserializeOwned>(&self, key: &str) -> crate::Result<Option<T>> {
-        if let Some(bytes) = self.memory.read().unwrap().get(key) {
-            let value = serde_json::from_slice(bytes)
-                .map_err(|e| Error::InvalidValue(format!("invalid cache entry: {e}")))?;
+    pub fn get<T>(&self, key: &str) -> crate::Result<Option<Arc<T>>>
+    where
+        T: DeserializeOwned + Send + Sync + 'static,
+    {
+        if let Some(entry) = self.memory.read().unwrap().get(key)
+            && let Ok(value) = Arc::clone(entry).downcast::<T>()
+        {
             return Ok(Some(value));
         }
 
@@ -76,7 +84,7 @@ impl ServiceCache {
             return Ok(None);
         }
 
-        let db = open_db(path)?;
+        let db = open_db_read(path)?;
         let read_txn = db
             .begin_read()
             .map_err(|e| Error::IO(format!("failed reading cache: {e}")))?;
@@ -91,31 +99,35 @@ impl ServiceCache {
             return Ok(None);
         };
 
-        let bytes = guard.value();
-        let value: T = serde_json::from_slice(bytes)
+        let value: T = serde_json::from_slice(guard.value())
             .map_err(|e| Error::InvalidValue(format!("invalid cache entry: {e}")))?;
-        self.memory
-            .write()
-            .unwrap()
-            .insert(key.to_string(), bytes.to_vec());
-        Ok(Some(value))
+        let arc = Arc::new(value);
+        self.memory.write().unwrap().insert(
+            key.to_string(),
+            Arc::clone(&arc) as Arc<dyn Any + Send + Sync>,
+        );
+        Ok(Some(arc))
     }
 
     /// Store a value under `key` in memory and the service's `redb` table.
-    pub fn set<T: Serialize>(&self, key: &str, value: &T) -> crate::Result<()> {
-        let bytes = serde_json::to_vec(value)
+    pub fn set<T>(&self, key: &str, value: T) -> crate::Result<Arc<T>>
+    where
+        T: Serialize + Send + Sync + 'static,
+    {
+        let bytes = serde_json::to_vec(&value)
             .map_err(|e| Error::InvalidValue(format!("failed serializing cache entry: {e}")))?;
+        let arc = Arc::new(value);
 
-        self.memory
-            .write()
-            .unwrap()
-            .insert(key.to_string(), bytes.clone());
+        self.memory.write().unwrap().insert(
+            key.to_string(),
+            Arc::clone(&arc) as Arc<dyn Any + Send + Sync>,
+        );
 
         let (Some(path), Some(conn)) = (&self.path, self.connection.as_deref()) else {
-            return Ok(());
+            return Ok(arc);
         };
 
-        let db = open_db(path)?;
+        let db = open_db_write(path)?;
         let write_txn = db
             .begin_write()
             .map_err(|e| Error::IO(format!("failed writing cache: {e}")))?;
@@ -131,13 +143,13 @@ impl ServiceCache {
             .commit()
             .map_err(|e| Error::IO(format!("failed committing cache: {e}")))?;
 
-        Ok(())
+        Ok(arc)
     }
 
     /// Return cached data for `key` or populate it asynchronously via `fetch`.
-    pub async fn get_or_fetch<T, F, Fut>(&self, key: &str, fetch: F) -> crate::Result<T>
+    pub async fn get_or_fetch<T, F, Fut>(&self, key: &str, fetch: F) -> crate::Result<Arc<T>>
     where
-        T: Serialize + DeserializeOwned,
+        T: Serialize + DeserializeOwned + Send + Sync + 'static,
         F: FnOnce() -> Fut,
         Fut: std::future::Future<Output = crate::Result<T>>,
     {
@@ -146,8 +158,7 @@ impl ServiceCache {
         }
 
         let fresh = fetch().await?;
-        self.set(key, &fresh)?;
-        Ok(fresh)
+        self.set(key, fresh)
     }
 
     /// Clear all cached keys for this connection inside the service's table.
@@ -162,7 +173,7 @@ impl ServiceCache {
             return Ok(());
         }
 
-        let db = open_db(path)?;
+        let db = open_db_write(path)?;
         let write_txn = db
             .begin_write()
             .map_err(|e| Error::IO(format!("failed writing cache: {e}")))?;
@@ -182,12 +193,21 @@ impl ServiceCache {
     }
 }
 
-/// Open or create the `redb` database at `path`, creating parent directories if needed.
+/// Open an existing `redb` database at `path` in read-only mode.
+///
+/// # Errors
+///
+/// Returns [`Error::IO`] if opening the database fails.
+fn open_db_read(path: &Path) -> crate::Result<ReadOnlyDatabase> {
+    ReadOnlyDatabase::open(path).map_err(|e| Error::IO(format!("failed opening cache db: {e}")))
+}
+
+/// Open or create the `redb` database at `path` for writing, creating parent directories if needed.
 ///
 /// # Errors
 ///
 /// Returns [`Error::IO`] if creating parent directories or opening the database fails.
-fn open_db(path: &Path) -> crate::Result<Database> {
+fn open_db_write(path: &Path) -> crate::Result<Database> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .map_err(|e| Error::IO(format!("failed creating cache dir: {e}")))?;

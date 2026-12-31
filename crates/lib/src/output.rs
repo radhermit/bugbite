@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 use std::cmp::Ordering;
+use std::fmt;
 use std::io::{self, IsTerminal, Write};
 use std::sync::LazyLock;
 
@@ -41,25 +42,26 @@ macro_rules! verbose {
 pub use verbose;
 
 /// Render an item for output to the terminal.
-pub trait Render {
-    fn render<W: Write + ?Sized>(&self, f: &mut W, width: usize) -> io::Result<()>;
+pub trait Render<T> {
+    fn render<W: fmt::Write + ?Sized>(&self, item: &T, f: &mut W, width: usize) -> fmt::Result;
 }
 
-/// Implement std::fmt::Display trait for given types using the Render trait.
-#[macro_export]
-macro_rules! impl_render_display {
-    ($($type:ty),+) => {$(
-        impl std::fmt::Display for $type {
-            fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-                let mut buf = vec![];
-                Render::render(self, &mut buf, columns()).unwrap();
-                let s = String::from_utf8(buf).unwrap();
-                s.fmt(f)
-            }
-        }
-    )+};
+/// Extension methods for writing [`Render`] items directly to [`std::io::Write`] streams.
+pub trait RenderExt<T>: Render<T> {
+    fn write_item<W: io::Write + ?Sized>(
+        &self,
+        item: &T,
+        f: &mut W,
+        width: usize,
+    ) -> io::Result<()> {
+        let mut buf = String::new();
+        self.render(item, &mut buf, width)
+            .map_err(|_| io::Error::other("formatting failed"))?;
+        f.write_all(buf.as_bytes())
+    }
 }
-pub(crate) use impl_render_display;
+
+impl<S: Render<T> + ?Sized, T> RenderExt<T> for S {}
 
 /// Truncate a string to the requested width of graphemes.
 pub(crate) fn truncate(data: &str, width: usize) -> Cow<'_, str> {
@@ -72,9 +74,9 @@ pub(crate) fn truncate(data: &str, width: usize) -> Cow<'_, str> {
 }
 
 /// Output an iterable field in truncated list format.
-pub(crate) fn truncated_list<W, I>(f: &mut W, name: &str, data: I, width: usize) -> io::Result<()>
+pub(crate) fn truncated_list<W, I>(f: &mut W, name: &str, data: I, width: usize) -> fmt::Result
 where
-    W: Write + ?Sized,
+    W: fmt::Write + ?Sized,
     I: IntoIterator,
     I::IntoIter: ExactSizeIterator,
     I::Item: std::fmt::Display,
@@ -100,11 +102,11 @@ where
 }
 
 /// Output an iterable field in wrapped CSV format.
-pub(crate) fn wrapped_csv<I, W>(f: &mut W, name: &str, data: I, width: usize) -> io::Result<()>
+pub(crate) fn wrapped_csv<I, W>(f: &mut W, name: &str, data: I, width: usize) -> fmt::Result
 where
     I: IntoIterator,
     I::Item: std::fmt::Display,
-    W: Write + ?Sized,
+    W: fmt::Write + ?Sized,
 {
     let rendered = data.into_iter().join(", ");
     if !rendered.is_empty() {
@@ -178,10 +180,19 @@ where
     Ok(())
 }
 
-pub fn render_items<'a, I, T, W>(f: &mut W, items: I) -> crate::Result<()>
+/// Render a sequence of items to the output writer using a service renderer.
+///
+/// Formats each item separated by a horizontal rule, clamping terminal wrap width
+/// between 50 and 90 columns when writing to an interactive terminal.
+///
+/// # Errors
+///
+/// Returns an error if writing to `f` or rendering an item fails.
+pub fn render_items<'a, I, S, T, W>(service: &S, f: &mut W, items: I) -> crate::Result<()>
 where
     I: IntoIterator<Item = &'a T>,
-    T: Render + 'a,
+    S: Render<T>,
+    T: 'a,
     W: IsTerminal + Write + ?Sized,
 {
     // text wrap width
@@ -192,9 +203,14 @@ where
         90
     };
 
+    let mut buf = String::new();
     for item in items {
         writeln!(f, "{}", "=".repeat(width))?;
-        item.render(f, width)?;
+        buf.clear();
+        service
+            .render(item, &mut buf, width)
+            .map_err(|_| io::Error::other("formatting failed"))?;
+        f.write_all(buf.as_bytes())?;
     }
 
     Ok(())
@@ -209,9 +225,9 @@ pub(crate) fn output_custom_fields<'a, W, I, K>(
     f: &mut W,
     custom_fields: I,
     width: usize,
-) -> io::Result<()>
+) -> fmt::Result
 where
-    W: Write + ?Sized,
+    W: fmt::Write + ?Sized,
     I: IntoIterator<Item = (K, &'a serde_json::Value)>,
     K: AsRef<str>,
 {

@@ -227,26 +227,6 @@ impl Bugzilla {
         self.0.config.kind()
     }
 
-    /// Return the service cache.
-    pub fn cache(&self) -> &ServiceCache {
-        &self.0.cache
-    }
-
-    /// Return all registered bug fields (cached).
-    pub async fn cached_fields(&self) -> crate::Result<IndexSet<BugzillaField>> {
-        self.cache()
-            .get_or_fetch("fields", || async {
-                Ok(self.fields().send().await?.into_iter().collect())
-            })
-            .await
-    }
-
-    /// Return registered custom bug fields (cached).
-    pub async fn cached_custom_fields(&self) -> crate::Result<IndexSet<BugzillaField>> {
-        let fields = self.cached_fields().await?;
-        Ok(fields.into_iter().filter(|f| f.is_custom).collect())
-    }
-
     /// Return the name of the connection if it exists.
     pub fn name(&self) -> Option<&str> {
         self.0.config.name.as_deref()
@@ -255,6 +235,38 @@ impl Bugzilla {
     /// Return true if the service has locally configured authentication credentials.
     pub fn is_authenticated(&self) -> bool {
         self.0.config.auth.is_authenticated()
+    }
+}
+
+// service cache methods
+impl Bugzilla {
+    /// Return the service cache.
+    pub fn cache(&self) -> &ServiceCache {
+        &self.0.cache
+    }
+
+    /// Synchronously return cached bug fields if available.
+    pub(crate) fn fields_sync(&self) -> Option<Arc<IndexSet<BugzillaField>>> {
+        self.cache().get("fields").ok().flatten()
+    }
+
+    /// Return all registered bug fields (cached).
+    pub async fn cached_fields(&self) -> crate::Result<Arc<IndexSet<BugzillaField>>> {
+        self.cache()
+            .get_or_fetch("fields", || async {
+                Ok(self.fields().send().await?.into_iter().collect())
+            })
+            .await
+    }
+
+    /// Return registered custom bug fields (cached).
+    pub async fn cached_custom_fields(&self) -> crate::Result<Arc<IndexSet<BugzillaField>>> {
+        self.cache()
+            .get_or_fetch("custom_fields", || async {
+                let fields = self.cached_fields().await?;
+                Ok(fields.iter().filter(|f| f.is_custom).cloned().collect())
+            })
+            .await
     }
 }
 

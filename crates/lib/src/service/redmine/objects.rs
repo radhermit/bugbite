@@ -1,5 +1,5 @@
 use std::borrow::Borrow;
-use std::fmt;
+use std::fmt::{self, Write};
 use std::hash::{Hash, Hasher};
 use std::ops::Deref;
 
@@ -12,6 +12,7 @@ use serde_with::{DefaultOnNull, serde_as, skip_serializing_none};
 use strum::Display;
 
 use crate::objects::stringify;
+use crate::output::{columns, output_custom_fields, output_field, output_field_wrapped};
 use crate::service::redmine::IssueField;
 use crate::traits::RenderSearch;
 
@@ -32,6 +33,42 @@ pub struct Issue {
     pub created: Option<Timestamp>,
     pub updated: Option<Timestamp>,
     pub comments: Vec<Comment>,
+}
+
+impl Issue {
+    pub(crate) fn render<W: Write + ?Sized>(&self, f: &mut W, width: usize) -> fmt::Result {
+        output_field_wrapped!(f, "Subject", &self.subject, width);
+        output_field!(f, "Assignee", &self.assigned_to, width);
+        output_field!(f, "Reporter", &self.author, width);
+        output_field!(f, "Status", &self.status, width);
+        output_field!(f, "Tracker", &self.tracker, width);
+        output_field!(f, "Priority", &self.priority, width);
+        output_field!(f, "Created", &self.created, width);
+        output_field!(f, "Updated", &self.updated, width);
+        output_field!(f, "Closed", &self.closed, width);
+        writeln!(f, "{:<12} : {}", "ID", self.id)?;
+
+        // TODO: add cached custom field name support
+        output_custom_fields(f, &self.custom_fields, width)?;
+
+        if !self.comments.is_empty() {
+            writeln!(f, "{:<12} : {}", "Comments", self.comments.len())?;
+        }
+
+        // render comments
+        for comment in &self.comments {
+            writeln!(f)?;
+            comment.render(f, width)?;
+        }
+
+        Ok(())
+    }
+}
+
+impl fmt::Display for Issue {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        self.render(f, columns())
+    }
 }
 
 #[derive(Deserialize, Debug, Default, PartialEq, Eq)]
@@ -205,6 +242,26 @@ pub struct Comment {
     pub text: String,
     pub user: String,
     pub created: Timestamp,
+}
+
+impl Comment {
+    pub(crate) fn render<W: Write + ?Sized>(&self, f: &mut W, width: usize) -> fmt::Result {
+        if self.count != 0 {
+            write!(f, "Comment #{} ", self.count)?;
+        } else {
+            write!(f, "Description ")?;
+        }
+        writeln!(f, "by {}, {}", self.user, self.created)?;
+        writeln!(f, "{}", "-".repeat(width))?;
+        let wrapped = textwrap::wrap(self.text.trim(), width);
+        writeln!(f, "{}", wrapped.iter().join("\n"))
+    }
+}
+
+impl fmt::Display for Comment {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        self.render(f, columns())
+    }
 }
 
 impl RenderSearch<IssueField> for Issue {

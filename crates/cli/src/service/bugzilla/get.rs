@@ -59,7 +59,7 @@ impl Command {
                 .history(!self.options.no_history)
                 .send()
                 .await?;
-            render_items(f, &bugs)?;
+            render_items(service, f, &bugs)?;
         }
 
         Ok(ExitCode::SUCCESS)

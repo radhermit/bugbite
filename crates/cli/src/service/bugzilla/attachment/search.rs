@@ -2,6 +2,7 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::{Csv, ExistsOrValues, MaybeStdinVec};
+use bugbite::output::{RenderExt, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::attachment::search::*;
 use bugbite::service::bugzilla::search::Match;
@@ -147,10 +148,13 @@ impl Command {
         // save parameters to template
         self.template.save(&request)?;
 
+        // text wrap width
+        let width = columns().min(90);
+
         if !self.template.dry_run {
             let attachments = request.send().await?;
             for attachment in attachments {
-                write!(f, "{attachment}")?;
+                service.write_item(&attachment, f, width)?;
             }
         }
 

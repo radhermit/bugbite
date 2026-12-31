@@ -2,7 +2,7 @@ use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::MaybeStdinVec;
-use bugbite::output::{Render, columns};
+use bugbite::output::{RenderExt, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::history::*;
 use bugbite::time::TimeSpanOrPoint;
@@ -65,7 +65,7 @@ impl Command {
                 let mut events = events.iter().peekable();
                 while let Some(event) = events.next() {
                     // render event
-                    event.render(f, width)?;
+                    service.write_item(event, f, width)?;
                     // add new line between events
                     if events.peek().is_some() {
                         writeln!(f)?;

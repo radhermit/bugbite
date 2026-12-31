@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use anyhow::anyhow;
 use bugbite::args::MaybeStdinVec;
-use bugbite::output::{Render, columns};
+use bugbite::output::{RenderExt, columns};
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::traits::RequestSend;
 use clap::Args;
@@ -51,7 +51,7 @@ impl Command {
                     let mut comments_iter = comments.iter().peekable();
                     while let Some(comment) = comments_iter.next() {
                         // render comment
-                        comment.render(f, width)?;
+                        service.write_item(comment, f, width)?;
                         // add new line between comments
                         if comments_iter.peek().is_some() {
                             writeln!(f)?;
@@ -76,7 +76,7 @@ impl Command {
             let mut comments_iter = comments.iter().peekable();
             while let Some(comment) = comments_iter.next() {
                 // render comment
-                comment.render(f, width)?;
+                service.write_item(comment, f, width)?;
                 // add new line between comments
                 if comments_iter.peek().is_some() {
                     writeln!(f)?;
