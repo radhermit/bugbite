@@ -7,6 +7,8 @@ from textwrap import dedent
 import pytest
 from bugbite import BugbiteError
 
+from .constants import CUSTOM_FIELDS_RESPONSE
+
 
 async def test_no_ids(client):
     """Verify update() raises TypeError when called without arguments."""
@@ -207,16 +209,44 @@ async def test_update_multiple(server, client, testdata):
     assert len(updates) >= 1
 
 
-async def test_custom_fields(server, client, testdata):
-    """Verify cf_* custom field updates accept strings, ints, lists, and None."""
+async def test_custom_fields(server, httpserver, client, testdata):
+    """Verify custom_fields mapping and cf_* kwargs on update."""
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
     await client.update(
         1,
-        cf_str="value",
+        custom_fields={"cf_str": "from_dict", "cf_dict_only": 10},
+        cf_str="from_kwarg",
         cf_int=42,
         cf_list=["a", "b"],
         cf_clear=None,
     )
 
+    # Verify explicit cf_* kwargs override custom_fields entries
+    request, _ = httpserver.log[-1]
+    payload = request.get_json()
+    assert payload["cf_str"] == "from_kwarg"
+    assert payload["cf_dict_only"] == 10
+    assert payload["cf_int"] == 42
+    assert payload["cf_list"] == ["a", "b"]
+    assert payload["cf_clear"] == ""
+
     with pytest.raises(TypeError):
         await client.update(1, cf_invalid=object())
+
+    with pytest.raises(TypeError):
+        await client.update(1, custom_fields={"cf_invalid": object()})
+
+
+async def test_humanized_custom_fields(server, httpserver, client, testdata):
+    """Verify custom_fields resolves display names case-insensitively to cf_* keys."""
+    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
+    server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
+
+    await client.update(1, custom_fields={"field 1": "value1"})
+
+    request, _ = httpserver.log[-1]
+    assert request.get_json()["cf_field1"] == "value1"
+
+    # Subsequent call uses cached fields without another /rest/field/bug request
+    with pytest.raises(BugbiteError, match="unknown custom field: Unknown Field"):
+        await client.update(1, custom_fields={"Unknown Field": "value"})

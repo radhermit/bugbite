@@ -43,6 +43,12 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
     type Error = PyErr;
 
     fn try_from(mut kw: Kwargs<'py>) -> PyResult<Self> {
+        let mut custom_fields: IndexMap<String, CustomFieldValue> =
+            kw.take("custom_fields")?.unwrap_or_default();
+        if let Some(cf_kwargs) = kw.take_prefixed("cf_")? {
+            custom_fields.extend(cf_kwargs);
+        }
+
         let params = Self {
             alias: kw.take("alias")?,
             assignee: kw.take("assignee")?,
@@ -68,7 +74,7 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
             url: kw.take("url")?,
             version: kw.take("version")?,
             whiteboard: kw.take("whiteboard")?,
-            custom_fields: kw.take_prefixed("cf_")?.unwrap_or_default(),
+            custom_fields,
         };
 
         kw.ensure_empty()?;
@@ -147,6 +153,9 @@ impl Bugzilla {
     ///     whiteboard (str, optional): Status whiteboard text.
     ///     load_template (str | os.PathLike | list[str | os.PathLike], optional): Load parameters from TOML template file(s).
     ///     save_template (str | os.PathLike, optional): Save request parameters to a TOML template file.
+    ///     custom_fields (Mapping[str, str | int | Sequence[str] | None], optional):
+    ///         Mapping of custom field names (internal ``cf_*`` IDs or case-insensitive
+    ///         display names) to values.
     ///     cf_* (str | int | Sequence[str] | None, optional): Custom field values
     ///         accepting a string, integer, sequence of strings, or ``None`` to clear fields.
     ///

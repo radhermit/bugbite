@@ -166,20 +166,30 @@ async def test_templates(server, client, testdata, tmp_path):
     assert expected == merged_path.read_text().strip()
 
 
-async def test_custom_fields(server, client, testdata):
-    """Verify cf_* custom fields on create accept strings, ints, lists, and None."""
+async def test_custom_fields(server, httpserver, client, testdata):
+    """Verify custom_fields mapping and cf_* kwargs on create."""
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
     bug_id = await client.create(
         product="TestProduct",
         component="TestComponent",
         summary="summary",
         description="description",
-        cf_str="value",
+        custom_fields={"cf_str": "from_dict", "cf_dict_only": 10},
+        cf_str="from_kwarg",
         cf_int=42,
         cf_list=["a", "b"],
         cf_clear=None,
     )
     assert bug_id == 123
+
+    # Verify explicit cf_* kwargs override custom_fields entries
+    request, _ = httpserver.log[-1]
+    payload = request.get_json()
+    assert payload["cf_str"] == "from_kwarg"
+    assert payload["cf_dict_only"] == 10
+    assert payload["cf_int"] == 42
+    assert payload["cf_list"] == ["a", "b"]
+    assert payload["cf_clear"] == ""
 
     with pytest.raises(TypeError):
         await client.create(
@@ -188,4 +198,41 @@ async def test_custom_fields(server, client, testdata):
             summary="summary",
             description="description",
             cf_invalid=object(),
+        )
+
+    with pytest.raises(TypeError):
+        await client.create(
+            product="TestProduct",
+            component="TestComponent",
+            summary="summary",
+            description="description",
+            custom_fields={"cf_invalid": object()},
+        )
+
+
+async def test_humanized_custom_fields(server, httpserver, client, testdata):
+    """Verify custom_fields resolves display names case-insensitively to cf_* keys."""
+    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
+    server.respond_one(200, testdata / "bugzilla/create/creation.json")
+
+    bug_id = await client.create(
+        product="TestProduct",
+        component="TestComponent",
+        summary="summary",
+        description="description",
+        custom_fields={"field 1": "value1"},
+    )
+    assert bug_id == 123
+
+    request, _ = httpserver.log[-1]
+    assert request.get_json()["cf_field1"] == "value1"
+
+    # Subsequent call uses cached fields without another /rest/field/bug request
+    with pytest.raises(BugbiteError, match="unknown custom field: Unknown Field"):
+        await client.create(
+            product="TestProduct",
+            component="TestComponent",
+            summary="summary",
+            description="description",
+            custom_fields={"Unknown Field": "value"},
         )
