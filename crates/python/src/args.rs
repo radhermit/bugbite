@@ -1,10 +1,5 @@
-use std::num::ParseIntError;
-
 use bugbite::args as native;
-use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
-
-use crate::types::Int;
 
 /// Accepts either a single value or a sequence of values from Python.
 #[derive(FromPyObject)]
@@ -36,70 +31,8 @@ impl<T> IntoIterator for OneOrMany<T> {
     }
 }
 
-/// A single item identifier, either numeric (`123`) or string/alias (`"123"`).
-pub(crate) enum ItemId {
-    /// A numeric ID (e.g., `123`).
-    Int(u64),
-    /// A string ID or alias (e.g., `"123"` or `"tracker-alias"`).
-    Str(String),
-}
-
-impl<'a, 'py> FromPyObject<'a, 'py> for ItemId {
-    type Error = PyErr;
-
-    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
-        if let Ok(Int(id)) = ob.extract::<Int<u64>>() {
-            Ok(Self::Int(id))
-        } else if let Ok(id) = ob.extract::<String>() {
-            Ok(Self::Str(id))
-        } else {
-            Err(PyTypeError::new_err("item ID must be an int or str"))
-        }
-    }
-}
-
-impl From<ItemId> for String {
-    fn from(value: ItemId) -> Self {
-        match value {
-            ItemId::Int(id) => id.to_string(),
-            ItemId::Str(id) => id,
-        }
-    }
-}
-
-impl TryFrom<ItemId> for u64 {
-    type Error = ParseIntError;
-
-    fn try_from(value: ItemId) -> Result<Self, Self::Error> {
-        match value {
-            ItemId::Int(id) => Ok(id),
-            ItemId::Str(id) => id.parse(),
-        }
-    }
-}
-
-impl std::fmt::Display for ItemId {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Int(id) => write!(f, "{id}"),
-            Self::Str(id) => f.write_str(id),
-        }
-    }
-}
-
-/// One or more item identifiers (`int | str | Sequence[int | str]`).
-pub(crate) type ItemIds = OneOrMany<ItemId>;
-
 /// One or more strings (`str | Sequence[str]`).
 pub(crate) type Strings = OneOrMany<String>;
-
-impl TryFrom<ItemIds> for Vec<u64> {
-    type Error = ParseIntError;
-
-    fn try_from(value: ItemIds) -> Result<Self, Self::Error> {
-        value.into_iter().map(TryInto::try_into).collect()
-    }
-}
 
 /// Variadic argument wrapper for `*args` parameters that flattens single values
 /// and sequences into a single stream of `T`.
@@ -122,14 +55,6 @@ impl<T> IntoIterator for Variadic<T> {
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.into_iter().flatten()
-    }
-}
-
-impl TryFrom<Variadic<ItemId>> for Vec<u64> {
-    type Error = ParseIntError;
-
-    fn try_from(value: Variadic<ItemId>) -> Result<Self, Self::Error> {
-        value.into_iter().map(TryInto::try_into).collect()
     }
 }
 
