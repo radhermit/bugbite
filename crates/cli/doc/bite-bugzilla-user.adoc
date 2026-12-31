@@ -21,13 +21,13 @@ include::{docdir}/common/global-options.adoc[]
 == Subcommands
 
 linkcmd:bite-bugzilla-user-create[1]::
-	create users
+    create users
 
 linkcmd:bite-bugzilla-user-get[1]::
-	get users
+    get users
 
 linkcmd:bite-bugzilla-user-update[1]::
-	update users
+    update users
 
 == See Also
 

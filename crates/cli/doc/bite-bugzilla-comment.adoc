@@ -21,10 +21,10 @@ include::{docdir}/common/global-options.adoc[]
 == Subcommands
 
 linkcmd:bite-bugzilla-comment-get[1]::
-	get comments
+    get comments
 
 linkcmd:bite-bugzilla-comment-tag[1]::
-	tag comments
+    tag comments
 
 == See Also
 

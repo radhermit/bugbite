@@ -24,7 +24,7 @@ include::{docdir}/common/global-options.adoc[]
     Include disabled user accounts.
 
 `*-g, --groups <value[,...]>*`::
-	User group IDs or names.
+    User group IDs or names.
 
 == Arguments
 

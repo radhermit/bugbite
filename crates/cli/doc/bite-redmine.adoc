@@ -23,10 +23,10 @@ include::{docdir}/common/service-options.adoc[]
 == Subcommands
 
 linkcmd:bite-redmine-get[1]::
-	get issues
+    get issues
 
 linkcmd:bite-redmine-search[1]::
-	search issues
+    search issues
 
 == Configuration
 

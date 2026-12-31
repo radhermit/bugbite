@@ -23,31 +23,31 @@ include::{docdir}/common/service-options.adoc[]
 == Subcommands
 
 linkcmd:bite-bugzilla-attachment[1]::
-	attachment commands
+    attachment commands
 
 linkcmd:bite-bugzilla-comment[1]::
-	get bug comments
+    get bug comments
 
 linkcmd:bite-bugzilla-create[1]::
-	create bug
+    create bug
 
 linkcmd:bite-bugzilla-get[1]::
-	get bugs
+    get bugs
 
 linkcmd:bite-bugzilla-history[1]::
-	get bug changes
+    get bug changes
 
 linkcmd:bite-bugzilla-search[1]::
-	search bugs
+    search bugs
 
 linkcmd:bite-bugzilla-update[1]::
-	update bugs
+    update bugs
 
 linkcmd:bite-bugzilla-user[1]::
-	user commands
+    user commands
 
 linkcmd:bite-bugzilla-version[1]::
-	get bugzilla version
+    get bugzilla version
 
 == Configuration
 

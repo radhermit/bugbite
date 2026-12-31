@@ -30,10 +30,10 @@ include::{docdir}/common/global-options.adoc[]
     Update password.
 
 *-E, --email-enabled* <bool>::
-	Toggle sending bug-related email.
+    Toggle sending bug-related email.
 
 *-d, --disable* <reason>::
-	Disable user account with reason.
+    Disable user account with reason.
 
 == Arguments
 

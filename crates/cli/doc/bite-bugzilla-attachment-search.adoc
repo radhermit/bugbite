@@ -40,7 +40,7 @@ include::{docdir}/common/template-options.adoc[]
     Filter by file name.
 
 *-i, --id* <value>[,...]::
-	Filter by bug ID.
+    Filter by bug ID.
 
 *-m, --mime* <type>::
     Filter by MIME type.
@@ -58,10 +58,10 @@ include::{docdir}/common/template-options.adoc[]
     Filter by update time.
 
 *-o, --obsolete* [<bool>]::
-	Filter by obsolete status.
+    Filter by obsolete status.
 
 *-p, --patch* [<bool>]::
-	Filter by patch status.
+    Filter by patch status.
 
 *-P, --private* [<bool>]::
     Filter by private status.

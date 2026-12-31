@@ -21,10 +21,10 @@ include::{docdir}/common/global-options.adoc[]
 == User options
 
 *-n, --name* <value>::
-	Real name of user.
+    Real name of user.
 
 *-p, --password* <value>::
-	Password for the user.
+    Password for the user.
 +
 By default it is unspecified forcing a new user to reset their password before initially
 logging in.
@@ -32,7 +32,7 @@ logging in.
 == Arguments
 
 <email>::
-	Email address for the user.
+    Email address for the user.
 
 == See Also
 
