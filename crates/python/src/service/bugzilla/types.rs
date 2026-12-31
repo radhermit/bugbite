@@ -7,7 +7,6 @@ use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 
 use super::objects::{Attachment, Bug};
-use crate::args::ItemId;
 use crate::types::Int;
 
 /// Numeric bug identifier extractor (accepts `int` or `Bug`).
@@ -17,12 +16,6 @@ pub(crate) struct BugId(pub u64);
 impl From<BugId> for u64 {
     fn from(value: BugId) -> Self {
         value.0
-    }
-}
-
-impl From<BugId> for ItemId {
-    fn from(value: BugId) -> Self {
-        Self::Int(value.0)
     }
 }
 
@@ -55,21 +48,6 @@ pub(crate) enum BugRef {
     Alias(String),
 }
 
-impl From<BugId> for BugRef {
-    fn from(value: BugId) -> Self {
-        Self::Id(value)
-    }
-}
-
-impl From<BugRef> for ItemId {
-    fn from(value: BugRef) -> Self {
-        match value {
-            BugRef::Id(id) => Self::Int(id.0),
-            BugRef::Alias(alias) => Self::Str(alias),
-        }
-    }
-}
-
 impl From<BugRef> for String {
     fn from(value: BugRef) -> Self {
         value.to_string()
@@ -100,12 +78,6 @@ pub(crate) struct AttachmentId(pub u64);
 impl From<AttachmentId> for u64 {
     fn from(value: AttachmentId) -> Self {
         value.0
-    }
-}
-
-impl From<AttachmentId> for ItemId {
-    fn from(value: AttachmentId) -> Self {
-        Self::Int(value.0)
     }
 }
 
