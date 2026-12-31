@@ -139,7 +139,7 @@ impl RequestSend for Request {
         }
 
         if bugs.iter().any(|b| !b.custom_fields.is_empty()) {
-            let _ = self.service.cached_fields().await;
+            let _ = self.service.cache().fields().await;
         }
 
         Ok(bugs)

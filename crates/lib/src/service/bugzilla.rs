@@ -3,7 +3,6 @@ use std::fmt;
 use std::str::{self, FromStr};
 use std::sync::{Arc, LazyLock};
 
-use indexmap::IndexSet;
 use reqwest::RequestBuilder;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -13,12 +12,13 @@ use url::Url;
 
 use crate::cache::ServiceCache;
 use crate::serde::{default_usize, is_usize};
-use crate::traits::{Api, JsonResponse, Merge, ParseResponse, RequestSend, WebService};
+use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
 use crate::{Error, config};
 
 pub use super::Authentication;
 use super::{AuthCache, ClientParameters, ServiceKind};
 
+mod cache;
 mod objects;
 #[cfg(feature = "output")]
 mod output;
@@ -235,38 +235,6 @@ impl Bugzilla {
     /// Return true if the service has locally configured authentication credentials.
     pub fn is_authenticated(&self) -> bool {
         self.0.config.auth.is_authenticated()
-    }
-}
-
-// service cache methods
-impl Bugzilla {
-    /// Return the service cache.
-    pub fn cache(&self) -> &ServiceCache {
-        &self.0.cache
-    }
-
-    /// Synchronously return cached bug fields if available.
-    pub(crate) fn fields_sync(&self) -> Option<Arc<IndexSet<BugzillaField>>> {
-        self.cache().get("fields").ok().flatten()
-    }
-
-    /// Return all registered bug fields (cached).
-    pub async fn cached_fields(&self) -> crate::Result<Arc<IndexSet<BugzillaField>>> {
-        self.cache()
-            .get_or_fetch("fields", || async {
-                Ok(self.fields().send().await?.into_iter().collect())
-            })
-            .await
-    }
-
-    /// Return registered custom bug fields (cached).
-    pub async fn cached_custom_fields(&self) -> crate::Result<Arc<IndexSet<BugzillaField>>> {
-        self.cache()
-            .get_or_fetch("custom_fields", || async {
-                let fields = self.cached_fields().await?;
-                Ok(fields.iter().filter(|f| f.is_custom).cloned().collect())
-            })
-            .await
     }
 }
 

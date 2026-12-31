@@ -55,7 +55,7 @@ impl Render<Bug> for Bugzilla {
         W: Write + ?Sized,
     {
         // render custom fields using cached names if available
-        let fields = self.fields_sync();
+        let fields = self.cache().fields_sync();
         item.fmt(f, width, fields.as_deref())
     }
 }

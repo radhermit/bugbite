@@ -75,7 +75,7 @@ impl Request {
     /// Encode parameters into the form required for the request.
     async fn encode(&self) -> crate::Result<RequestParameters<'_>> {
         if !self.params.custom_fields.is_empty() {
-            let registered = self.service.cached_custom_fields().await?;
+            let registered = self.service.cache().custom_fields().await?;
             for name in self.params.custom_fields.keys() {
                 if !registered.contains(name.as_str()) {
                     return Err(Error::InvalidValue(format!("unknown custom field: {name}")));
