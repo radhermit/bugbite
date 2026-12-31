@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -521,29 +516,35 @@ for authenticated sessions.
 <dt class="hdlist1"><code><strong>-R, --reply</strong></code></dt>
 <dd>
 <p>Interactively reply to specific comments for a given bug.</p>
-<div class="paragraph">
-<p>Values must be valid comment IDs specific to the bug, starting at 0 for the
-description. If no value is specified the last comment will be used.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid comment IDs specific to the bug, starting at 0 for the
+description. If no value is specified the last comment will be used.</pre>
 </div>
-<div class="paragraph">
-<p>This option forces interactive usage, launching an editor pre-populated with
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>This option forces interactive usage, launching an editor pre-populated with
 the selected comments allowing the user to respond in a style reminiscent of
 threaded messages on a mailing list. On completion, the data is used to create
-a new bug comment.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list.</p>
-</div>
-<div class="literalblock">
-<div class="title">Reply to comments 1 and 2:</div>
-<div class="content">
-<pre>bite bugzilla update 123 --reply 1,2</pre>
+a new bug comment.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Reply to the last comment:</div>
 <div class="content">
-<pre>bite bugzilla update 123 --reply</pre>
+<pre>Multiple arguments can be specified in a comma-separated list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Reply to comments 1 and 2:
+ bite bugzilla update 123 --reply 1,2</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Reply to the last comment:
+ bite bugzilla update 123 --reply</pre>
 </div>
 </div>
 </dd>
@@ -576,24 +577,30 @@ current working directory.</p>
 <dt class="hdlist1"><code><strong>-n, --dry-run</strong></code></dt>
 <dd>
 <p>Skip service interaction.</p>
-<div class="paragraph">
-<p>Using <code>-n/--dry-run</code> allows creating templates without service interaction.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Using `-n/--dry-run` allows creating templates without service interaction.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--from &lt;name[,&#8230;&#8203;]&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--from &lt;NAME[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Read request attributes from templates.</p>
-<div class="paragraph">
-<p>Multiple templates can be specified in a comma-separated list or via multiple
+<div class="literalblock">
+<div class="content">
+<pre>Multiple templates can be specified in a comma-separated list or via multiple
 options and will be loaded in order with later field values overriding earlier
-ones.</p>
+ones.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--to &lt;name&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--to &lt;NAME&gt;</strong></code></dt>
 <dd>
 <p>Write request attributes to a template.</p>
-<div class="paragraph">
-<p>Use <code>-</code> for standard output instead of writing to a file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Use `-` for standard output instead of writing to a file.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -620,149 +627,177 @@ ones.</p>
 <dt class="hdlist1"><strong>-A, --alias</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add, remove, or set aliases.</p>
-<div class="paragraph">
-<p>Values must be unique when adding or setting and are ignored when missing when
-removing.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be unique when adding or setting and are ignored when missing when
+removing.</pre>
 </div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
 Unprefixed values are treated as set values and override the entire list,
-ignoring any prefixed values.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list while no
-arguments removes the entire list.</p>
-</div>
-<div class="literalblock">
-<div class="title">Add alias <code>a1</code>:</div>
-<div class="content">
-<pre>bite bugzilla update 10 --alias +a1</pre>
+ignoring any prefixed values.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add alias <code>a2</code> and remove <code>a1</code>:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --alias +a2,-a1</pre>
+<pre>Multiple arguments can be specified in a comma-separated list while no
+arguments removes the entire list.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Set aliases to <code>a3</code>:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --alias a3</pre>
+<pre>.Add alias `a1`:
+ bite bugzilla update 10 --alias +a1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add alias `a2` and remove `a1`:
+ bite bugzilla update 10 --alias +a2,-a1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Set aliases to `a3`:
+ bite bugzilla update 10 --alias a3</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-a, --assignee</strong> &lt;user&gt;</dt>
 <dd>
 <p>Assign a bug to a user.</p>
-<div class="paragraph">
-<p>The value must be an email address for a service user. The alias <code>@me</code> can also
-be used for the service&#8217;s configured user if one exists.</p>
-</div>
-<div class="paragraph">
-<p>No argument or an empty string will reset the field to the default for target
-component.</p>
-</div>
 <div class="literalblock">
-<div class="title">Assign to yourself:</div>
 <div class="content">
-<pre>bite bugzilla update 123 --assignee @me</pre>
+<pre>The value must be an email address for a service user. The alias `@me` can also
+be used for the service's configured user if one exists.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Reset to default:</div>
 <div class="content">
-<pre>bite bugzilla update 123 --assignee</pre>
+<pre>No argument or an empty string will reset the field to the default for target
+component.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Assign to yourself:
+ bite bugzilla update 123 --assignee @me</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Reset to default:
+ bite bugzilla update 123 --assignee</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-b, --blocks</strong> &lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add, remove, or set blockers.</p>
-<div class="paragraph">
-<p>Values must be valid IDs for existing bugs.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid IDs for existing bugs.</pre>
 </div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
 Unprefixed values are treated as set values and override the entire list,
-ignoring any prefixed values.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list while no
-arguments removes the entire list.</p>
-</div>
-<div class="literalblock">
-<div class="title">Add blocker on bug 1:</div>
-<div class="content">
-<pre>bite bugzilla update 10 --blocks +1</pre>
+ignoring any prefixed values.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add bug 2 and remove bug 1 blockers:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --blocks +2,-1</pre>
+<pre>Multiple arguments can be specified in a comma-separated list while no
+arguments removes the entire list.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Set blockers to bug 3:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --blocks 3</pre>
+<pre>.Add blocker on bug 1:
+ bite bugzilla update 10 --blocks +1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add bug 2 and remove bug 1 blockers:
+ bite bugzilla update 10 --blocks +2,-1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Set blockers to bug 3:
+ bite bugzilla update 10 --blocks 3</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--cc</strong> &lt;user[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add or remove users from the CC list.</p>
-<div class="paragraph">
-<p>Values must be email addresses for service users. The alias <code>@me</code> can also be
-used for the service&#8217;s configured user if one exists.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be email addresses for service users. The alias `@me` can also be
+used for the service's configured user if one exists.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Add yourself to the CC list:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cc @me</pre>
+<pre>.Add yourself to the CC list:
+ bite bugzilla update 10 --cc @me</pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
-Unprefixed values will be added to the list.</p>
 </div>
 <div class="literalblock">
-<div class="title">Remove yourself from the CC list:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cc=-@me</pre>
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
+Unprefixed values will be added to the list.</pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list.</p>
 </div>
 <div class="literalblock">
-<div class="title">Add and remove addresses from the CC list:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cc=+test1@email.com,-test2@email.com</pre>
+<pre>.Remove yourself from the CC list:
+ bite bugzilla update 10 --cc=-@me</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple arguments can be specified in a comma-separated list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add and remove addresses from the CC list:
+ bite bugzilla update 10 --cc=+test1@email.com,-test2@email.com</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-c, --comment</strong> &lt;value&gt;</dt>
 <dd>
 <p>Add a comment.</p>
-<div class="paragraph">
-<p>When no argument is specified, an editor is launched for interactive entry.</p>
+<div class="literalblock">
+<div class="content">
+<pre>When no argument is specified, an editor is launched for interactive entry.</pre>
 </div>
-<div class="paragraph">
-<p>Taken from standard input when <code>-</code>.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-F, --comment-from</strong> &lt;path&gt;</dt>
 <dd>
 <p>Add a comment from a file.</p>
-<div class="paragraph">
-<p>The value must be the path to a valid comment file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>The value must be the path to a valid comment file.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Create a comment from a file:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-from path/to/file.txt</pre>
+<pre>.Create a comment from a file:
+ bite bugzilla update 10 --comment-from path/to/file.txt</pre>
 </div>
 </div>
 </dd>
@@ -770,62 +805,64 @@ Unprefixed values will be added to the list.</p>
 <dd>
 <p>Mark created comment as private.</p>
 <div class="literalblock">
-<div class="title">Create a private comment:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment test --comment-is-private</pre>
+<pre>.Create a private comment:
+ bite bugzilla update 10 --comment test --comment-is-private</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Create a private comment from a file:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-from path/to/file.txt --comment-is-private</pre>
+<pre>.Create a private comment from a file:
+ bite bugzilla update 10 --comment-from path/to/file.txt --comment-is-private</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Create a private reply to last comment:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --reply --comment-is-private</pre>
+<pre>.Create a private reply to last comment:
+ bite bugzilla update 10 --reply --comment-is-private</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--comment-privacy &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Update the privacy of existing comments.</p>
-<div class="paragraph">
-<p>The value must be comma-separated comment IDs local to the specified bug ID
+<div class="literalblock">
+<div class="content">
+<pre>The value must be comma-separated comment IDs local to the specified bug ID
 starting at 0 for the bug description or a range of comment IDs. An optional
-suffix consisting of boolean value in the form of <code>:true</code> or <code>:false</code> can be
+suffix consisting of boolean value in the form of `:true` or `:false` can be
 included to enable or disable all comment privacy respectively. Without this
-suffix, the privacy of all matching comments is toggled.</p>
-</div>
-<div class="literalblock">
-<div class="title">Toggle comment 1 privacy:</div>
-<div class="content">
-<pre>bite bugzilla update 10 --comment-privacy 1</pre>
+suffix, the privacy of all matching comments is toggled.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Toggle comment 1 and 2 privacy:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-privacy 1,2</pre>
+<pre>.Toggle comment 1 privacy:
+ bite bugzilla update 10 --comment-privacy 1</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Toggle all comment privacy:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-privacy ..</pre>
+<pre>.Toggle comment 1 and 2 privacy:
+ bite bugzilla update 10 --comment-privacy 1,2</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Disable comment 1 and 2 privacy:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-privacy 1,2:false</pre>
+<pre>.Toggle all comment privacy:
+ bite bugzilla update 10 --comment-privacy ..</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Mark comments 2-5 private:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --comment-privacy 2..=5:true</pre>
+<pre>.Disable comment 1 and 2 privacy:
+ bite bugzilla update 10 --comment-privacy 1,2:false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Mark comments 2-5 private:
+ bite bugzilla update 10 --comment-privacy 2..=5:true</pre>
 </div>
 </div>
 </dd>
@@ -836,64 +873,74 @@ suffix, the privacy of all matching comments is toggled.</p>
 <dt class="hdlist1"><code><strong>--cf &lt;name&gt; &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Update custom fields.</p>
-<div class="paragraph">
-<p>Custom field names must match the raw values used by bugzilla itself in the form of
-<code>cf_custom_field_name</code>.</p>
-</div>
-<div class="paragraph">
-<p>Values are parsed as JSON (e.g. numbers, arrays, <code>null</code> to clear a field) or treated
-as plain strings if invalid JSON.</p>
-</div>
 <div class="literalblock">
-<div class="title">Update string custom field:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"</pre>
+<pre>Custom field names must match the raw values used by bugzilla itself in the form of
+`cf_custom_field_name`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Update multi-select custom field:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cf cf_flags '["flag1", "flag2"]'</pre>
+<pre>Values are parsed as JSON (e.g. numbers, arrays, `null` to clear a field) or treated
+as plain strings if invalid JSON.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Clear custom field:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --cf cf_stabilisation_atoms null</pre>
+<pre>.Update string custom field:
+ bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Update multi-select custom field:
+ bite bugzilla update 10 --cf cf_flags '["flag1", "flag2"]'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Clear custom field:
+ bite bugzilla update 10 --cf cf_stabilisation_atoms null</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-d, --depends</strong> &lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add, remove, or set dependencies.</p>
-<div class="paragraph">
-<p>Values must be valid IDs for existing bugs.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid IDs for existing bugs.</pre>
 </div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
 Unprefixed values are treated as set values and override the entire list,
-ignoring any prefixed values.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list while no
-arguments removes the entire list.</p>
-</div>
-<div class="literalblock">
-<div class="title">Add dependency on bug 1:</div>
-<div class="content">
-<pre>bite bugzilla update 10 --depends +1</pre>
+ignoring any prefixed values.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add bug 2 and remove bug 1 dependencies:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --depends +2,-1</pre>
+<pre>Multiple arguments can be specified in a comma-separated list while no
+arguments removes the entire list.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Set dependencies to bug 3:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --depends 3</pre>
+<pre>.Add dependency on bug 1:
+ bite bugzilla update 10 --depends +1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add bug 2 and remove bug 1 dependencies:
+ bite bugzilla update 10 --depends +2,-1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Set dependencies to bug 3:
+ bite bugzilla update 10 --depends 3</pre>
 </div>
 </div>
 </dd>
@@ -901,93 +948,109 @@ arguments removes the entire list.</p>
 <dd>
 <p>Mark as a duplicate of the specified bug.</p>
 <div class="literalblock">
-<div class="title">Duplicate of bug 20:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --duplicate-of 20</pre>
+<pre>.Duplicate of bug 20:
+ bite bugzilla update 10 --duplicate-of 20</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-f, --flags</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add or remove flags.</p>
-<div class="paragraph">
-<p>Values must be valid flags composed of the flag name followed by its status.
-Supported statuses include <code>+</code>, <code>-</code>, and <code>?</code>. In addition, the special status
-<code>X</code> removes a flag.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list.</p>
-</div>
 <div class="literalblock">
-<div class="title">Add <code>test?</code> flag:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --flags 'test?'</pre>
+<pre>Values must be valid flags composed of the flag name followed by its status.
+Supported statuses include `+`, `-`, and `?`. In addition, the special status
+`X` removes a flag.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add <code>check+</code> and remove <code>test?</code> flags:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --flags check+,testX</pre>
+<pre>Multiple arguments can be specified in a comma-separated list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add `test?` flag:
+ bite bugzilla update 10 --flags 'test?'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add `check+` and remove `test?` flags:
+ bite bugzilla update 10 --flags check+,testX</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-g, --groups</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add or remove groups.</p>
-<div class="paragraph">
-<p>Values must be valid service groups.</p>
-</div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
-Unprefixed values will be added to the list.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list.</p>
-</div>
 <div class="literalblock">
-<div class="title">Add to <code>admin</code> group:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --groups +admin</pre>
+<pre>Values must be valid service groups.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add <code>test</code> and remove <code>admin</code> groups:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --groups +test,-admin</pre>
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
+Unprefixed values will be added to the list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple arguments can be specified in a comma-separated list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add to `admin` group:
+ bite bugzilla update 10 --groups +admin</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add `test` and remove `admin` groups:
+ bite bugzilla update 10 --groups +test,-admin</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-k, --keywords</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add, remove, or set keywords.</p>
-<div class="paragraph">
-<p>Values must be valid keywords.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid keywords.</pre>
 </div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
 Unprefixed values are treated as set values and override the entire list,
-ignoring any prefixed values.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list while no
-arguments removes the entire list.</p>
-</div>
-<div class="literalblock">
-<div class="title">Add <code>key</code> keyword:</div>
-<div class="content">
-<pre>bite bugzilla update 10 --keywords +key</pre>
+ignoring any prefixed values.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add <code>test</code> and remove <code>key</code> keywords:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --keywords +test,-key</pre>
+<pre>Multiple arguments can be specified in a comma-separated list while no
+arguments removes the entire list.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Set keywords to <code>verify</code>:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --keywords verify</pre>
+<pre>.Add `key` keyword:
+ bite bugzilla update 10 --keywords +key</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add `test` and remove `key` keywords:
+ bite bugzilla update 10 --keywords +test,-key</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Set keywords to `verify`:
+ bite bugzilla update 10 --keywords verify</pre>
 </div>
 </div>
 </dd>
@@ -1010,24 +1073,28 @@ arguments removes the entire list.</p>
 <dt class="hdlist1"><strong>--qa</strong> &lt;user&gt;</dt>
 <dd>
 <p>Assign a QA contact for the bug.</p>
-<div class="paragraph">
-<p>The value must be an email address for a service user. The alias <code>@me</code> can also
-be used for the service&#8217;s configured user if one exists.</p>
-</div>
-<div class="paragraph">
-<p>No argument or an empty string will reset the field to the default for target
-component.</p>
-</div>
 <div class="literalblock">
-<div class="title">Assign to yourself:</div>
 <div class="content">
-<pre>bite bugzilla update 123 --qa @me</pre>
+<pre>The value must be an email address for a service user. The alias `@me` can also
+be used for the service's configured user if one exists.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Reset to default:</div>
 <div class="content">
-<pre>bite bugzilla update 123 --qa</pre>
+<pre>No argument or an empty string will reset the field to the default for target
+component.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Assign to yourself:
+ bite bugzilla update 123 --qa @me</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Reset to default:
+ bite bugzilla update 123 --qa</pre>
 </div>
 </div>
 </dd>
@@ -1038,33 +1105,39 @@ component.</p>
 <dt class="hdlist1"><strong>-U, --see-also</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Add or remove URLs to bugs in external trackers.</p>
-<div class="paragraph">
-<p>Values must be valid URLs to bugs, issues, or tickets in external trackers or
-IDs to existing bugs for the targeted service.</p>
-</div>
-<div class="paragraph">
-<p>Prefixing values with <code>+</code> or <code>-</code> adds or removes from the list, respectively.
-Unprefixed values will be added to the list.</p>
-</div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list.</p>
-</div>
 <div class="literalblock">
-<div class="title">Add bug 2 URL:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --see-also 2</pre>
+<pre>Values must be valid URLs to bugs, issues, or tickets in external trackers or
+IDs to existing bugs for the targeted service.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add bug 3 and remove bug 2 URLs:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --see-also=+3,-2</pre>
+<pre>Prefixing values with `+` or `-` adds or removes from the list, respectively.
+Unprefixed values will be added to the list.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Add URL to external bug:</div>
 <div class="content">
-<pre>bite bugzilla update 10 --see-also https://url/to/bug/5</pre>
+<pre>Multiple arguments can be specified in a comma-separated list.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add bug 2 URL:
+ bite bugzilla update 10 --see-also 2</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add bug 3 and remove bug 2 URLs:
+ bite bugzilla update 10 --see-also=+3,-2</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Add URL to external bug:
+ bite bugzilla update 10 --see-also https://url/to/bug/5</pre>
 </div>
 </div>
 </dd>
@@ -1108,8 +1181,10 @@ Unprefixed values will be added to the list.</p>
 <dt class="hdlist1">&lt;ids&gt;</dt>
 <dd>
 <p>IDs or aliases of bugs to update.</p>
-<div class="paragraph">
-<p>Taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -1127,7 +1202,7 @@ Unprefixed values will be added to the list.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>

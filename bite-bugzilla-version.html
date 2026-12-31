@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -524,7 +519,7 @@ for authenticated sessions.
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>

@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -525,8 +520,10 @@ for authenticated sessions.
 <dt class="hdlist1"><strong>-d, --description</strong> &lt;value&gt;</dt>
 <dd>
 <p>A short description of the attachment.</p>
-<div class="paragraph">
-<p>By default the submitted file name is used.</p>
+<div class="literalblock">
+<div class="content">
+<pre>By default the submitted file name is used.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-f, --flags</strong> &lt;value&gt;[,&#8230;&#8203;]</dt>
@@ -536,28 +533,34 @@ for authenticated sessions.
 <dt class="hdlist1"><strong>-m, --mime</strong> &lt;type&gt;</dt>
 <dd>
 <p>Specify the MIME type of the attachment.</p>
-<div class="paragraph">
-<p>This option is unnecessary for regular usage since bugbite automatically
-determines the MIME type using <code>file</code> with a fallback to data inference for
-common file types; however, <code>file</code> often misidentifies plain text file types so
-text/plain may need to be forced.</p>
+<div class="literalblock">
+<div class="content">
+<pre>This option is unnecessary for regular usage since bugbite automatically
+determines the MIME type using `file` with a fallback to data inference for
+common file types; however, `file` often misidentifies plain text file types so
+text/plain may need to be forced.</pre>
 </div>
-<div class="paragraph">
-<p>In addition, setting the MIME type isn&#8217;t allowed for directory targets as it is
-automatically determined.</p>
 </div>
 <div class="literalblock">
-<div class="title">Attach build.log with forced MIME type:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 10 build.log --mime text/plain</pre>
+<pre>In addition, setting the MIME type isn't allowed for directory targets as it is
+automatically determined.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Attach build.log with forced MIME type:
+ bite bugzilla attachment create 10 build.log --mime text/plain</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-n, --name</strong> &lt;value&gt;</dt>
 <dd>
 <p>File name of the attachment.</p>
-<div class="paragraph">
-<p>By default the submitted file name is used.</p>
+<div class="literalblock">
+<div class="content">
+<pre>By default the submitted file name is used.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-p, --patch</strong> [&lt;bool&gt;]</dt>
@@ -580,86 +583,84 @@ automatically determined.</p>
 <dt class="hdlist1"><strong>-C, --compress</strong> [&lt;variant&gt;]</dt>
 <dd>
 <p>Compress attachments.</p>
-<div class="paragraph">
-<p>The value must be the compression variant to use or can be skipped to use the
-default: xz. Using compression requires the related utility installed.</p>
-</div>
 <div class="literalblock">
-<div class="title">Compress attachment using the default type:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 10 file --compress</pre>
+<pre>The value must be the compression variant to use or can be skipped to use the
+default: xz. Using compression requires the related utility installed.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Compress attachment using zstd:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 10 file --compress zstd</pre>
+<pre>.Compress attachment using the default type:
+ bite bugzilla attachment create 10 file --compress</pre>
 </div>
 </div>
-<div class="ulist">
-<div class="title">Available compression variants and the tools they require:</div>
-<ul>
-<li>
-<p>bz2: bzip2</p>
-</li>
-<li>
-<p>gz: gzip</p>
-</li>
-<li>
-<p>lz: lzip</p>
-</li>
-<li>
-<p>xz: xz</p>
-</li>
-<li>
-<p>zstd: zstd</p>
-</li>
-</ul>
+<div class="literalblock">
+<div class="content">
+<pre>.Compress attachment using zstd:
+ bite bugzilla attachment create 10 file --compress zstd</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Available compression variants and the tools they require:
+- bz2: bzip2
+- gz: gzip
+- lz: lzip
+- xz: xz
+- zstd: zstd</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--auto-compress</strong> [&lt;size&gt;]</dt>
 <dd>
 <p>Auto-compress attachments larger than a given size.</p>
-<div class="paragraph">
-<p>The value is the file size limit above which attachments will be compressed,
+<div class="literalblock">
+<div class="content">
+<pre>The value is the file size limit above which attachments will be compressed,
 defaulting to 1000KiB when not given. Standard unit symbols should be used with
-the size, otherwise bytes are assumed.</p>
-</div>
-<div class="literalblock">
-<div class="title">Auto-compress using the defaults:</div>
-<div class="content">
-<pre>bite bugzilla attachment create 10 file --auto-compress</pre>
+the size, otherwise bytes are assumed.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Auto-compress using zstd with 5MB size limit:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 10 file --auto-compress 5MB --compress zstd</pre>
+<pre>.Auto-compress using the defaults:
+ bite bugzilla attachment create 10 file --auto-compress</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Auto-compress using zstd with 5MB size limit:
+ bite bugzilla attachment create 10 file --auto-compress 5MB --compress zstd</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--auto-truncate</strong> [&lt;lines&gt;]</dt>
 <dd>
 <p>Auto-truncate text attachments to a given number of lines.</p>
-<div class="paragraph">
-<p>The value must be the number of lines to which the file will be truncated
-starting from the end, defaulting to 1000 lines when not given.</p>
+<div class="literalblock">
+<div class="content">
+<pre>The value must be the number of lines to which the file will be truncated
+starting from the end, defaulting to 1000 lines when not given.</pre>
 </div>
-<div class="paragraph">
-<p>This option works in coordination with --auto-compress using the file size
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>This option works in coordination with --auto-compress using the file size
 limit to trigger when a text file is truncated. If the option is not specified
-the default value will be used for it.</p>
-</div>
-<div class="literalblock">
-<div class="title">Auto-truncate to 1000 lines:</div>
-<div class="content">
-<pre>bite bugzilla attachment create 10 file.txt --auto-truncate</pre>
+the default value will be used for it.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Auto-truncate to 5000 lines and compress using zstd:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 10 file.txt --auto-truncate 5000 --compress zstd</pre>
+<pre>.Auto-truncate to 1000 lines:
+ bite bugzilla attachment create 10 file.txt --auto-truncate</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Auto-truncate to 5000 lines and compress using zstd:
+ bite bugzilla attachment create 10 file.txt --auto-truncate 5000 --compress zstd</pre>
 </div>
 </div>
 </dd>
@@ -675,13 +676,15 @@ the default value will be used for it.</p>
 <dt class="hdlist1">&lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>IDs or aliases of bugs to create attachments for.</p>
-<div class="paragraph">
-<p>Taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Taken from standard input when `-`.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Attach to all matching bugs:</div>
 <div class="content">
-<pre>bite bugzilla search bugbite -f id | bite bugzilla attachment create - path/to/file</pre>
+<pre>.Attach to all matching bugs:
+ bite bugzilla search bugbite -f id | bite bugzilla attachment create - path/to/file</pre>
 </div>
 </div>
 </dd>
@@ -698,13 +701,15 @@ the default value will be used for it.</p>
 <dt class="hdlist1">&lt;files&gt;</dt>
 <dd>
 <p>Paths to attachment files.</p>
-<div class="paragraph">
-<p>Multiple attachments can be created by specifying multiple files.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple attachments can be created by specifying multiple files.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Attach multiple files:</div>
 <div class="content">
-<pre>bite bugzilla attachment create 3 file1 file2 path/to/file3</pre>
+<pre>.Attach multiple files:
+ bite bugzilla attachment create 3 file1 file2 path/to/file3</pre>
 </div>
 </div>
 </dd>
@@ -740,7 +745,7 @@ the default value will be used for it.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>

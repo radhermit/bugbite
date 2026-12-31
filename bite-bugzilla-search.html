@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -521,8 +516,10 @@ for authenticated sessions.
 <dt class="hdlist1"><code><strong>-b, --browser</strong></code></dt>
 <dd>
 <p>Open in a browser.</p>
-<div class="paragraph">
-<p>This uses <code>$BROWSER</code> to open URLs, falling back to <code>xdg-open</code> if undefined.</p>
+<div class="literalblock">
+<div class="content">
+<pre>This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--json</strong></code></dt>
@@ -558,24 +555,30 @@ current working directory.</p>
 <dt class="hdlist1"><code><strong>-n, --dry-run</strong></code></dt>
 <dd>
 <p>Skip service interaction.</p>
-<div class="paragraph">
-<p>Using <code>-n/--dry-run</code> allows creating templates without service interaction.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Using `-n/--dry-run` allows creating templates without service interaction.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--from &lt;name[,&#8230;&#8203;]&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--from &lt;NAME[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Read request attributes from templates.</p>
-<div class="paragraph">
-<p>Multiple templates can be specified in a comma-separated list or via multiple
+<div class="literalblock">
+<div class="content">
+<pre>Multiple templates can be specified in a comma-separated list or via multiple
 options and will be loaded in order with later field values overriding earlier
-ones.</p>
+ones.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--to &lt;name&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--to &lt;NAME&gt;</strong></code></dt>
 <dd>
 <p>Write request attributes to a template.</p>
-<div class="paragraph">
-<p>Use <code>-</code> for standard output instead of writing to a file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Use `-` for standard output instead of writing to a file.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -590,119 +593,149 @@ ones.</p>
 <dt class="hdlist1"><code><strong>-f, --fields &lt;field[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Restrict the data fields returned by the query.</p>
-<div class="paragraph">
-<p>By default, only the id and subject fields are returned. This can be altered by
+<div class="literalblock">
+<div class="content">
+<pre>By default, only the id and subject fields are returned. This can be altered by
 specifying a custom list of comma-separated field while will change the output
-format to a space-separated list of the field values.</p>
+format to a space-separated list of the field values.</pre>
 </div>
-<div class="paragraph">
-<p>Group fields relate to groups of bug fields and are most useful when using JSON
-formatted output:</p>
 </div>
 <div class="literalblock">
-<div class="title">Open bugs created in the past day rendered in JSON:</div>
 <div class="content">
-<pre>bite bugzilla search --created 1d -f @all --json</pre>
+<pre>Group fields relate to groups of bug fields and are most useful when using JSON
+formatted output:</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Possible group fields: @all, @default, @extra, @custom</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Open bugs created in the past day rendered in JSON:
+ bite bugzilla search --created 1d -f @all --json</pre>
 </div>
-<div class="paragraph">
-<p>Possible bug fields: alias, assignee, blocks, cc, component, created, creator
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>// TODO: link to rust docs for field descriptions
+Possible group fields: @all, @default, @extra, @custom</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Possible bug fields: alias, assignee, blocks, cc, component, created, creator
 deadline, depends, duplicate-of, flags, id, keywords, os, platform, priority,
 product, qa, resolution, see-also, severity, status, summary, tags, target,
-updated, url, version, whiteboard</p>
+updated, url, version, whiteboard</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-l, --limit &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Limit the number of results.</p>
-<div class="paragraph">
-<p>If the value is higher than the maximum service limit that value is used
+<div class="literalblock">
+<div class="content">
+<pre>If the value is higher than the maximum service limit that value is used
 instead. If the limit is set to zero, all matching results are returned up to
-the service limit.</p>
+the service limit.</pre>
 </div>
-<div class="paragraph">
-<p>Note that setting an explicit limit will disable result paging unless <code>--paged</code>
-is used.</p>
 </div>
 <div class="literalblock">
-<div class="title">First 10 open bugs:</div>
 <div class="content">
-<pre>bite bugzilla search -l 10</pre>
+<pre>Note that setting an explicit limit will disable result paging unless `--paged`
+is used.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.First 10 open bugs:
+ bite bugzilla search -l 10</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-O, --offset &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Set the starting position for results.</p>
-<div class="paragraph">
-<p>Used in conjunction with the <code>-l/--limit</code>, offset defines the starting position
+<div class="literalblock">
+<div class="content">
+<pre>Used in conjunction with the `-l/--limit`, offset defines the starting position
 for the search. For example, given a search that would return 100 results, setting
 limit to 10 and offset to 10 would return results 11 through 20 from the set
-of 100.</p>
+of 100.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">10 open bugs, skipping the first 100:</div>
 <div class="content">
-<pre>bite bugzilla search -l 10 -O 100</pre>
+<pre>.10 open bugs, skipping the first 100:
+ bite bugzilla search -l 10 -O 100</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-o, --order &lt;field[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Order the query results.</p>
-<div class="paragraph">
-<p>Fields can be prefixed with <code>-</code> or <code>+</code> to sort in descending or ascending
-order, respectively. Unprefixed fields will use ascending order.</p>
-</div>
-<div class="paragraph">
-<p>Multiple fields are supported via comma-separated lists which sort by each
-field in order.</p>
-</div>
-<div class="paragraph">
-<p>Note that if an invalid sorting request is made, sorting will fallback to the
-service default.</p>
-</div>
-<div class="paragraph">
-<p>Ordering is especially useful in combination with -l/--limit to get the first
-or last results of an ordered match.</p>
-</div>
 <div class="literalblock">
-<div class="title">Least recently updated:</div>
 <div class="content">
-<pre>bite bugzilla search -l 10 -o updated</pre>
+<pre>Fields can be prefixed with `-` or `+` to sort in descending or ascending
+order, respectively. Unprefixed fields will use ascending order.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Highest comment count:</div>
 <div class="content">
-<pre>bite bugzilla search --limit 10 --order=-comments</pre>
+<pre>Multiple fields are supported via comma-separated lists which sort by each
+field in order.</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Possible values: alias, assignee, blocks, comments, component, created,
+<div class="literalblock">
+<div class="content">
+<pre>Note that if an invalid sorting request is made, sorting will fallback to the
+service default.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Ordering is especially useful in combination with -l/--limit to get the first
+or last results of an ordered match.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Least recently updated:
+ bite bugzilla search -l 10 -o updated</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Highest comment count:
+ bite bugzilla search --limit 10 --order=-comments</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>// TODO: link to rust docs for field descriptions
+Possible values: alias, assignee, blocks, comments, component, created,
 deadline, depends, flags, id, keywords, last-visit, os, platform, priority,
 product, qa, reporter, resolution, severity, status, summary, tags, target,
-updated, url, version, whiteboard</p>
+updated, url, version, whiteboard</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--paged</strong></code></dt>
 <dd>
 <p>Enable result paging support.</p>
-<div class="paragraph">
-<p>Forcibly enable paging with <code>-l/--limit</code> using the given limit value as the
-number of results per page.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Forcibly enable paging with `-l/--limit` using the given limit value as the
+number of results per page.</pre>
 </div>
-<div class="paragraph">
-<p>This allows setting a smaller page size to get quicker, initial results for
-large queries.</p>
 </div>
 <div class="literalblock">
-<div class="title">All closed issues using 100 items per page, fetching 3 pages concurrently:</div>
 <div class="content">
-<pre>bite bugzilla -C 3 search -s @closed -l 100 --paged</pre>
+<pre>This allows setting a smaller page size to get quicker, initial results for
+large queries.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.All closed issues using 100 items per page, fetching 3 pages concurrently:
+ bite bugzilla -C 3 search -s @closed -l 100 --paged</pre>
 </div>
 </div>
 </dd>
@@ -710,9 +743,9 @@ large queries.</p>
 <dd>
 <p>Search for bugs using quicksearch syntax.</p>
 <div class="literalblock">
-<div class="title">Reported by user or assigned to them</div>
 <div class="content">
-<pre>bite bugzilla search -S 'ALL @user OR reporter:user'</pre>
+<pre>.Reported by user or assigned to them
+ bite bugzilla search -S 'ALL @user OR reporter:user'</pre>
 </div>
 </div>
 </dd>
@@ -728,172 +761,194 @@ large queries.</p>
 <dt class="hdlist1"><strong>-A, --alias</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by alias.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with aliases are returned. If the value is <code>true</code> or
-<code>false</code>, all bugs with or without aliases are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With aliases:</div>
 <div class="content">
-<pre>bite bugzilla search --alias</pre>
+<pre>With no argument, all bugs with aliases are returned. If the value is `true` or
+`false`, all bugs with or without aliases are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without aliases:</div>
 <div class="content">
-<pre>bite bugzilla search --alias false</pre>
+<pre>.With aliases:
+ bite bugzilla search --alias</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without aliases:
+ bite bugzilla search --alias false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Contains <code>value</code>:</div>
-<div class="content">
-<pre>bite bugzilla search --alias value</pre>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> and <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --alias value1,value1</pre>
+<pre>.Contains `value`:
+ bite bugzilla search --alias value</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> or <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --alias value1 --alias value1</pre>
+<pre>.Contains `value1` and `value2`:
+ bite bugzilla search --alias value1,value1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Contains `value1` or `value2`:
+ bite bugzilla search --alias value1 --alias value1</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-@, --attachments</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by attachments.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with attachments are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without attachments are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With attachments:</div>
 <div class="content">
-<pre>bite bugzilla search -@</pre>
+<pre>With no argument, all bugs with attachments are returned. If the value is
+`true` or `false`, all bugs with or without attachments are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachments false</pre>
+<pre>.With attachments:
+ bite bugzilla search -@</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular string values search for matching substrings in an attachment&#8217;s
+<div class="literalblock">
+<div class="content">
+<pre>.Without attachments:
+ bite bugzilla search --attachments false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular string values search for matching substrings in an attachment's
 description or file name. Values can also use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list and will match if
-any of the specified values match.</p>
 </div>
 <div class="literalblock">
-<div class="title">Attachment description or file name contains <code>log</code> or <code>test</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --attachments log,test</pre>
+<pre>Multiple values can be specified in a comma-separated list and will match if
+any of the specified values match.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Attachment description or file name contains `log` or `test`:
+ bite bugzilla search --attachments log,test</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-B, --blocks</strong> [&lt;id[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by blockers.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with blockers are returned. If the value is <code>true</code>
-or <code>false</code>, all bugs with or without blockers are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With blockers:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks</pre>
+<pre>With no argument, all bugs with blockers are returned. If the value is `true`
+or `false`, all bugs with or without blockers are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without blockers:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks false</pre>
+<pre>.With blockers:
+ bite bugzilla search --blocks</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching blockers and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without blockers:
+ bite bugzilla search --blocks false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching blockers and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
-logical OR. Also, values are taken from standard input when <code>-</code>.</p>
-</div>
-<div class="literalblock">
-<div class="title">Blocked on bug 10:</div>
-<div class="content">
-<pre>bite bugzilla search --blocks 10</pre>
+logical OR. Also, values are taken from standard input when `-`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on bugs 10 and 11:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks 10,11</pre>
+<pre>.Blocked on bug 10:
+ bite bugzilla search --blocks 10</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on bugs 10 or 11:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks 10 --blocks 11</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Values can use the <code>-</code> prefix to search for non-blockers.</p>
-</div>
-<div class="literalblock">
-<div class="title">Not blocked on bug 10:</div>
-<div class="content">
-<pre>bite bugzilla search --blocks=-10</pre>
+<pre>.Blocked on bugs 10 and 11:
+ bite bugzilla search --blocks 10,11</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on bug 10 but not bug 11:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks 10,-11</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Range values are supported, (see sections <a href="#_range_operators">Range Operators</a> and <a href="#_ranges">Ranges</a>
-for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Blocked on bugs greater than or equal to 10:</div>
-<div class="content">
-<pre>bite bugzilla search --blocks '&gt;=10'</pre>
+<pre>.Blocked on bugs 10 or 11:
+ bite bugzilla search --blocks 10 --blocks 11</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on bugs between 10 and 20:</div>
 <div class="content">
-<pre>bite bugzilla search --blocks 10..20</pre>
+<pre>Values can use the `-` prefix to search for non-blockers.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on bugs matching a given search:</div>
 <div class="content">
-<pre>bite bugzilla search test -f id | bite bugzilla search --blocks -</pre>
+<pre>.Not blocked on bug 10:
+ bite bugzilla search --blocks=-10</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocked on bug 10 but not bug 11:
+ bite bugzilla search --blocks 10,-11</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Range values are supported, (see sections &lt;&lt;Range Operators&gt;&gt; and &lt;&lt;Ranges&gt;&gt;
+for more information.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocked on bugs greater than or equal to 10:
+ bite bugzilla search --blocks '&gt;=10'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocked on bugs between 10 and 20:
+ bite bugzilla search --blocks 10..20</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocked on bugs matching a given search:
+ bite bugzilla search test -f id | bite bugzilla search --blocks -</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-C, --component</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by component.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -903,562 +958,653 @@ query application. See the <a href="#_match_operators">Match Operators</a> secti
 <dt class="hdlist1"><code><strong>--cf &lt;name&gt;[=&lt;value&gt;]</strong></code></dt>
 <dd>
 <p>Restrict by custom field.</p>
-<div class="paragraph">
-<p>With no value, all bugs with the related custom field are returned. If the
-value is <code>true</code> or <code>false</code>, all bugs with or without the custom field are
-returned, respectively.</p>
-</div>
-<div class="paragraph">
-<p>Custom field names must match the underlying values used in the Bugzilla web
-interface of the form <code>cf_field_name</code>.</p>
-</div>
 <div class="literalblock">
-<div class="title">With custom field:</div>
 <div class="content">
-<pre>bite bugzilla search --cf cf_field_name</pre>
+<pre>With no value, all bugs with the related custom field are returned. If the
+value is `true` or `false`, all bugs with or without the custom field are
+returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without custom field:</div>
 <div class="content">
-<pre>bite bugzilla search --cf cf_field_name=false</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Contains <code>test</code>:</div>
-<div class="content">
-<pre>bite bugzilla search --cf cf_field_name=test</pre>
+<pre>Custom field names must match the underlying values used in the Bugzilla web
+interface of the form `cf_field_name`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Equals <code>test</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --cf cf_field_name='== test'</pre>
+<pre>.With custom field:
+ bite bugzilla search --cf cf_field_name</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Without custom field:
+ bite bugzilla search --cf cf_field_name=false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Contains `test`:
+ bite bugzilla search --cf cf_field_name=test</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Equals `test`:
+ bite bugzilla search --cf cf_field_name='== test'</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-D, --depends</strong> [&lt;id[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by dependencies.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with dependencies are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without dependencies are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With dependencies:</div>
 <div class="content">
-<pre>bite bugzilla search --depends</pre>
+<pre>With no argument, all bugs with dependencies are returned. If the value is
+`true` or `false`, all bugs with or without dependencies are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without dependencies:</div>
 <div class="content">
-<pre>bite bugzilla search --depends false</pre>
+<pre>.With dependencies:
+ bite bugzilla search --depends</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching dependencies and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without dependencies:
+ bite bugzilla search --depends false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching dependencies and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
-logical OR. Also, values are taken from standard input when <code>-</code>.</p>
-</div>
-<div class="literalblock">
-<div class="title">Depends on bug 10:</div>
-<div class="content">
-<pre>bite bugzilla search --depends 10</pre>
+logical OR. Also, values are taken from standard input when `-`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Depends on bugs 10 and 11:</div>
 <div class="content">
-<pre>bite bugzilla search --depends 10,11</pre>
+<pre>.Depends on bug 10:
+ bite bugzilla search --depends 10</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Depends on bugs 10 or 11:</div>
 <div class="content">
-<pre>bite bugzilla search --depends 10 --depends 11</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Values can use the <code>-</code> prefix to search for non-dependencies.</p>
-</div>
-<div class="literalblock">
-<div class="title">Doesn&#8217;t depend on bug 10:</div>
-<div class="content">
-<pre>bite bugzilla search --depends=-10</pre>
+<pre>.Depends on bugs 10 and 11:
+ bite bugzilla search --depends 10,11</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Depends on bug 10 but not 11:</div>
 <div class="content">
-<pre>bite bugzilla search --depends 10,-11</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Range values are supported, (see sections <a href="#_range_operators">Range Operators</a> and <a href="#_ranges">Ranges</a>
-for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Depends on bugs greater than or equal to 10:</div>
-<div class="content">
-<pre>bite bugzilla search --depends '&gt;=10'</pre>
+<pre>.Depends on bugs 10 or 11:
+ bite bugzilla search --depends 10 --depends 11</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Depends on bugs between 10 and 20:</div>
 <div class="content">
-<pre>bite bugzilla search --depends 10..20</pre>
+<pre>Values can use the `-` prefix to search for non-dependencies.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Depends on bugs matching a given search:</div>
 <div class="content">
-<pre>bite bugzilla search test -f id | bite bugzilla search --depends -</pre>
+<pre>.Doesn't depend on bug 10:
+ bite bugzilla search --depends=-10</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Depends on bug 10 but not 11:
+ bite bugzilla search --depends 10,-11</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Range values are supported, (see sections &lt;&lt;Range Operators&gt;&gt; and &lt;&lt;Ranges&gt;&gt;
+for more information.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Depends on bugs greater than or equal to 10:
+ bite bugzilla search --depends '&gt;=10'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Depends on bugs between 10 and 20:
+ bite bugzilla search --depends 10..20</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Depends on bugs matching a given search:
+ bite bugzilla search test -f id | bite bugzilla search --depends -</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-F, --flags</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by flag.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with flags are returned. If the value is <code>true</code> or
-<code>false</code>, all bugs with or without flags are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With flags:</div>
 <div class="content">
-<pre>bite bugzilla search --flags</pre>
+<pre>With no argument, all bugs with flags are returned. If the value is `true` or
+`false`, all bugs with or without flags are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without flags:</div>
 <div class="content">
-<pre>bite bugzilla search --flags false</pre>
+<pre>.With flags:
+ bite bugzilla search --flags</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without flags:
+ bite bugzilla search --flags false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Contains <code>value</code>:</div>
-<div class="content">
-<pre>bite bugzilla search --flags value</pre>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> and <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --flags value1,value1</pre>
+<pre>.Contains `value`:
+ bite bugzilla search --flags value</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> or <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --flags value1 --flags value1</pre>
+<pre>.Contains `value1` and `value2`:
+ bite bugzilla search --flags value1,value1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Contains `value1` or `value2`:
+ bite bugzilla search --flags value1 --flags value1</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-g, --groups</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by group.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with groups are returned. If the value is <code>true</code> or
-<code>false</code>, all bugs with or without groups are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With groups:</div>
 <div class="content">
-<pre>bite bugzilla search --groups</pre>
+<pre>With no argument, all bugs with groups are returned. If the value is `true` or
+`false`, all bugs with or without groups are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without groups:</div>
 <div class="content">
-<pre>bite bugzilla search --groups false</pre>
+<pre>.With groups:
+ bite bugzilla search --groups</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without groups:
+ bite bugzilla search --groups false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Contains <code>value</code>:</div>
-<div class="content">
-<pre>bite bugzilla search --groups value</pre>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> and <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --groups value1,value1</pre>
+<pre>.Contains `value`:
+ bite bugzilla search --groups value</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> or <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --groups value1 --groups value1</pre>
+<pre>.Contains `value1` and `value2`:
+ bite bugzilla search --groups value1,value1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Contains `value1` or `value2`:
+ bite bugzilla search --groups value1 --groups value1</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--id</strong> &lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by ID.</p>
-<div class="paragraph">
-<p>Regular values search for exact bug identifiers. Also, values are taken from
-standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for exact bug identifiers. Also, values are taken from
+standard input when `-`.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Equal to 10:</div>
 <div class="content">
-<pre>bite bugzilla search --id 10</pre>
+<pre>.Equal to 10:
+ bite bugzilla search --id 10</pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Values can use the <code>-</code> prefix to search for identifiers not equal to the value.</p>
 </div>
 <div class="literalblock">
-<div class="title">Not equal to 10:</div>
 <div class="content">
-<pre>bite bugzilla search --id=-10</pre>
+<pre>Values can use the `-` prefix to search for identifiers not equal to the value.</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list or multiple options.
+<div class="literalblock">
+<div class="content">
+<pre>.Not equal to 10:
+ bite bugzilla search --id=-10</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list or multiple options.
 If any ID range is specified logical AND is used, otherwise values are combined
-via logical OR.</p>
-</div>
-<div class="literalblock">
-<div class="title">IDs greater than 10 and less than 20:</div>
-<div class="content">
-<pre>bite bugzilla search --id '&gt;10,&lt;20'</pre>
+via logical OR.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">ID 10 or 20:</div>
 <div class="content">
-<pre>bite bugzilla search --id 10 --id 20</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Range values are supported, (see sections <a href="#_range_operators">Range Operators</a> and <a href="#_ranges">Ranges</a>
-for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">IDs greater than or equal to 10:</div>
-<div class="content">
-<pre>bite bugzilla search --id '&gt;=10'</pre>
+<pre>.IDs greater than 10 and less than 20:
+ bite bugzilla search --id '&gt;10,&lt;20'</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">IDs between 10 and 20:</div>
 <div class="content">
-<pre>bite bugzilla search --id 10..20</pre>
+<pre>.ID 10 or 20:
+ bite bugzilla search --id 10 --id 20</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Any ID matching values taken from a file:</div>
 <div class="content">
-<pre>cat file | bite bugzilla search --id -</pre>
+<pre>Range values are supported, (see sections &lt;&lt;Range Operators&gt;&gt; and &lt;&lt;Ranges&gt;&gt;
+for more information.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.IDs greater than or equal to 10:
+ bite bugzilla search --id '&gt;=10'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.IDs between 10 and 20:
+ bite bugzilla search --id 10..20</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Any ID matching values taken from a file:
+ cat file | bite bugzilla search --id -</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-k, --keywords</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by keyword.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with keywords are returned. If the value is <code>true</code>
-or <code>false</code>, all bugs with or without keywords are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With keywords:</div>
 <div class="content">
-<pre>bite bugzilla search --keywords</pre>
+<pre>With no argument, all bugs with keywords are returned. If the value is `true`
+or `false`, all bugs with or without keywords are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without keywords:</div>
 <div class="content">
-<pre>bite bugzilla search --keywords false</pre>
+<pre>.With keywords:
+ bite bugzilla search --keywords</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without keywords:
+ bite bugzilla search --keywords false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
-</div>
-<div class="literalblock">
-<div class="title">Contains <code>value</code>:</div>
-<div class="content">
-<pre>bite bugzilla search --keywords value</pre>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> and <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --keywords value1,value1</pre>
+<pre>.Contains `value`:
+ bite bugzilla search --keywords value</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Contains <code>value1</code> or <code>value2</code>:</div>
 <div class="content">
-<pre>bite bugzilla search --keywords value1 --keywords value1</pre>
+<pre>.Contains `value1` and `value2`:
+ bite bugzilla search --keywords value1,value1</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Contains `value1` or `value2`:
+ bite bugzilla search --keywords value1 --keywords value1</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--os</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by operating system.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--platform</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by platform.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--priority</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by priority.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-p, --product</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by product.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-r, --resolution</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by resolution.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-U, --see-also</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by tracker URLs.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with tracker URLs are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without tracker URLs are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With tracker URLs:</div>
 <div class="content">
-<pre>bite bugzilla search --see-also</pre>
+<pre>With no argument, all bugs with tracker URLs are returned. If the value is
+`true` or `false`, all bugs with or without tracker URLs are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without tracker URLs:</div>
 <div class="content">
-<pre>bite bugzilla search --see-also false</pre>
+<pre>.With tracker URLs:
+ bite bugzilla search --see-also</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without tracker URLs:
+ bite bugzilla search --see-also false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--severity</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by severity.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-s, --status</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by status.</p>
-<div class="paragraph">
-<p>By default, searches with no status parameter only target open bugs. This
-option supports extending searches to closed bugs.</p>
-</div>
-<div class="paragraph">
-<p>Regular values search for case-insensitive matches. The prefix <code>!</code> can be used
-to search for all non-matches instead.</p>
-</div>
 <div class="literalblock">
-<div class="title">Unconfirmed bugs:</div>
 <div class="content">
-<pre>bite bugzilla search --status unconfirmed</pre>
+<pre>By default, searches with no status parameter only target open bugs. This
+option supports extending searches to closed bugs.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Unresolved bugs:</div>
 <div class="content">
-<pre>bite bugzilla search --status '!resolved'</pre>
+<pre>Regular values search for case-insensitive matches. The prefix `!` can be used
+to search for all non-matches instead.</pre>
 </div>
-</div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
 </div>
 <div class="literalblock">
-<div class="title">Confirmed or verified bugs:</div>
 <div class="content">
-<pre>bite bugzilla search --status confirmed,verified</pre>
+<pre>.Unconfirmed bugs:
+ bite bugzilla search --status unconfirmed</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>The aliases <code>@open</code>, <code>@closed</code>, and <code>@all</code> can be used to search for open,
+<div class="literalblock">
+<div class="content">
+<pre>.Unresolved bugs:
+ bite bugzilla search --status '!resolved'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Confirmed or verified bugs:
+ bite bugzilla search --status confirmed,verified</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>// TODO: update when implementation reverts to using regular values
+The aliases `@open`, `@closed`, and `@all` can be used to search for open,
 closed, and all bugs, respectively. Note that alias usage will only use the
-last value when multiple are specified.</p>
-</div>
-<div class="literalblock">
-<div class="title">Closed bugs with bugbite in the summary:</div>
-<div class="content">
-<pre>bite bugzilla search --status @closed bugbite</pre>
+last value when multiple are specified.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">All bugs assigned to yourself:</div>
 <div class="content">
-<pre>bite bugzilla search --status @all --assignee @me</pre>
+<pre>.Closed bugs with bugbite in the summary:
+ bite bugzilla search --status @closed bugbite</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.All bugs assigned to yourself:
+ bite bugzilla search --status @all --assignee @me</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-t, --tags</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by personal tags.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with personal tags are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without personal tags are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With personal tags:</div>
 <div class="content">
-<pre>bite bugzilla search --tags</pre>
+<pre>With no argument, all bugs with personal tags are returned. If the value is
+`true` or `false`, all bugs with or without personal tags are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without personal tags:</div>
 <div class="content">
-<pre>bite bugzilla search --tags false</pre>
+<pre>.With personal tags:
+ bite bugzilla search --tags</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without personal tags:
+ bite bugzilla search --tags false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-T, --target</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by target milestone.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--url</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by URL.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with a URL are returned. If the value is <code>true</code> or
-<code>false</code>, all bugs with or without URLs are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With URL:</div>
 <div class="content">
-<pre>bite bugzilla search --url</pre>
+<pre>With no argument, all bugs with a URL are returned. If the value is `true` or
+`false`, all bugs with or without URLs are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without URL:</div>
 <div class="content">
-<pre>bite bugzilla search --url false</pre>
+<pre>.With URL:
+ bite bugzilla search --url</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without URL:
+ bite bugzilla search --url false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-V, --version</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by version.</p>
-<div class="paragraph">
-<p>Values search for matching substrings or can use match operators to alter their
-query application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings or can use match operators to alter their
+query application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list for logical OR.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple values can be specified in a comma-separated list for logical OR.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-w, --whiteboard</strong> [&lt;value[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by whiteboard.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with whiteboard info are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without whiteboard info are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With whiteboard:</div>
 <div class="content">
-<pre>bite bugzilla search --whiteboard</pre>
+<pre>With no argument, all bugs with whiteboard info are returned. If the value is
+`true` or `false`, all bugs with or without whiteboard info are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without whiteboard:</div>
 <div class="content">
-<pre>bite bugzilla search --whiteboard false</pre>
+<pre>.With whiteboard:
+ bite bugzilla search --whiteboard</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without whiteboard:
+ bite bugzilla search --whiteboard false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in a comma-separated list for logical AND or multiple options for
 logical OR. Values can also use match operators to alter their query
-application. See the <a href="#_match_operators">Match Operators</a> section for more information.</p>
+application. See the &lt;&lt;Match Operators&gt;&gt; section for more information.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -1473,64 +1619,72 @@ application. See the <a href="#_match_operators">Match Operators</a> section for
 <dt class="hdlist1"><strong>--attachment-creator</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by attachment creator.</p>
-<div class="paragraph">
-<p>Values search for matching substrings and multiple values can be specified in a
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings and multiple values can be specified in a
 comma-separated list for logical AND or multiple options for logical OR. Match
-operators can also be used alter query application, see the <a href="#_match_operators">Match Operators</a>
-section for more information.</p>
+operators can also be used alter query application, see the &lt;&lt;Match Operators&gt;&gt;
+section for more information.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Attachments created by user:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-creator user</pre>
+<pre>.Attachments created by user:
+ bite bugzilla search --attachment-creator user</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--attachment-description</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by attachment description.</p>
-<div class="paragraph">
-<p>Values search for matching substrings and multiple values can be specified in a
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings and multiple values can be specified in a
 comma-separated list for logical AND or multiple options for logical OR. Match
-operators can also be used alter query application, see the <a href="#_match_operators">Match Operators</a>
-section for more information.</p>
+operators can also be used alter query application, see the &lt;&lt;Match Operators&gt;&gt;
+section for more information.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Debug attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-description debug</pre>
+<pre>.Debug attachments:
+ bite bugzilla search --attachment-description debug</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--attachment-filename</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by attachment file name.</p>
-<div class="paragraph">
-<p>Values search for matching substrings and multiple values can be specified in a
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings and multiple values can be specified in a
 comma-separated list for logical AND or multiple options for logical OR. Match
-operators can also be used alter query application, see the <a href="#_match_operators">Match Operators</a>
-section for more information.</p>
+operators can also be used alter query application, see the &lt;&lt;Match Operators&gt;&gt;
+section for more information.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Tarball attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-filename '=* .+\.tar\..+'</pre>
+<pre>.Tarball attachments:
+ bite bugzilla search --attachment-filename '=* .+\.tar\..+'</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--attachment-mime</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by attachment MIME type.</p>
-<div class="paragraph">
-<p>Values search for matching substrings and multiple values can be specified in a
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings and multiple values can be specified in a
 comma-separated list for logical AND or multiple options for logical OR. Match
-operators can also be used alter query application, see the <a href="#_match_operators">Match Operators</a>
-section for more information.</p>
+operators can also be used alter query application, see the &lt;&lt;Match Operators&gt;&gt;
+section for more information.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Text-based attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-mime '=* text/.+'</pre>
+<pre>.Text-based attachments:
+ bite bugzilla search --attachment-mime '=* text/.+'</pre>
 </div>
 </div>
 </dd>
@@ -1538,9 +1692,9 @@ section for more information.</p>
 <dd>
 <p>Restrict by attachment obsolete status.</p>
 <div class="literalblock">
-<div class="title">With obsolete attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-is-obsolete</pre>
+<pre>.With obsolete attachments:
+ bite bugzilla search --attachment-is-obsolete</pre>
 </div>
 </div>
 </dd>
@@ -1548,9 +1702,9 @@ section for more information.</p>
 <dd>
 <p>Restrict by attachment patch status.</p>
 <div class="literalblock">
-<div class="title">With patch attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-is-patch</pre>
+<pre>.With patch attachments:
+ bite bugzilla search --attachment-is-patch</pre>
 </div>
 </div>
 </dd>
@@ -1558,9 +1712,9 @@ section for more information.</p>
 <dd>
 <p>Restrict by attachment private status.</p>
 <div class="literalblock">
-<div class="title">With no private attachments:</div>
 <div class="content">
-<pre>bite bugzilla search --attachment-is-private false</pre>
+<pre>.With no private attachments:
+ bite bugzilla search --attachment-is-private false</pre>
 </div>
 </div>
 </dd>
@@ -1576,30 +1730,34 @@ section for more information.</p>
 <dt class="hdlist1"><strong>--comments</strong> &lt;value&gt;</dt>
 <dd>
 <p>Restrict by the number of comments.</p>
-<div class="paragraph">
-<p>Values can either be numbers, numbers prefixed with operators (see section
-<a href="#_range_operators">Range Operators</a>), or ranges (see section <a href="#_ranges">Ranges</a>).</p>
-</div>
-<div class="paragraph">
-<p>Note that a bug&#8217;s description is counted as a comment, but does not increment
-the overall comment count shown by the <code>get</code> or <code>comment</code> subcommands.</p>
-</div>
 <div class="literalblock">
-<div class="title">Exactly ten comments:</div>
 <div class="content">
-<pre>bite bugzilla search --comments 10</pre>
+<pre>Values can either be numbers, numbers prefixed with operators (see section
+&lt;&lt;Range Operators&gt;&gt;), or ranges (see section &lt;&lt;Ranges&gt;&gt;).</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">At least ten comments:</div>
 <div class="content">
-<pre>bite bugzilla search --comments '&gt;=10'</pre>
+<pre>Note that a bug's description is counted as a comment, but does not increment
+the overall comment count shown by the `get` or `comment` subcommands.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Between five and ten comments:</div>
 <div class="content">
-<pre>bite bugzilla search --comments 5..10</pre>
+<pre>.Exactly ten comments:
+ bite bugzilla search --comments 10</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.At least ten comments:
+ bite bugzilla search --comments '&gt;=10'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Between five and ten comments:
+ bite bugzilla search --comments 5..10</pre>
 </div>
 </div>
 </dd>
@@ -1615,47 +1773,49 @@ the overall comment count shown by the <code>get</code> or <code>comment</code> 
 <dt class="hdlist1"><strong>--changed</strong> &lt;field[,&#8230;&#8203;][=time]&gt;</dt>
 <dd>
 <p>Restrict by fields changed within a time interval.</p>
-<div class="paragraph">
-<p>By default, this will match any change to the specified fields if no time interval is
-given. Queries can be inverted per field by prefixing the field name with <code>!</code>.</p>
-</div>
 <div class="literalblock">
-<div class="title">Summary changed:</div>
 <div class="content">
-<pre>bite bugzilla search --changed summary</pre>
+<pre>By default, this will match any change to the specified fields if no time interval is
+given. Queries can be inverted per field by prefixing the field name with `!`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Summary never changed:</div>
 <div class="content">
-<pre>bite bugzilla search --changed '!summary'</pre>
+<pre>.Summary changed:
+ bite bugzilla search --changed summary</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Summary changed in the last week:</div>
 <div class="content">
-<pre>bite bugzilla search --changed summary=1w</pre>
+<pre>.Summary never changed:
+ bite bugzilla search --changed '!summary'</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Summary changed in 2020 or later:</div>
 <div class="content">
-<pre>bite bugzilla search --changed summary=2020
-bite bugzilla search --changed summary='&gt;2020'
-bite bugzilla search --changed summary='2020..'</pre>
+<pre>.Summary changed in the last week:
+ bite bugzilla search --changed summary=1w</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Summary changed before 2020:</div>
 <div class="content">
-<pre>bite bugzilla search --changed summary='&lt;2020'
-bite bugzilla search --changed summary='..2020'</pre>
+<pre>.Summary changed in 2020 or later:
+ bite bugzilla search --changed summary=2020
+ bite bugzilla search --changed summary='&gt;2020'
+ bite bugzilla search --changed summary='2020..'</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Summary changed between 2020 and 2022:</div>
 <div class="content">
-<pre>bite bugzilla search --changed summary='2020..2022'</pre>
+<pre>.Summary changed before 2020:
+ bite bugzilla search --changed summary='&lt;2020'
+ bite bugzilla search --changed summary='..2020'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Summary changed between 2020 and 2022:
+ bite bugzilla search --changed summary='2020..2022'</pre>
 </div>
 </div>
 </dd>
@@ -1684,9 +1844,9 @@ bite bugzilla search --changed summary='..2020'</pre>
 <dd>
 <p>Restrict by creation time.</p>
 <div class="literalblock">
-<div class="title">Created in the last day:</div>
 <div class="content">
-<pre>bite bugzilla search -c 1d</pre>
+<pre>.Created in the last day:
+ bite bugzilla search -c 1d</pre>
 </div>
 </div>
 </dd>
@@ -1694,9 +1854,9 @@ bite bugzilla search --changed summary='..2020'</pre>
 <dd>
 <p>Restrict by update time.</p>
 <div class="literalblock">
-<div class="title">Updated in the last week:</div>
 <div class="content">
-<pre>bite bugzilla search -u 1w</pre>
+<pre>.Updated in the last week:
+ bite bugzilla search -u 1w</pre>
 </div>
 </div>
 </dd>
@@ -1704,9 +1864,9 @@ bite bugzilla search --changed summary='..2020'</pre>
 <dd>
 <p>Restrict by closed time.</p>
 <div class="literalblock">
-<div class="title">Closed in the last month:</div>
 <div class="content">
-<pre>bite bugzilla search --closed 1m</pre>
+<pre>.Closed in the last month:
+ bite bugzilla search --closed 1m</pre>
 </div>
 </div>
 </dd>
@@ -1734,42 +1894,46 @@ current service connection.</p>
 <dd>
 <p>Restrict by assignee user.</p>
 <div class="literalblock">
-<div class="title">Assigned to yourself:</div>
 <div class="content">
-<pre>bite bugzilla search --assignee @me</pre>
+<pre>.Assigned to yourself:
+ bite bugzilla search --assignee @me</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--cc</strong> [&lt;user[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by CC user.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with CC users are returned. If the value is <code>true</code>
-or <code>false</code>, all bugs with or without CC users are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With CC:</div>
 <div class="content">
-<pre>bite bugzilla search --cc</pre>
+<pre>With no argument, all bugs with CC users are returned. If the value is `true`
+or `false`, all bugs with or without CC users are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without CC:</div>
 <div class="content">
-<pre>bite bugzilla search --cc false</pre>
+<pre>.With CC:
+ bite bugzilla search --cc</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>See the information above in the <a href="#_user_options">User Options</a> section for regular values.</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Without CC:
+ bite bugzilla search --cc false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>See the information above in the &lt;&lt;User Options&gt;&gt; section for regular values.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--commenter</strong> &lt;user[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by commenting user.</p>
 <div class="literalblock">
-<div class="title">No comment made by Gentoo devs:</div>
 <div class="content">
-<pre>bite bugzilla search --commenter '!~ @gentoo.org'</pre>
+<pre>.No comment made by Gentoo devs:
+ bite bugzilla search --commenter '!~ @gentoo.org'</pre>
 </div>
 </div>
 </dd>
@@ -1777,43 +1941,47 @@ or <code>false</code>, all bugs with or without CC users are returned, respectiv
 <dd>
 <p>Restrict by flag creation user.</p>
 <div class="literalblock">
-<div class="title">Flagged by user1 and user2:</div>
 <div class="content">
-<pre>bite bugzilla search --flagger user1,user2</pre>
+<pre>.Flagged by user1 and user2:
+ bite bugzilla search --flagger user1,user2</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--qa</strong> [&lt;user[,&#8230;&#8203;]&gt;]</dt>
 <dd>
 <p>Restrict by QA contact user.</p>
-<div class="paragraph">
-<p>With no argument, all bugs with QA contacts are returned. If the value is
-<code>true</code> or <code>false</code>, all bugs with or without QA contacts are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With QA contact:</div>
 <div class="content">
-<pre>bite bugzilla search --qa</pre>
+<pre>With no argument, all bugs with QA contacts are returned. If the value is
+`true` or `false`, all bugs with or without QA contacts are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without QA contact:</div>
 <div class="content">
-<pre>bite bugzilla search --qa false</pre>
+<pre>.With QA contact:
+ bite bugzilla search --qa</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>See the information above in the <a href="#_user_options">User Options</a> section for regular values.</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Without QA contact:
+ bite bugzilla search --qa false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>See the information above in the &lt;&lt;User Options&gt;&gt; section for regular values.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-R, --reporter</strong> &lt;user[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by reporting user.</p>
 <div class="literalblock">
-<div class="title">Reported by user1 or user2:</div>
 <div class="content">
-<pre>bite bugzilla search --reporter user1 --reporter user2</pre>
+<pre>.Reported by user1 or user2:
+ bite bugzilla search --reporter user1 --reporter user2</pre>
 </div>
 </div>
 </dd>
@@ -1829,39 +1997,45 @@ respectively.</p>
 <dt class="hdlist1"><strong>--comment</strong> &lt;term&gt;</dt>
 <dd>
 <p>Restrict by comment content.</p>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in multiple options for logical AND. Values can use match operators
-to alter their query application. See the <a href="#_match_operators">Match Operators</a> section for more
-information.</p>
+to alter their query application. See the &lt;&lt;Match Operators&gt;&gt; section for more
+information.</pre>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--comment-is-private</strong> [&lt;bool&gt;]</dt>
 <dd>
 <p>Restrict by comment private status.</p>
 <div class="literalblock">
-<div class="title">With private comments:</div>
 <div class="content">
-<pre>bite bugzilla search --comment-is-private</pre>
+<pre>.With private comments:
+ bite bugzilla search --comment-is-private</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--comment-tag</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Restrict by comment tag.</p>
-<div class="paragraph">
-<p>Values search for matching substrings and multiple values can be specified in a
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching substrings and multiple values can be specified in a
 comma-separated list for logical AND or multiple options for logical OR. Match
-operators can also be used alter query application, see the <a href="#_match_operators">Match Operators</a>
-section for more information.</p>
+operators can also be used alter query application, see the &lt;&lt;Match Operators&gt;&gt;
+section for more information.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Comments tagged as spam:</div>
 <div class="content">
-<pre>bite bugzilla search --comment-tag spam</pre>
+<pre>.Comments tagged as spam:
+ bite bugzilla search --comment-tag spam</pre>
 </div>
 </div>
 </dd>
@@ -1877,19 +2051,23 @@ section for more information.</p>
 <dt class="hdlist1"><code><strong>[&lt;terms&gt;]</strong></code></dt>
 <dd>
 <p>Restrict by summary content.</p>
-<div class="paragraph">
-<p>Regular values search for matching substrings and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching substrings and multiple values can be
 specified in multiple options for logical AND. Values can use match operators
-to alter their query application. See the <a href="#_match_operators">Match Operators</a> section for more
-information.</p>
+to alter their query application. See the &lt;&lt;Match Operators&gt;&gt; section for more
+information.</pre>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
 </div>
 <div class="literalblock">
-<div class="title">Summary contains <code>test</code>:</div>
 <div class="content">
-<pre>bite bugzilla search test</pre>
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Summary contains `test`:
+ bite bugzilla search test</pre>
 </div>
 </div>
 </dd>
@@ -2034,7 +2212,7 @@ support. See the following examples searching aliases for proper usage:</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>

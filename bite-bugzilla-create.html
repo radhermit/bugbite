@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -521,18 +516,22 @@ for authenticated sessions.
 <dt class="hdlist1"><strong>--from-bug</strong> &lt;id&gt;</dt>
 <dd>
 <p>Read attributes from an existing bug.</p>
-<div class="paragraph">
-<p>Value must be the ID of an existing bug which will be used to pre-populate the
-relevant, required fields for creation.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Value must be the ID of an existing bug which will be used to pre-populate the
+relevant, required fields for creation.</pre>
 </div>
-<div class="paragraph">
-<p>Combining this option with -n/--dry-run and --to allows creating templates
-using existing bugs to edit and use later without creating a new bug.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create template using existing bug:</div>
 <div class="content">
-<pre>bite bugzilla create --from-bug 123 --to template1 --dry-run</pre>
+<pre>Combining this option with -n/--dry-run and --to allows creating templates
+using existing bugs to edit and use later without creating a new bug.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create template using existing bug:
+ bite bugzilla create --from-bug 123 --to template1 --dry-run</pre>
 </div>
 </div>
 </dd>
@@ -565,24 +564,30 @@ current working directory.</p>
 <dt class="hdlist1"><code><strong>-n, --dry-run</strong></code></dt>
 <dd>
 <p>Skip service interaction.</p>
-<div class="paragraph">
-<p>Using <code>-n/--dry-run</code> allows creating templates without service interaction.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Using `-n/--dry-run` allows creating templates without service interaction.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--from &lt;name[,&#8230;&#8203;]&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--from &lt;NAME[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Read request attributes from templates.</p>
-<div class="paragraph">
-<p>Multiple templates can be specified in a comma-separated list or via multiple
+<div class="literalblock">
+<div class="content">
+<pre>Multiple templates can be specified in a comma-separated list or via multiple
 options and will be loaded in order with later field values overriding earlier
-ones.</p>
+ones.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--to &lt;name&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--to &lt;NAME&gt;</strong></code></dt>
 <dd>
 <p>Write request attributes to a template.</p>
-<div class="paragraph">
-<p>Use <code>-</code> for standard output instead of writing to a file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Use `-` for standard output instead of writing to a file.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -609,69 +614,85 @@ ones.</p>
 <dt class="hdlist1"><strong>-A, --alias</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set aliases.</p>
-<div class="paragraph">
-<p>The values must be unique aliases for a bug, using existing aliases will cause
-the service to return an error.</p>
+<div class="literalblock">
+<div class="content">
+<pre>The values must be unique aliases for a bug, using existing aliases will cause
+the service to return an error.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug with multiple aliases:</div>
 <div class="content">
-<pre>bite bugzilla create --alias alias1,alias2</pre>
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug with multiple aliases:
+ bite bugzilla create --alias alias1,alias2</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-a, --assignee</strong> &lt;user&gt;</dt>
 <dd>
 <p>Assign a bug to a user.</p>
-<div class="paragraph">
-<p>The value must be an email address for a service user. The alias <code>@me</code> can be
-used for the service&#8217;s configured user if one exists.</p>
+<div class="literalblock">
+<div class="content">
+<pre>The value must be an email address for a service user. The alias `@me` can be
+used for the service's configured user if one exists.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Create bug assigned to yourself:</div>
 <div class="content">
-<pre>bite bugzilla create --assignee @me</pre>
+<pre>.Create bug assigned to yourself:
+ bite bugzilla create --assignee @me</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-b, --blocks</strong> &lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set blockers.</p>
-<div class="paragraph">
-<p>Values must be valid IDs for existing bugs.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid IDs for existing bugs.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
-</div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug with blockers using specified keywords:</div>
 <div class="content">
-<pre>bite bugzilla search -k kw1,kw2 -f id | bite bugzilla create --blocks -</pre>
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug with blockers using specified keywords:
+ bite bugzilla search -k kw1,kw2 -f id | bite bugzilla create --blocks -</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--cc</strong> &lt;user[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set users in the CC list.</p>
-<div class="paragraph">
-<p>Values must be email addresses for service users.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be email addresses for service users.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug CCing specified users:</div>
 <div class="content">
-<pre>bite bugzilla create --cc user1@email.com --cc user2@email.com</pre>
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug CCing specified users:
+ bite bugzilla create --cc user1@email.com --cc user2@email.com</pre>
 </div>
 </div>
 </dd>
@@ -682,45 +703,55 @@ options.</p>
 <dt class="hdlist1"><strong>--cf</strong> &lt;name&gt; &lt;value&gt;</dt>
 <dd>
 <p>Set custom fields.</p>
-<div class="paragraph">
-<p>Custom field names must match the raw values used by bugzilla itself in the form of
-<code>cf_custom_field_name</code>.</p>
-</div>
-<div class="paragraph">
-<p>Values are parsed as JSON (e.g. numbers, arrays, <code>null</code>) or treated as plain strings
-if invalid JSON. Multiple arguments can be specified via multiple options.</p>
-</div>
 <div class="literalblock">
-<div class="title">Create bug with string custom field:</div>
 <div class="content">
-<pre>bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'</pre>
+<pre>Custom field names must match the raw values used by bugzilla itself in the form of
+`cf_custom_field_name`.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Create bug with multi-select custom field:</div>
 <div class="content">
-<pre>bite bugzilla create --cf cf_flags '["flag1", "flag2"]'</pre>
+<pre>Values are parsed as JSON (e.g. numbers, arrays, `null`) or treated as plain strings
+if invalid JSON. Multiple arguments can be specified via multiple options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug with string custom field:
+ bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug with multi-select custom field:
+ bite bugzilla create --cf cf_flags '["flag1", "flag2"]'</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-d, --depends</strong> &lt;id[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set dependencies.</p>
-<div class="paragraph">
-<p>Values must be valid IDs for existing bugs.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid IDs for existing bugs.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
-</div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug that depends on bugs 11 and 12:</div>
 <div class="content">
-<pre>bite bugzilla create --depends 11,12
-bite bugzilla create -d 11 -d 12</pre>
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug that depends on bugs 11 and 12:
+ bite bugzilla create --depends 11,12
+ bite bugzilla create -d 11 -d 12</pre>
 </div>
 </div>
 </dd>
@@ -731,43 +762,55 @@ bite bugzilla create -d 11 -d 12</pre>
 <dt class="hdlist1"><strong>-F, --flags</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set flags.</p>
-<div class="paragraph">
-<p>Values must be valid flags composed of the flag name followed by its status.
-Supported statuses include <code>+</code>, <code>-</code>, and <code>?</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid flags composed of the flag name followed by its status.
+Supported statuses include `+`, `-`, and `?`.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
 </div>
 <div class="literalblock">
-<div class="title">Create bug with flags:</div>
 <div class="content">
-<pre>bite bugzilla create --flags flag1+,flag2-
-bite bugzilla create -F flag1+ -F flag2-</pre>
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Create bug with flags:
+ bite bugzilla create --flags flag1+,flag2-
+ bite bugzilla create -F flag1+ -F flag2-</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-g, --groups</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set groups.</p>
-<div class="paragraph">
-<p>Values must be valid service groups. No arguments may be used to avoid adding
-the bug to all default groups for the targeted product.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid service groups. No arguments may be used to avoid adding
+the bug to all default groups for the targeted product.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-k, --keywords</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set keywords.</p>
-<div class="paragraph">
-<p>Values must be valid keywords.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid keywords.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--os</strong> &lt;value&gt;</dt>
@@ -789,9 +832,11 @@ options.</p>
 <dt class="hdlist1"><strong>--qa</strong> &lt;user&gt;</dt>
 <dd>
 <p>Set the QA contact.</p>
-<div class="paragraph">
-<p>The value must be an email address for a service user. The alias <code>@me</code> can also
-be used for the service&#8217;s configured user if one exists.</p>
+<div class="literalblock">
+<div class="content">
+<pre>The value must be an email address for a service user. The alias `@me` can also
+be used for the service's configured user if one exists.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>-r, --resolution</strong> &lt;value&gt;</dt>
@@ -801,12 +846,16 @@ be used for the service&#8217;s configured user if one exists.</p>
 <dt class="hdlist1"><strong>-U, --see-also</strong> &lt;value[,&#8230;&#8203;]&gt;</dt>
 <dd>
 <p>Set URLs to bugs in external trackers.</p>
-<div class="paragraph">
-<p>Values must be valid URLs to bugs, issues, or tickets in external trackers.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Values must be valid URLs to bugs, issues, or tickets in external trackers.</pre>
 </div>
-<div class="paragraph">
-<p>Multiple arguments can be specified in a comma-separated list or via multiple
-options.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Multiple arguments can be specified in a comma-separated list or via multiple
+options.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><strong>--severity</strong> &lt;value&gt;</dt>
@@ -852,7 +901,7 @@ options.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>

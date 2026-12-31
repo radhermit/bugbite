@@ -480,25 +480,20 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <dt class="hdlist1"><code><strong>-v, --verbose</strong></code></dt>
 <dd>
 <p>Increase logging verbosity.</p>
-<div class="paragraph">
-<p>Verbosity levels in increasing order are error, warning, info, debug, and
+<div class="literalblock">
+<div class="content">
+<pre>Verbosity levels in increasing order are error, warning, info, debug, and
 trace. The default level is warning causing errors and warnings to be shown.
-Each <code>-v/--verbose</code> option specified increases the level up to the maximum so
-<code>bite -vv &#8230;&#8203;</code> runs the given subcommand at the debug level.</p>
+Each `-v/--verbose` option specified increases the level up to the maximum so
+`bite -vv ...` runs the given subcommand at the debug level.</pre>
 </div>
-<div class="admonitionblock warning">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Warning</div>
-</td>
-<td class="content">
-Running at the trace level leaks authentication data as it outputs raw
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>WARNING: Running at the trace level leaks authentication data as it outputs raw
 response structures including URLs which often include injected login parameters
-for authenticated sessions.
-</td>
-</tr>
-</table>
+for authenticated sessions.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-q, --quiet</strong></code></dt>
@@ -521,13 +516,15 @@ for authenticated sessions.
 <dt class="hdlist1"><code><strong>-b, --browser</strong></code></dt>
 <dd>
 <p>Open in a browser.</p>
-<div class="paragraph">
-<p>This uses <code>$BROWSER</code> to open URLs, falling back to <code>xdg-open</code> if undefined.</p>
+<div class="literalblock">
+<div class="content">
+<pre>This uses `$BROWSER` to open URLs, falling back to `xdg-open` if undefined.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Open search for all issues updated in the last week in a browser:</div>
 <div class="content">
-<pre>bite redmine search -s @any --updated 1w -b</pre>
+<pre>.Open search for all issues updated in the last week in a browser:
+ bite redmine search -s @any --updated 1w -b</pre>
 </div>
 </div>
 </dd>
@@ -535,9 +532,9 @@ for authenticated sessions.
 <dd>
 <p>Output in JSON format.</p>
 <div class="literalblock">
-<div class="title">Return all open issues created in the past day rendered in JSON:</div>
 <div class="content">
-<pre>bite redmine search --created 1d --json</pre>
+<pre>.Return all open issues created in the past day rendered in JSON:
+ bite redmine search --created 1d --json</pre>
 </div>
 </div>
 </dd>
@@ -570,24 +567,30 @@ current working directory.</p>
 <dt class="hdlist1"><code><strong>-n, --dry-run</strong></code></dt>
 <dd>
 <p>Skip service interaction.</p>
-<div class="paragraph">
-<p>Using <code>-n/--dry-run</code> allows creating templates without service interaction.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Using `-n/--dry-run` allows creating templates without service interaction.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--from &lt;name[,&#8230;&#8203;]&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--from &lt;NAME[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Read request attributes from templates.</p>
-<div class="paragraph">
-<p>Multiple templates can be specified in a comma-separated list or via multiple
+<div class="literalblock">
+<div class="content">
+<pre>Multiple templates can be specified in a comma-separated list or via multiple
 options and will be loaded in order with later field values overriding earlier
-ones.</p>
+ones.</pre>
+</div>
 </div>
 </dd>
-<dt class="hdlist1"><code><strong>--to &lt;name&gt;</strong></code></dt>
+<dt class="hdlist1"><code><strong>--to &lt;NAME&gt;</strong></code></dt>
 <dd>
 <p>Write request attributes to a template.</p>
-<div class="paragraph">
-<p>Use <code>-</code> for standard output instead of writing to a file.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Use `-` for standard output instead of writing to a file.</pre>
+</div>
 </div>
 </dd>
 </dl>
@@ -602,154 +605,132 @@ ones.</p>
 <dt class="hdlist1"><code><strong>-f, --fields &lt;field[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Restrict the data fields returned by the query.</p>
-<div class="paragraph">
-<p>By default, only the id and subject fields are returned. This can be altered by
+<div class="literalblock">
+<div class="content">
+<pre>By default, only the id and subject fields are returned. This can be altered by
 specifying a custom list of comma-separated values that changes the output format to
-a space-separated list of the field values.</p>
+a space-separated list of the field values.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">Output the ID and author for open issues created in the last week:</div>
 <div class="content">
-<pre>bite redmine search -c 1w --fields id,author</pre>
+<pre>.Output the ID and author for open issues created in the last week:
+ bite redmine search -c 1w --fields id,author</pre>
 </div>
 </div>
-<div class="ulist">
-<div class="title">Possible values:</div>
-<ul>
-<li>
-<p><strong>assignee</strong>: user the issue is assigned to</p>
-</li>
-<li>
-<p><strong>author</strong>: user who created the issue</p>
-</li>
-<li>
-<p><strong>closed</strong>: time when the issue was closed</p>
-</li>
-<li>
-<p><strong>created</strong>: time when the issue was created</p>
-</li>
-<li>
-<p><strong>id</strong>: issue ID</p>
-</li>
-<li>
-<p><strong>priority</strong>: issue priority</p>
-</li>
-<li>
-<p><strong>status</strong>: issue status</p>
-</li>
-<li>
-<p><strong>subject</strong>: issue subject</p>
-</li>
-<li>
-<p><strong>tracker</strong>: issue type</p>
-</li>
-<li>
-<p><strong>updated</strong>: time when the issue was last updated</p>
-</li>
-</ul>
+<div class="literalblock">
+<div class="content">
+<pre>.Possible values:
+- *assignee*: user the issue is assigned to
+- *author*: user who created the issue
+- *closed*: time when the issue was closed
+- *created*: time when the issue was created
+- *id*: issue ID
+- *priority*: issue priority
+- *status*: issue status
+- *subject*: issue subject
+- *tracker*: issue type
+- *updated*: time when the issue was last updated</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-l, --limit &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Limit the number of results.</p>
-<div class="paragraph">
-<p>If the value is higher than the maximum limit that value is used instead and if
+<div class="literalblock">
+<div class="content">
+<pre>If the value is higher than the maximum limit that value is used instead and if
 the limit is set to zero, the default limit is used. Note that the maximum and
 default limits are generally not equal, with most instances using 100 and 25,
-respectively.</p>
+respectively.</pre>
 </div>
-<div class="paragraph">
-<p>Note that setting an explicit limit will disable result paging unless <code>--paged</code>
-is used.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Note that setting an explicit limit will disable result paging unless `--paged`
+is used.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-O, --offset &lt;value&gt;</strong></code></dt>
 <dd>
 <p>Set the starting position for results.</p>
-<div class="paragraph">
-<p>Used in conjunction with the <code>-l/--limit</code>, offset defines the starting position
+<div class="literalblock">
+<div class="content">
+<pre>Used in conjunction with the `-l/--limit`, offset defines the starting position
 for the search. For example, given a search that would return 100 results, setting
 limit to 10 and offset to 10 would return results 11 through 20 from the set
-of 100.</p>
+of 100.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-o, --order &lt;field[,&#8230;&#8203;]&gt;</strong></code></dt>
 <dd>
 <p>Order the query results.</p>
-<div class="paragraph">
-<p>Fields can be prefixed with <code>-</code> or <code>+</code> to sort in descending or ascending
-order, respectively. Unprefixed fields use ascending order.</p>
-</div>
-<div class="paragraph">
-<p>Multiple fields can be specifying in a comma-separated list which sort the
-results by each field in order.</p>
-</div>
-<div class="paragraph">
-<p>If an invalid sorting request is made, the default ordering will be used.</p>
-</div>
 <div class="literalblock">
-<div class="title">Issues closed in the last day ordered by modification time:</div>
 <div class="content">
-<pre>bite redmine search -s @closed -u 1d -o updated</pre>
+<pre>Fields can be prefixed with `-` or `+` to sort in descending or ascending
+order, respectively. Unprefixed fields use ascending order.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Highest priority issues:</div>
 <div class="content">
-<pre>bite redmine search -l 10 --order=-priority</pre>
+<pre>Multiple fields can be specifying in a comma-separated list which sort the
+results by each field in order.</pre>
 </div>
 </div>
-<div class="ulist">
-<div class="title">Possible values:</div>
-<ul>
-<li>
-<p><strong>assignee</strong>: user the issue is assigned to</p>
-</li>
-<li>
-<p><strong>author</strong>: user who created the issue</p>
-</li>
-<li>
-<p><strong>closed</strong>: time when the issue was closed</p>
-</li>
-<li>
-<p><strong>created</strong>: time when the issue was created</p>
-</li>
-<li>
-<p><strong>id</strong>: issue ID</p>
-</li>
-<li>
-<p><strong>priority</strong>: issue priority</p>
-</li>
-<li>
-<p><strong>status</strong>: issue status</p>
-</li>
-<li>
-<p><strong>subject</strong>: issue subject</p>
-</li>
-<li>
-<p><strong>tracker</strong>: issue type</p>
-</li>
-<li>
-<p><strong>updated</strong>: time when the issue was last updated</p>
-</li>
-</ul>
+<div class="literalblock">
+<div class="content">
+<pre>If an invalid sorting request is made, the default ordering will be used.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Issues closed in the last day ordered by modification time:
+ bite redmine search -s @closed -u 1d -o updated</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Highest priority issues:
+ bite redmine search -l 10 --order=-priority</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Possible values:
+- *assignee*: user the issue is assigned to
+- *author*: user who created the issue
+- *closed*: time when the issue was closed
+- *created*: time when the issue was created
+- *id*: issue ID
+- *priority*: issue priority
+- *status*: issue status
+- *subject*: issue subject
+- *tracker*: issue type
+- *updated*: time when the issue was last updated</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--paged [&lt;bool&gt;]</strong></code></dt>
 <dd>
 <p>Enable result paging support.</p>
-<div class="paragraph">
-<p>Forcibly enable paging with <code>-l/--limit</code> using the given limit value as the
-number of results per page.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Forcibly enable paging with `-l/--limit` using the given limit value as the
+number of results per page.</pre>
 </div>
-<div class="paragraph">
-<p>This allows setting a smaller page size to get quicker, initial results for
-large queries.</p>
 </div>
 <div class="literalblock">
-<div class="title">All closed issues using 25 items per page:</div>
 <div class="content">
-<pre>bite redmine search -s @closed -l 25 --paged</pre>
+<pre>This allows setting a smaller page size to get quicker, initial results for
+large queries.</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.All closed issues using 25 items per page:
+ bite redmine search -s @closed -l 25 --paged</pre>
 </div>
 </div>
 </dd>
@@ -765,209 +746,241 @@ large queries.</p>
 <dt class="hdlist1"><code><strong>-a, --assignee [&lt;bool&gt;]</strong></code></dt>
 <dd>
 <p>Restrict by assignee status.</p>
-<div class="paragraph">
-<p>With no argument, all matches with assignees are returned. If the value is
-<code>true</code> or <code>false</code>, all matches with or without assignees are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">Assigned issues:</div>
 <div class="content">
-<pre>bite redmine search --assignee</pre>
+<pre>With no argument, all matches with assignees are returned. If the value is
+`true` or `false`, all matches with or without assignees are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Unassigned issues:</div>
 <div class="content">
-<pre>bite redmine search --assignee false</pre>
+<pre>.Assigned issues:
+ bite redmine search --assignee</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Unassigned issues:
+ bite redmine search --assignee false</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-@, --attachments [&lt;value&gt;[,&#8230;&#8203;]]</strong></code></dt>
 <dd>
 <p>Restrict by attachments.</p>
-<div class="paragraph">
-<p>With no argument, all matches with attachments are returned. If the
-value is <code>true</code> or <code>false</code>, all matches with or without attachments
-are returned, respectively.</p>
-</div>
-<div class="paragraph">
-<p>Regular string values search for matching substrings in an
-attachment&#8217;s file name.</p>
-</div>
-<div class="paragraph">
-<p>Multiple values can be specified in a comma-separated list and will
-match if all of the specified values match.</p>
-</div>
 <div class="literalblock">
-<div class="title">With attachments:</div>
 <div class="content">
-<pre>bite redmine search -@</pre>
+<pre>With no argument, all matches with attachments are returned. If the
+value is `true` or `false`, all matches with or without attachments
+are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without attachments:</div>
 <div class="content">
-<pre>bite redmine search --attachments false</pre>
+<pre>Regular string values search for matching substrings in an
+attachment's file name.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">With file names containing <code>test</code>:</div>
 <div class="content">
-<pre>bite redmine search --attachments test</pre>
+<pre>Multiple values can be specified in a comma-separated list and will
+match if all of the specified values match.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">With file names containing <code>test</code> and <code>log</code>:</div>
 <div class="content">
-<pre>bite redmine search --attachments test,log</pre>
+<pre>.With attachments:
+ bite redmine search -@</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.Without attachments:
+ bite redmine search --attachments false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.With file names containing `test`:
+ bite redmine search --attachments test</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>.With file names containing `test` and `log`:
+ bite redmine search --attachments test,log</pre>
 </div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-B, --blocks [&lt;ID&gt;[,&#8230;&#8203;]]</strong></code></dt>
 <dd>
 <p>Restrict by blockers.</p>
-<div class="paragraph">
-<p>With no argument, all blocking matches are returned. If the value is <code>true</code> or
-<code>false</code>, all blocking and non-blocking matches are returned, respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With blockers:</div>
 <div class="content">
-<pre>bite redmine search --blocks</pre>
+<pre>With no argument, all blocking matches are returned. If the value is `true` or
+`false`, all blocking and non-blocking matches are returned, respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without blockers:</div>
 <div class="content">
-<pre>bite redmine search --blocks false</pre>
+<pre>.With blockers:
+ bite redmine search --blocks</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching blockers and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without blockers:
+ bite redmine search --blocks false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching blockers and multiple values can be
 specified in a comma-separated list, matching if any of the specified blockers
-match.</p>
-</div>
-<div class="literalblock">
-<div class="title">Blocking issue #10:</div>
-<div class="content">
-<pre>bite redmine search --blocks 10</pre>
+match.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocking issues #10 or #11:</div>
 <div class="content">
-<pre>bite redmine search --blocks 10,11</pre>
+<pre>.Blocking issue #10:
+ bite redmine search --blocks 10</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocking issues #10 or #11:
+ bite redmine search --blocks 10,11</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-D, --blocked [&lt;ID&gt;[,&#8230;&#8203;]]</strong></code></dt>
 <dd>
 <p>Restrict by dependencies.</p>
-<div class="paragraph">
-<p>With no argument, all matches with dependencies are returned. If the value is
-<code>true</code> or <code>false</code>, all matches with or without dependencies are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With dependencies:</div>
 <div class="content">
-<pre>bite redmine search --blocked</pre>
+<pre>With no argument, all matches with dependencies are returned. If the value is
+`true` or `false`, all matches with or without dependencies are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without dependencies:</div>
 <div class="content">
-<pre>bite redmine search --blocked false</pre>
+<pre>.With dependencies:
+ bite redmine search --blocked</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching dependencies and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without dependencies:
+ bite redmine search --blocked false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching dependencies and multiple values can be
 specified in a comma-separated list, matching if any of the specified
-dependencies match.</p>
-</div>
-<div class="literalblock">
-<div class="title">Blocked on issue #10:</div>
-<div class="content">
-<pre>bite redmine search --blocked 10</pre>
+dependencies match.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Blocked on issues #10 or #11:</div>
 <div class="content">
-<pre>bite redmine search --blocked 10,11</pre>
+<pre>.Blocked on issue #10:
+ bite redmine search --blocked 10</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Blocked on issues #10 or #11:
+ bite redmine search --blocked 10,11</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-R, --relates [&lt;ID&gt;[,&#8230;&#8203;]]</strong></code></dt>
 <dd>
 <p>Restrict by relations.</p>
-<div class="paragraph">
-<p>With no argument, all matches with relations are returned. If the value is
-<code>true</code> or <code>false</code>, all matches with or without relations are returned,
-respectively.</p>
-</div>
 <div class="literalblock">
-<div class="title">With relations:</div>
 <div class="content">
-<pre>bite redmine search --relates</pre>
+<pre>With no argument, all matches with relations are returned. If the value is
+`true` or `false`, all matches with or without relations are returned,
+respectively.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Without relations:</div>
 <div class="content">
-<pre>bite redmine search --relates false</pre>
+<pre>.With relations:
+ bite redmine search --relates</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Regular values search for matching relations and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>.Without relations:
+ bite redmine search --relates false</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Regular values search for matching relations and multiple values can be
 specified in a comma-separated list, matching if any of the specified
-relations match.</p>
-</div>
-<div class="literalblock">
-<div class="title">Related to issue #10:</div>
-<div class="content">
-<pre>bite redmine search --relates 10</pre>
+relations match.</pre>
 </div>
 </div>
 <div class="literalblock">
-<div class="title">Related to issues #10 or #11:</div>
 <div class="content">
-<pre>bite redmine search --relates 10,11</pre>
+<pre>.Related to issue #10:
+ bite redmine search --relates 10</pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>.Related to issues #10 or #11:
+ bite redmine search --relates 10,11</pre>
+</div>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>--id</strong></code></dt>
 <dd>
 <p>Restrict by ID.</p>
-<div class="paragraph">
-<p>Values search for matching issue IDs and multiple values can be
+<div class="literalblock">
+<div class="content">
+<pre>Values search for matching issue IDs and multiple values can be
 specified in a comma-separated list, matching if any of the specified
-IDs match.</p>
+IDs match.</pre>
 </div>
-<div class="paragraph">
-<p>Values are taken from standard input when <code>-</code>.</p>
+</div>
+<div class="literalblock">
+<div class="content">
+<pre>Values are taken from standard input when `-`.</pre>
+</div>
 </div>
 </dd>
 <dt class="hdlist1"><code><strong>-s, --status</strong></code></dt>
 <dd>
 <p>Restrict by status.</p>
-<div class="paragraph">
-<p>Query issue status from the following options: @open, @closed, and @any.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Query issue status from the following options: @open, @closed, and @any.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">All closed issues:</div>
 <div class="content">
-<pre>bite redmine search --status @closed</pre>
+<pre>.All closed issues:
+ bite redmine search --status @closed</pre>
 </div>
 </div>
 </dd>
@@ -1004,13 +1017,15 @@ IDs match.</p>
 <dt class="hdlist1"><code><strong>[&lt;terms&gt;]</strong></code></dt>
 <dd>
 <p>Restrict by subject content.</p>
-<div class="paragraph">
-<p>Taken from standard input when <code>-</code>.</p>
+<div class="literalblock">
+<div class="content">
+<pre>Taken from standard input when `-`.</pre>
+</div>
 </div>
 <div class="literalblock">
-<div class="title">With <code>test</code> in the subject:</div>
 <div class="content">
-<pre>bite redmine search test</pre>
+<pre>.With `test` in the subject:
+ bite redmine search test</pre>
 </div>
 </div>
 </dd>
@@ -1029,7 +1044,7 @@ IDs match.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 23:49:34 UTC
+Last updated 2026-12-31 06:33:28 UTC
 </div>
 </div>
 </body>
