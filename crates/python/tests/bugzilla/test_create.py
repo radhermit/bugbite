@@ -49,7 +49,6 @@ async def test_create_required_fields(server, client, testdata):
 
 async def test_create_all_fields_many(server, client, testdata):
     """Verify creating a bug specifying all fields using multiple values where optional."""
-    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
     kwargs = {
         "alias": ["alias1", "alias2"],
@@ -85,7 +84,6 @@ async def test_create_all_fields_many(server, client, testdata):
 
 async def test_create_all_fields_one(server, client, testdata):
     """Verify creating a bug specifying all fields using single values where optional."""
-    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
     kwargs = {
         "alias": "alias1",
@@ -170,7 +168,6 @@ async def test_templates(server, client, testdata, tmp_path):
 
 async def test_custom_fields(server, client, testdata):
     """Verify cf_* custom fields on create accept strings, ints, lists, and None."""
-    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
     server.respond_one(200, testdata / "bugzilla/create/creation.json")
     bug_id = await client.create(
         product="TestProduct",

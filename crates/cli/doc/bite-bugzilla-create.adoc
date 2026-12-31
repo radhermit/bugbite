@@ -93,14 +93,18 @@ include::{docdir}/common/template-options.adoc[]
 *--cf* <name> <value>::
     Set custom fields.
 +
-    Custom field names must match the raw values used by bugzilla itself in the form of
-    `cf_custom_field_name`.
+    Custom field names can be specified using either the internal Bugzilla name
+    (in the form of `cf_custom_field_name`) or the human-readable display name
+    matched case-insensitively.
 +
     Values are parsed as JSON (e.g. numbers, arrays, `null`) or treated as plain strings
     if invalid JSON. Multiple arguments can be specified via multiple options.
 +
     .Create bug with string custom field:
      bite bugzilla create --cf cf_stabilisation_atoms '=cat/pkg-1'
++
+    .Create bug using display name:
+     bite bugzilla create --cf "Package list" '=cat/pkg-1'
 +
     .Create bug with multi-select custom field:
      bite bugzilla create --cf cf_flags '["flag1", "flag2"]'

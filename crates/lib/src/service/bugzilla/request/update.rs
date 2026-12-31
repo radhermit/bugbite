@@ -225,15 +225,12 @@ impl Request {
             return Err(Error::EmptyParams);
         }
 
-        // validate custom fields against cached service metadata
-        if !self.params.custom_fields.is_empty() {
-            let registered = self.service.cache().custom_fields().await?;
-            for name in self.params.custom_fields.keys() {
-                if !registered.contains(name.as_str()) {
-                    return Err(Error::InvalidValue(format!("unknown custom field: {name}")));
-                }
-            }
-        }
+        // resolve human-readable custom field display names to internal cf_* IDs
+        let custom_fields = self
+            .service
+            .cache()
+            .resolve_custom_fields(&self.params.custom_fields)
+            .await?;
 
         let (assigned_to, reset_assigned_to) = match self.params.assignee.as_deref() {
             Some("") => (None, Some(true)),
@@ -355,7 +352,7 @@ impl Request {
             url: self.params.url.as_deref(),
             version: self.params.version.as_deref(),
             whiteboard: self.params.whiteboard.as_deref(),
-            custom_fields: &self.params.custom_fields,
+            custom_fields,
         })
     }
 }
@@ -584,8 +581,8 @@ struct RequestParameters<'a> {
     version: Option<&'a str>,
     whiteboard: Option<&'a str>,
 
-    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
-    custom_fields: &'a IndexMap<String, serde_json::Value>,
+    #[serde(flatten, skip_serializing_if = "IndexMap::is_empty")]
+    custom_fields: IndexMap<Cow<'a, str>, &'a serde_json::Value>,
 }
 
 #[cfg(test)]

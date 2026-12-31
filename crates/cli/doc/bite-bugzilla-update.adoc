@@ -184,14 +184,18 @@ include::{docdir}/common/template-options.adoc[]
 `*--cf <name> <value>*`::
     Update custom fields.
 +
-    Custom field names must match the raw values used by bugzilla itself in the form of
-    `cf_custom_field_name`.
+    Custom field names can be specified using either the internal Bugzilla name
+    (in the form of `cf_custom_field_name`) or the human-readable display name
+    matched case-insensitively.
 +
     Values are parsed as JSON (e.g. numbers, arrays, `null` to clear a field) or treated
     as plain strings if invalid JSON.
 +
     .Update string custom field:
      bite bugzilla update 10 --cf cf_stabilisation_atoms "sys-libs/pkgcraft arm64"
++
+    .Update custom field using display name:
+     bite bugzilla update 10 --cf "Package list" "sys-libs/pkgcraft arm64"
 +
     .Update multi-select custom field:
      bite bugzilla update 10 --cf cf_flags '["flag1", "flag2"]'

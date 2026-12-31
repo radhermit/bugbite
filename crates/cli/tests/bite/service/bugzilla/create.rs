@@ -175,6 +175,20 @@ async fn custom_fields() {
     });
 
     server
+        .respond(200, TEST_DATA.join("create/creation.json"))
+        .await;
+
+    // unknown custom field using API name is passed through and service will return an error
+    default_cmd!()
+        .args(["--cf", "cf_unknown", "value"])
+        .server_with_auth(&server)
+        .assert()
+        .stdout(predicate::str::diff("123").trim())
+        .stderr("")
+        .success();
+
+    server.reset().await;
+    server
         .respond_custom(
             matchers::path("/rest/field/bug"),
             wiremock::ResponseTemplate::new(200).set_body_json(&fields),
@@ -195,23 +209,28 @@ async fn custom_fields() {
         )
         .await;
 
-    // unknown custom field
+    // unknown custom field using humanized name is verified and converted to API name
     default_cmd!()
-        .args(["--cf", "cf_unknown", "value"])
+        .args(["--cf", "Unknown Field", "value"])
         .server_with_auth(&server)
         .assert()
         .stdout("")
-        .stderr(predicate::str::diff("Error: unknown custom field: cf_unknown").trim())
+        .stderr(predicate::str::diff("Error: unknown custom field: Unknown Field").trim())
         .failure()
         .code(1);
 
-    // valid custom fields
+    // valid custom fields using both humanized names and IDs
     default_cmd!()
         .args(["--cf", "cf_str", "value"])
+        .args(["--cf", "Str", "value"])
         .args(["--cf", "cf_quoted", "\"123\""])
+        .args(["--cf", "Quoted", "\"123\""])
         .args(["--cf", "cf_int", "42"])
+        .args(["--cf", "Int", "42"])
         .args(["--cf", "cf_list", r#"["a", "b"]"#])
+        .args(["--cf", "List", r#"["a", "b"]"#])
         .args(["--cf", "cf_clear", "null"])
+        .args(["--cf", "Clear", "null"])
         .server_with_auth(&server)
         .assert()
         .stdout(predicate::str::diff("123").trim())

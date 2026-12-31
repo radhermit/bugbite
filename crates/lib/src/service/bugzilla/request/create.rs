@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::fmt;
 
 use indexmap::IndexMap;
@@ -74,14 +75,12 @@ impl Request {
 
     /// Encode parameters into the form required for the request.
     async fn encode(&self) -> crate::Result<RequestParameters<'_>> {
-        if !self.params.custom_fields.is_empty() {
-            let registered = self.service.cache().custom_fields().await?;
-            for name in self.params.custom_fields.keys() {
-                if !registered.contains(name.as_str()) {
-                    return Err(Error::InvalidValue(format!("unknown custom field: {name}")));
-                }
-            }
-        }
+        // resolve human-readable custom field display names to internal cf_* IDs
+        let custom_fields = self
+            .service
+            .cache()
+            .resolve_custom_fields(&self.params.custom_fields)
+            .await?;
 
         let params = RequestParameters {
             // required fields with defaults
@@ -121,7 +120,7 @@ impl Request {
             target_milestone: self.params.target.as_deref(),
             url: self.params.url.as_deref(),
             whiteboard: self.params.whiteboard.as_deref(),
-            custom_fields: &self.params.custom_fields,
+            custom_fields,
         };
 
         // verify required fields are non-empty
@@ -477,8 +476,8 @@ struct RequestParameters<'a> {
     url: Option<&'a str>,
     whiteboard: Option<&'a str>,
 
-    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
-    custom_fields: &'a IndexMap<String, serde_json::Value>,
+    #[serde(flatten, skip_serializing_if = "IndexMap::is_empty")]
+    custom_fields: IndexMap<Cow<'a, str>, &'a serde_json::Value>,
 }
 
 #[cfg(test)]
@@ -646,18 +645,22 @@ mod tests {
             )
             .await;
 
-        // invalid custom field
+        // invalid custom field display name
         let err = request()
-            .custom_fields([("cf_nonexistent", "value")])
+            .custom_fields([("Nonexistent Field", "value")])
             .send()
             .await
             .unwrap_err();
         assert_matches!(err, Error::InvalidValue(_));
-        assert_err_re!(err, "unknown custom field: cf_nonexistent");
+        assert_err_re!(err, "unknown custom field: Nonexistent Field");
 
-        // valid custom field (served from cache on second call)
+        // valid custom field by display name and by internal cf_* ID
         request()
-            .custom_fields([("cf_stabilisation_atoms", "dev-lang/rust")])
+            .custom_fields([
+                ("Package list", "dev-lang/rust"),
+                ("Package List", "dev-lang/rust"),
+                ("cf_stabilisation_atoms", "dev-lang/rust"),
+            ])
             .send()
             .await
             .unwrap();
