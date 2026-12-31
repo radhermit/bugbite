@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "bugbite"
 description = "python bindings for bugbite"
 readme = "README.md"
-authors = [{name = "Tim Harder", email = "radhermit@gmail.com"}]
+authors = [{ name = "Tim Harder", email = "radhermit@gmail.com" }]
 requires-python = ">=3.12"
 classifiers = [
   "Programming Language :: Rust",
@@ -28,10 +28,7 @@ Issues = "https://github.com/radhermit/bugbite/issues"
 Changelog = "https://github.com/radhermit/bugbite/blob/main/crates/python/CHANGELOG.md"
 
 [dependency-groups]
-docs = [
-  "zensical",
-  "mkdocstrings[python]~=1.0",
-]
+docs = ["zensical", "mkdocstrings[python]~=1.0"]
 
 [tool.maturin]
 module-name = "bugbite"
@@ -42,4 +39,4 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]  # ignore unused imports for API exports
+"__init__.py" = ["F401"] # ignore unused imports for API exports
