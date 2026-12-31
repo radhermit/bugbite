@@ -47,14 +47,14 @@ ordered-multimap = "0.7.3"
 redb = "5.0.1"
 regex = "1.13.2"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 serde_path_to_error = "0.1.20"
 serde_repr = "0.1.21"
 strum = { version = "0.28.0", features = ["derive"] }
 tar = "0.4.47"
 tempfile = "3.27.0"
-thiserror = "2.0.24"
-tokio = { version = "1.55.0", features = ["full"] }
+thiserror = "2.0.29"
+tokio = { version = "1.55.1", features = ["full"] }
 toml = "1.2.3"
 tracing = "0.1.45"
 url = { version = "2.5.9", features = ["serde"] }
@@ -80,7 +80,7 @@ default-features = false
 features = ["toml", "convert-case", "async"]
 
 [dependencies.reqwest]
-version = "0.13.5"
+version = "0.13.6"
 default-features = false
 features = ["cookies", "hickory-dns", "json", "query", "socks"]
 
