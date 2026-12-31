@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.19 - 2026-12-31
+
+### Added
+
+- bugzilla: Support extended values and humanized field names for subcommands
+  that have custom field updates such as `create` and `update`.
+- Support determining authentication fields from external commands.
+
+### Changed
+
+- bugzilla: Use humanized field names when rendering custom fields.
+
 ## 0.0.18 - 2026-12-13
 
 ### Added

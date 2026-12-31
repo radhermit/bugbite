@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.19 - 2026-12-31
+
+### Added
+
+- Support service metadata caching using redb.
+- Support DER certificates and PEM bundles.
+- Support loading certificates from a relative path in the config dir.
+- bugzilla: Support returning deleted attachment objects.
+- Support determining secret auth credentials via external command.
+
 ## 0.0.18 - 2026-12-13
 
 ### Added
