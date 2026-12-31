@@ -11,7 +11,9 @@
         "name": "person",
         "real_name": "A Person"
       },
-      "blocks": [1234],
+      "blocks": [
+        1234
+      ],
       "cc": [
         "person1",
         "person2"
@@ -41,7 +43,9 @@
         "real_name": "A Person"
       },
       "deadline": null,
-      "depends_on": [2345],
+      "depends_on": [
+        2345
+      ],
       "dupe_of": 3456,
       "flags": [
         {
@@ -63,13 +67,19 @@
           "type_id": 7
         }
       ],
-      "groups": ["group1", "group2"],
+      "groups": [
+        "group1",
+        "group2"
+      ],
       "id": 1,
       "is_cc_accessible": true,
       "is_confirmed": true,
       "is_creator_accessible": true,
       "is_open": true,
-      "keywords": ["kw1", "kw2"],
+      "keywords": [
+        "kw1",
+        "kw2"
+      ],
       "last_change_time": "2024-03-15T22:31:48Z",
       "op_sys": "Linux",
       "platform": "All",
@@ -92,8 +102,8 @@
       "url": "https://github.com/radhermit/bugbite",
       "version": "1.0",
       "whiteboard": "whiteboard",
-	  "cf_field_unset": "---",
-	  "cf_field_set": "value"
+      "cf_field_unset": "---",
+      "cf_field_set": "value"
     }
   ]
 }

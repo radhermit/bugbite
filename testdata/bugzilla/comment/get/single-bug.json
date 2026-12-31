@@ -82,7 +82,10 @@
           "creator": "user1@bugbite.test",
           "id": 7,
           "is_private": false,
-          "tags": ["spam","test"],
+          "tags": [
+            "spam",
+            "test"
+          ],
           "text": "tags",
           "time": "2024-03-13T14:46:57Z"
         }

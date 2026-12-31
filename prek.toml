@@ -19,13 +19,6 @@ types = ["rust"]
 pass_filenames = false
 
 [[repos.hooks]]
-id = "taplo"
-name = "taplo"
-entry = "taplo fmt"
-language = "system"
-types = ["toml"]
-
-[[repos.hooks]]
 id = "ruff-check"
 name = "ruff-check"
 entry = "ruff check --fix"
@@ -38,3 +31,17 @@ name = "ruff-format"
 entry = "ruff format"
 language = "system"
 types = ["python"]
+
+[[repos.hooks]]
+id = "jaq"
+name = "jaq"
+entry = "jaq -i ."
+language = "system"
+types = ["json"]
+
+[[repos.hooks]]
+id = "taplo"
+name = "taplo"
+entry = "taplo fmt"
+language = "system"
+types = ["toml"]

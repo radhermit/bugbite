@@ -7,7 +7,7 @@
         "content_type": "text/plain",
         "creation_time": "2024-03-13T14:04:31Z",
         "creator": "user1",
-		"data": "YnVnYml0ZQo=",
+        "data": "YnVnYml0ZQo=",
         "file_name": "test.patch",
         "flags": [],
         "id": 123,
@@ -30,7 +30,7 @@
         "is_patch": 0,
         "is_private": 1,
         "last_change_time": "2024-03-13T14:05:02Z",
-		"size": 0,
+        "size": 0,
         "summary": "test data"
       },
       {
@@ -38,7 +38,7 @@
         "content_type": "text/plain",
         "creation_time": "2024-03-13T14:11:47Z",
         "creator": "user2",
-		"data": "YnVnYml0ZQo=",
+        "data": "YnVnYml0ZQo=",
         "file_name": "build.log",
         "flags": [],
         "id": 345,
