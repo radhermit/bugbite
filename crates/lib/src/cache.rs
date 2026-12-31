@@ -1,7 +1,7 @@
 //! Persistent service metadata caching backed by [`redb`].
 //!
 //! Stores per-connection metadata (such as registered fields or name-to-ID mappings)
-//! in a shared `redb` database partitioned by [`ServiceKind`], with a typed in-memory
+//! in a shared database partitioned by [`ServiceKind`], with a typed in-memory
 //! layer for zero-deserialization repeat lookups and unnamed test connections.
 
 use std::any::Any;
@@ -17,7 +17,7 @@ use crate::Error;
 use crate::service::ServiceKind;
 use crate::utils::cache_dir;
 
-/// Persistent per-connection metadata cache backed by [`redb`] and an in-memory map.
+/// Persistent per-connection metadata cache.
 ///
 /// Partitions entries by [`ServiceKind`] and connection name, keeping unnamed
 /// connections and default test instances purely in memory.
@@ -36,7 +36,7 @@ impl ServiceCache {
         TableDefinition::new(self.kind.into())
     }
 
-    /// Create a cache for `kind` and an optional named connection.
+    /// Create a cache for a given service variant and optional named connection.
     ///
     /// Unnamed connections and test usage remains purely in-memory.
     pub fn new(kind: ServiceKind, connection: Option<&str>) -> crate::Result<Self> {
@@ -55,7 +55,7 @@ impl ServiceCache {
         })
     }
 
-    /// Create a cache using an explicit database file path (useful for tests).
+    /// Create a cache using a given database file path.
     pub fn with_path(kind: ServiceKind, connection: Option<&str>, path: Option<PathBuf>) -> Self {
         Self {
             kind,
@@ -65,7 +65,7 @@ impl ServiceCache {
         }
     }
 
-    /// Read a cached value by `key` from memory or the service's `redb` table.
+    /// Read a cached value by `key` from memory or the service's table.
     pub fn get<T>(&self, key: &str) -> crate::Result<Option<Arc<T>>>
     where
         T: DeserializeOwned + Send + Sync + 'static,
@@ -109,7 +109,7 @@ impl ServiceCache {
         Ok(Some(arc))
     }
 
-    /// Store a value under `key` in memory and the service's `redb` table.
+    /// Store a value under `key` in memory and the service's table.
     pub fn set<T>(&self, key: &str, value: T) -> crate::Result<Arc<T>>
     where
         T: Serialize + Send + Sync + 'static,
@@ -193,7 +193,7 @@ impl ServiceCache {
     }
 }
 
-/// Open an existing `redb` database at `path` in read-only mode.
+/// Open an existing database at `path` in read-only mode.
 ///
 /// # Errors
 ///
@@ -202,7 +202,7 @@ fn open_db_read(path: &Path) -> crate::Result<ReadOnlyDatabase> {
     ReadOnlyDatabase::open(path).map_err(|e| Error::IO(format!("failed opening cache db: {e}")))
 }
 
-/// Open or create the `redb` database at `path` for writing, creating parent directories if needed.
+/// Open or create the database at `path` for writing, creating parent directories if needed.
 ///
 /// # Errors
 ///
