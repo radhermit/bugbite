@@ -9,6 +9,7 @@ use serde_with::skip_serializing_none;
 use strum::{Display, EnumString, VariantNames};
 use url::Url;
 
+use crate::cache::ServiceCache;
 use crate::serde::{default_usize, is_usize};
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 use crate::{Error, config};
@@ -65,6 +66,11 @@ impl Config {
         })
     }
 
+    /// Return the service variant.
+    pub(super) fn kind(&self) -> ServiceKind {
+        ServiceKind::Redmine
+    }
+
     /// Return the base URL for the service, removing any project subpath if it exists.
     fn web_base_url(&self) -> &Url {
         self.web_base_url
@@ -86,7 +92,7 @@ impl Config {
 struct Service {
     config: Config,
     client: reqwest::Client,
-    _cache: ServiceCache,
+    cache: ServiceCache,
     auth: AuthCache,
 }
 
@@ -217,7 +223,12 @@ impl Redmine {
 
     /// Return the service variant.
     pub fn kind(&self) -> ServiceKind {
-        ServiceKind::Redmine
+        self.0.config.kind()
+    }
+
+    /// Return the service cache.
+    pub fn cache(&self) -> &ServiceCache {
+        &self.0.cache
     }
 
     /// Return the name of the connection if it exists.
@@ -255,9 +266,6 @@ pub enum IssueField {
     /// time when the issue was last updated
     Updated,
 }
-
-#[derive(Deserialize, Serialize, Debug, Default, Clone)]
-pub struct ServiceCache {}
 
 #[cfg(all(test, unix))]
 mod tests {

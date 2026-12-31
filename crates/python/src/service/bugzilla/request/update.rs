@@ -42,7 +42,7 @@ struct Params {
     url: Option<String>,
     version: Option<String>,
     whiteboard: Option<String>,
-    custom_fields: Option<IndexMap<String, CustomFieldValue>>,
+    custom_fields: IndexMap<String, CustomFieldValue>,
 }
 
 impl<'py> TryFrom<Kwargs<'py>> for Params {
@@ -76,7 +76,7 @@ impl<'py> TryFrom<Kwargs<'py>> for Params {
             url: kw.take("url")?,
             version: kw.take("version")?,
             whiteboard: kw.take("whiteboard")?,
-            custom_fields: kw.take_prefixed("cf_")?,
+            custom_fields: kw.take_prefixed("cf_")?.unwrap_or_default(),
         };
 
         kw.ensure_empty()?;
@@ -116,7 +116,9 @@ impl Merge<Params> for native::Parameters {
             whiteboard: other.whiteboard,
             custom_fields: other
                 .custom_fields
-                .map(|m| m.into_iter().map(|(k, v)| (k, v.into())).collect()),
+                .into_iter()
+                .map(|(k, v)| (k, v.into()))
+                .collect(),
 
             // TODO: currently unhandled fields
             comment_from: None,

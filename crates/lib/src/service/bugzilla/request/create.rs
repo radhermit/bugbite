@@ -38,7 +38,7 @@ impl RequestSend for Request {
 
     async fn send(&self) -> crate::Result<Self::Output> {
         let url = self.service.config().base.join("rest/bug")?;
-        let params = self.encode()?;
+        let params = self.encode().await?;
         let request = self
             .service
             .client()
@@ -73,7 +73,16 @@ impl Request {
     }
 
     /// Encode parameters into the form required for the request.
-    fn encode(&self) -> crate::Result<RequestParameters<'_>> {
+    async fn encode(&self) -> crate::Result<RequestParameters<'_>> {
+        if !self.params.custom_fields.is_empty() {
+            let registered = self.service.cached_custom_fields().await?;
+            for name in self.params.custom_fields.keys() {
+                if !registered.contains(name.as_str()) {
+                    return Err(Error::InvalidValue(format!("unknown custom field: {name}")));
+                }
+            }
+        }
+
         let params = RequestParameters {
             // required fields with defaults
             op_sys: self.params.os.as_deref().unwrap_or("All"),
@@ -112,7 +121,7 @@ impl Request {
             target_milestone: self.params.target.as_deref(),
             url: self.params.url.as_deref(),
             whiteboard: self.params.whiteboard.as_deref(),
-            custom_fields: self.params.custom_fields.as_ref(),
+            custom_fields: &self.params.custom_fields,
         };
 
         // verify required fields are non-empty
@@ -348,12 +357,10 @@ impl Request {
         K: fmt::Display,
         V: Into<serde_json::Value>,
     {
-        self.params.custom_fields = Some(
-            value
-                .into_iter()
-                .map(|(k, v)| (k.to_string(), v.into()))
-                .collect(),
-        );
+        self.params.custom_fields = value
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v.into()))
+            .collect();
         self
     }
 }
@@ -387,8 +394,8 @@ pub struct Parameters {
     pub version: Option<String>,
     pub whiteboard: Option<String>,
 
-    #[serde(flatten)]
-    pub custom_fields: Option<IndexMap<String, serde_json::Value>>,
+    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom_fields: IndexMap<String, serde_json::Value>,
 }
 
 impl Merge for Parameters {
@@ -470,8 +477,8 @@ struct RequestParameters<'a> {
     url: Option<&'a str>,
     whiteboard: Option<&'a str>,
 
-    #[serde(flatten)]
-    custom_fields: Option<&'a IndexMap<String, serde_json::Value>>,
+    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
+    custom_fields: &'a IndexMap<String, serde_json::Value>,
 }
 
 #[cfg(test)]
@@ -623,8 +630,34 @@ mod tests {
         request().whiteboard("note").send().await.unwrap();
 
         // custom fields
+        server.reset().await;
+        server
+            .respond_match(
+                wiremock::matchers::path("/rest/field/bug"),
+                200,
+                path.join("fields/gentoo.json"),
+            )
+            .await;
+        server
+            .respond_match(
+                wiremock::matchers::path("/rest/bug"),
+                200,
+                path.join("create/creation.json"),
+            )
+            .await;
+
+        // invalid custom field
+        let err = request()
+            .custom_fields([("cf_nonexistent", "value")])
+            .send()
+            .await
+            .unwrap_err();
+        assert_matches!(err, Error::InvalidValue(_));
+        assert_err_re!(err, "unknown custom field: cf_nonexistent");
+
+        // valid custom field (served from cache on second call)
         request()
-            .custom_fields([("name", "value")])
+            .custom_fields([("cf_stabilisation_atoms", "dev-lang/rust")])
             .send()
             .await
             .unwrap();

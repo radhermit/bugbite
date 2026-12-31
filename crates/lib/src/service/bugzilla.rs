@@ -11,8 +11,9 @@ use serde_with::{DeserializeFromStr, SerializeDisplay, skip_serializing_none};
 use strum::{Display, EnumIter, EnumString, IntoEnumIterator, VariantNames};
 use url::Url;
 
+use crate::cache::ServiceCache;
 use crate::serde::{default_usize, is_usize};
-use crate::traits::{Api, JsonResponse, Merge, ParseResponse, WebService};
+use crate::traits::{Api, JsonResponse, Merge, ParseResponse, RequestSend, WebService};
 use crate::{Error, config};
 
 pub use super::Authentication;
@@ -74,13 +75,18 @@ impl Config {
             max_search_results: DEFAULT_MAX_SEARCH_RESULTS,
         })
     }
+
+    /// Return the service variant.
+    pub(super) fn kind(&self) -> ServiceKind {
+        ServiceKind::Bugzilla
+    }
 }
 
 #[derive(Debug)]
 struct Service {
     config: Config,
     client: reqwest::Client,
-    _cache: ServiceCache,
+    cache: ServiceCache,
     auth: AuthCache,
 }
 
@@ -218,7 +224,27 @@ impl Bugzilla {
 
     /// Return the service variant.
     pub fn kind(&self) -> ServiceKind {
-        ServiceKind::Bugzilla
+        self.0.config.kind()
+    }
+
+    /// Return the service cache.
+    pub fn cache(&self) -> &ServiceCache {
+        &self.0.cache
+    }
+
+    /// Return all registered bug fields (cached).
+    pub async fn cached_fields(&self) -> crate::Result<IndexSet<BugzillaField>> {
+        self.cache()
+            .get_or_fetch("fields", || async {
+                Ok(self.fields().send().await?.into_iter().collect())
+            })
+            .await
+    }
+
+    /// Return registered custom bug fields (cached).
+    pub async fn cached_custom_fields(&self) -> crate::Result<IndexSet<BugzillaField>> {
+        let fields = self.cached_fields().await?;
+        Ok(fields.into_iter().filter(|f| f.is_custom).collect())
     }
 
     /// Return the name of the connection if it exists.
@@ -473,12 +499,6 @@ impl Api for FilterField {
             Self::Group(value) => value.api(),
         }
     }
-}
-
-#[derive(Deserialize, Serialize, Debug, Default, PartialEq)]
-pub struct ServiceCache {
-    fields: IndexSet<BugzillaField>,
-    custom_fields: IndexSet<BugzillaField>,
 }
 
 #[cfg(all(test, unix))]

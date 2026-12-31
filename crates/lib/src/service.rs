@@ -7,7 +7,7 @@ use std::{fmt, fs};
 use enum_as_inner::EnumAsInner;
 use serde::{Deserialize, Serialize};
 use serde_with::{DeserializeFromStr, SerializeDisplay, skip_serializing_none};
-use strum::{AsRefStr, Display, EnumIter, EnumString, VariantNames};
+use strum::{AsRefStr, Display, EnumIter, EnumString, IntoStaticStr, VariantNames};
 use url::Url;
 use winnow::combinator::repeat;
 use winnow::prelude::*;
@@ -29,6 +29,7 @@ static USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_V
     Display,
     EnumIter,
     EnumString,
+    IntoStaticStr,
     VariantNames,
     DeserializeFromStr,
     SerializeDisplay,
@@ -580,10 +581,15 @@ macro_rules! service_builder {
                     .transpose()?;
                 let client = self.config.client.build()?;
 
+                let cache = $crate::cache::ServiceCache::new(
+                    self.config.kind(),
+                    self.config.name.as_deref(),
+                )?;
+
                 Ok($service(Arc::new(Service {
                     config: self.config,
                     client,
-                    _cache: Default::default(),
+                    cache,
                     auth: Default::default(),
                 })))
             }

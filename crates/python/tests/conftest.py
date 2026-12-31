@@ -204,3 +204,5 @@ def clean_env(monkeypatch):
 
     # don't load user configs for tests
     monkeypatch.setenv("BUGBITE_CONFIG_DIR", "")
+    # disable persistent service cache
+    monkeypatch.setenv("BUGBITE_CACHE_DIR", "")

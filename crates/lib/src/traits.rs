@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use async_stream::try_stream;
 use futures_util::{Stream, StreamExt, TryStreamExt, stream};
+use indexmap::IndexMap;
 use reqwest::RequestBuilder;
 use serde::de::DeserializeOwned;
 use tracing::{Level, debug, enabled, trace};
@@ -64,6 +65,17 @@ impl Merge<PathBuf, PathBuf> for PathBuf {
 impl<T> Merge<Option<T>, Option<T>> for Option<T> {
     fn merge(&mut self, other: Option<T>) -> Option<T> {
         other.or_else(|| self.take())
+    }
+}
+
+impl<K, V> Merge<Self, Self> for IndexMap<K, V>
+where
+    K: Eq + std::hash::Hash,
+{
+    fn merge(&mut self, other: Self) -> Self {
+        let mut map = std::mem::take(self);
+        map.extend(other);
+        map
     }
 }
 

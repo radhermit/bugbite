@@ -1,3 +1,4 @@
+use std::borrow::Borrow;
 use std::cmp::Ordering;
 use std::fmt;
 use std::hash::{Hash, Hasher};
@@ -505,11 +506,11 @@ pub enum BugzillaFieldKind {
 #[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct BugzillaFieldName {
     /// Unique ID used internally by bugzilla.
-    #[serde(alias = "name")]
+    #[serde(rename = "name")]
     pub(crate) id: String,
 
     /// Name shown in the user interface.
-    #[serde(alias = "display_name")]
+    #[serde(rename = "display_name")]
     display: String,
 }
 
@@ -549,14 +550,27 @@ impl fmt::Display for BugzillaFieldName {
 #[serde_as]
 #[derive(Deserialize, Serialize, Debug)]
 pub struct BugzillaField {
+    /// Unique numeric field identifier.
     id: u64,
+
+    /// Data type of the field.
     #[serde_as(deserialize_as = "DefaultOnError")]
     #[serde(default, alias = "type")]
     pub kind: BugzillaFieldKind,
-    is_custom: bool,
+
+    /// Whether the field is a site-defined custom field (`cf_*`).
+    #[serde(default)]
+    pub is_custom: bool,
+
+    /// Internal and display names for the field.
     #[serde(flatten)]
     pub name: BugzillaFieldName,
+
+    /// Whether the field is required when creating or updating a bug.
+    #[serde(default)]
     is_mandatory: bool,
+
+    /// Allowed values for select or multi-select fields.
     #[serde(default)]
     values: Vec<BugzillaFieldValue>,
 }
@@ -572,6 +586,12 @@ impl Eq for BugzillaField {}
 impl Hash for BugzillaField {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.name.hash(state);
+    }
+}
+
+impl Borrow<str> for BugzillaField {
+    fn borrow(&self) -> &str {
+        &self.name.id
     }
 }
 

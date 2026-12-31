@@ -7,6 +7,8 @@ from textwrap import dedent
 import pytest
 from bugbite import BugbiteError
 
+from .constants import CUSTOM_FIELDS_RESPONSE
+
 
 async def test_no_ids(client):
     """Verify update() raises TypeError when called without arguments."""
@@ -209,6 +211,7 @@ async def test_update_multiple(server, client, testdata):
 
 async def test_custom_fields(server, client, testdata):
     """Verify cf_* custom field updates accept strings, ints, lists, and None."""
+    server.respond_one(200, CUSTOM_FIELDS_RESPONSE)
     server.respond_one(200, testdata / "bugzilla/update/no-changes.json")
     await client.update(
         1,

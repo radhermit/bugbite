@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
 use url::Url;
 
+use crate::cache::ServiceCache;
 use crate::traits::{JsonResponse, Merge, ParseResponse, WebService};
 use crate::{Error, config};
 
@@ -47,13 +48,18 @@ impl Config {
             client: Default::default(),
         })
     }
+
+    /// Return the service variant.
+    pub(super) fn kind(&self) -> ServiceKind {
+        ServiceKind::Github
+    }
 }
 
 #[derive(Debug)]
 struct Service {
     config: Config,
     client: reqwest::Client,
-    _cache: ServiceCache,
+    cache: ServiceCache,
     #[allow(unused)]
     auth: AuthCache,
 }
@@ -166,7 +172,12 @@ impl Github {
 
     /// Return the service variant.
     pub fn kind(&self) -> ServiceKind {
-        ServiceKind::Github
+        self.0.config.kind()
+    }
+
+    /// Return the service cache.
+    pub fn cache(&self) -> &ServiceCache {
+        &self.0.cache
     }
 
     /// Return the name of the connection if it exists.
@@ -174,6 +185,3 @@ impl Github {
         self.0.config.name.as_deref()
     }
 }
-
-#[derive(Deserialize, Serialize, Debug, Default, Clone)]
-pub struct ServiceCache {}

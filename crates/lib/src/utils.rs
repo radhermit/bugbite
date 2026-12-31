@@ -5,6 +5,29 @@ use std::{env, str};
 
 use crate::Error;
 
+/// Return the cache directory, or `None` when disabled.
+///
+/// Uses `BUGBITE_CACHE_DIR` if set; an empty value disables cache usage. Otherwise appends
+/// `bugbite` to the platform cache directory.
+pub fn cache_dir() -> crate::Result<Option<PathBuf>> {
+    cache_dir_from(env::var_os("BUGBITE_CACHE_DIR"))
+}
+
+/// Resolve the cache directory from an explicit override value instead of reading the environment.
+fn cache_dir_from(override_val: Option<OsString>) -> crate::Result<Option<PathBuf>> {
+    let path = match override_val {
+        Some(val) if val.is_empty() => return Ok(None),
+        Some(val) => val.into(),
+        None => dirs::cache_dir()
+            .ok_or_else(|| Error::InvalidValue("failed getting cache directory".to_string()))?
+            .join("bugbite"),
+    };
+
+    absolute(path)
+        .map(Some)
+        .map_err(|e| Error::InvalidValue(format!("invalid cache directory: {e}")))
+}
+
 /// Return the user config directory, or `None` when disabled.
 ///
 /// Uses `BUGBITE_CONFIG_DIR` if set; an empty value disables user config loading. Otherwise appends

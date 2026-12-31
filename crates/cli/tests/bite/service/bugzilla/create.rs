@@ -164,6 +164,23 @@ async fn template() {
 async fn custom_fields() {
     let server = TestServer::new().await;
 
+    let fields = serde_json::json!({
+        "fields": [
+            { "id": 1, "name": "cf_str", "display_name": "Str", "is_custom": true },
+            { "id": 2, "name": "cf_quoted", "display_name": "Quoted", "is_custom": true },
+            { "id": 3, "name": "cf_int", "display_name": "Int", "is_custom": true },
+            { "id": 4, "name": "cf_list", "display_name": "List", "is_custom": true },
+            { "id": 5, "name": "cf_clear", "display_name": "Clear", "is_custom": true },
+        ]
+    });
+
+    server
+        .respond_custom(
+            matchers::path("/rest/field/bug"),
+            wiremock::ResponseTemplate::new(200).set_body_json(&fields),
+        )
+        .await;
+
     server
         .respond_match(
             matchers::body_partial_json(serde_json::json!({
@@ -178,6 +195,17 @@ async fn custom_fields() {
         )
         .await;
 
+    // unknown custom field
+    default_cmd!()
+        .args(["--cf", "cf_unknown", "value"])
+        .server_with_auth(&server)
+        .assert()
+        .stdout("")
+        .stderr(predicate::str::diff("Error: unknown custom field: cf_unknown").trim())
+        .failure()
+        .code(1);
+
+    // valid custom fields
     default_cmd!()
         .args(["--cf", "cf_str", "value"])
         .args(["--cf", "cf_quoted", "\"123\""])

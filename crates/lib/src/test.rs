@@ -174,6 +174,9 @@ where
     // load the bundled test config
     cmd.env("BUGBITE_CONFIG_DIR", &*TEST_CONFIG_DIR);
 
+    // disable persistent service cache
+    cmd.env("BUGBITE_CACHE_DIR", "");
+
     // avoid spawning a real browser or editor by default
     cmd.envs([("EDITOR", "true"), ("BROWSER", "true")]);
 

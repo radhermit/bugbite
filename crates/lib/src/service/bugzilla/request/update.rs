@@ -225,58 +225,46 @@ impl Request {
             return Err(Error::EmptyParams);
         }
 
-        let mut params = RequestParameters {
-            ids: &self.ids,
-            alias: self.params.alias.as_ref().map(|x| x.iter().collect()),
-            blocks: self.params.blocks.as_ref().map(|x| x.iter().collect()),
-            component: self.params.component.as_deref(),
-            depends_on: self.params.depends.as_ref().map(|x| x.iter().collect()),
-            dupe_of: self.params.duplicate_of,
-            flags: self.params.flags.as_deref(),
-            groups: self.params.groups.as_ref().map(|x| x.iter().collect()),
-            keywords: self.params.keywords.as_ref().map(|x| x.iter().collect()),
-            op_sys: self.params.os.as_deref(),
-            platform: self.params.platform.as_deref(),
-            priority: self.params.priority.as_deref(),
-            product: self.params.product.as_deref(),
-            resolution: self.params.resolution.as_deref(),
-            severity: self.params.severity.as_deref(),
-            status: self.params.status.as_deref(),
-            summary: self.params.summary.as_deref(),
-            target_milestone: self.params.target.as_deref(),
-            url: self.params.url.as_deref(),
-            version: self.params.version.as_deref(),
-            whiteboard: self.params.whiteboard.as_deref(),
-            custom_fields: self.params.custom_fields.as_ref(),
-            ..Default::default()
-        };
-
-        if let Some(value) = self.params.assignee.as_deref() {
-            if value.is_empty() {
-                params.reset_assigned_to = Some(true);
-            } else {
-                let user = self.service.replace_user_alias(value);
-                params.assigned_to = Some(user);
+        // validate custom fields against cached service metadata
+        if !self.params.custom_fields.is_empty() {
+            let registered = self.service.cached_custom_fields().await?;
+            for name in self.params.custom_fields.keys() {
+                if !registered.contains(name.as_str()) {
+                    return Err(Error::InvalidValue(format!("unknown custom field: {name}")));
+                }
             }
         }
 
-        if let Some(values) = &self.params.cc {
-            let iter = values.iter().map(|c| match c {
-                SetChange::Add(value) => SetChange::Add(self.service.replace_user_alias(value)),
-                SetChange::Remove(value) => {
-                    SetChange::Remove(self.service.replace_user_alias(value))
-                }
-                SetChange::Set(value) => SetChange::Set(self.service.replace_user_alias(value)),
-            });
+        let (assigned_to, reset_assigned_to) = match self.params.assignee.as_deref() {
+            Some("") => (None, Some(true)),
+            Some(user) => (Some(self.service.replace_user_alias(user)), None),
+            None => (None, None),
+        };
 
-            params.cc = Some(iter.collect());
-        }
+        let (qa_contact, reset_qa_contact) = match self.params.qa.as_deref() {
+            Some("") => (None, Some(true)),
+            Some(user) => (Some(self.service.replace_user_alias(user)), None),
+            None => (None, None),
+        };
 
-        if let Some(value) = self.params.comment.as_deref() {
-            params.comment = Some(Comment {
+        let cc = self.params.cc.as_ref().map(|values| {
+            values
+                .iter()
+                .map(|c| match c {
+                    SetChange::Add(value) => SetChange::Add(self.service.replace_user_alias(value)),
+                    SetChange::Remove(value) => {
+                        SetChange::Remove(self.service.replace_user_alias(value))
+                    }
+                    SetChange::Set(value) => SetChange::Set(self.service.replace_user_alias(value)),
+                })
+                .collect()
+        });
+
+        let comment = if let Some(value) = self.params.comment.as_deref() {
+            Some(Comment {
                 body: Cow::Borrowed(value),
                 is_private: self.params.comment_is_private.unwrap_or_default(),
-            });
+            })
         } else if let Some(path) = &self.params.comment_from {
             let data = fs::read_to_string(path).map_err(|e| {
                 Error::InvalidValue(format!(
@@ -290,60 +278,85 @@ impl Request {
                     path.display()
                 )));
             }
-            params.comment = Some(Comment {
+            Some(Comment {
                 body: Cow::Owned(data),
                 is_private: self.params.comment_is_private.unwrap_or_default(),
-            });
-        }
+            })
+        } else {
+            None
+        };
 
-        if let Some(value) = &self.params.comment_privacy {
-            if params.ids.len() > 1 {
+        let comment_is_private = if let Some(value) = &self.params.comment_privacy {
+            if self.ids.len() > 1 {
                 return Err(Error::InvalidValue(
                     "can't toggle comment privacy for multiple bugs".to_string(),
                 ));
             }
 
-            // pull comments for a given bug ID
             let comments = self
                 .service
                 .comment()
-                .get_item([&params.ids[0]])
+                .get_item([&self.ids[0]])
                 .send()
                 .await?
                 .into_iter()
                 .next()
                 .expect("invalid comments response");
 
-            for c in comments {
-                if value.range_or_set.contains(&c.count) {
-                    params
-                        .comment_is_private
-                        .get_or_insert_default()
-                        .insert(c.id, value.is_private.unwrap_or(!c.is_private));
-                }
-            }
-        }
+            let map: IndexMap<u64, bool> = comments
+                .into_iter()
+                .filter(|c| value.range_or_set.contains(&c.count))
+                .map(|c| (c.id, value.is_private.unwrap_or(!c.is_private)))
+                .collect();
 
-        if let Some(value) = self.params.qa.as_deref() {
-            if value.is_empty() {
-                params.reset_qa_contact = Some(true);
-            } else {
-                let user = self.service.replace_user_alias(value);
-                params.qa_contact = Some(user);
-            }
-        }
+            (!map.is_empty()).then_some(map)
+        } else {
+            None
+        };
 
-        if let Some(values) = &self.params.see_also {
-            let iter = values.iter().map(|x| match x {
-                SetChange::Add(value) => SetChange::Add(self.parse_id_to_url(value)),
-                SetChange::Remove(value) => SetChange::Remove(self.parse_id_to_url(value)),
-                SetChange::Set(value) => SetChange::Set(self.parse_id_to_url(value)),
-            });
+        let see_also = self.params.see_also.as_ref().map(|values| {
+            values
+                .iter()
+                .map(|x| match x {
+                    SetChange::Add(value) => SetChange::Add(self.parse_id_to_url(value)),
+                    SetChange::Remove(value) => SetChange::Remove(self.parse_id_to_url(value)),
+                    SetChange::Set(value) => SetChange::Set(self.parse_id_to_url(value)),
+                })
+                .collect()
+        });
 
-            params.see_also = Some(iter.collect());
-        }
-
-        Ok(params)
+        Ok(RequestParameters {
+            ids: &self.ids,
+            alias: self.params.alias.as_ref().map(|x| x.iter().collect()),
+            assigned_to,
+            blocks: self.params.blocks.as_ref().map(|x| x.iter().collect()),
+            cc,
+            comment,
+            comment_is_private,
+            component: self.params.component.as_deref(),
+            depends_on: self.params.depends.as_ref().map(|x| x.iter().collect()),
+            dupe_of: self.params.duplicate_of,
+            flags: self.params.flags.as_deref(),
+            groups: self.params.groups.as_ref().map(|x| x.iter().collect()),
+            keywords: self.params.keywords.as_ref().map(|x| x.iter().collect()),
+            op_sys: self.params.os.as_deref(),
+            platform: self.params.platform.as_deref(),
+            priority: self.params.priority.as_deref(),
+            product: self.params.product.as_deref(),
+            qa_contact,
+            reset_assigned_to,
+            reset_qa_contact,
+            resolution: self.params.resolution.as_deref(),
+            see_also,
+            severity: self.params.severity.as_deref(),
+            status: self.params.status.as_deref(),
+            summary: self.params.summary.as_deref(),
+            target_milestone: self.params.target.as_deref(),
+            url: self.params.url.as_deref(),
+            version: self.params.version.as_deref(),
+            whiteboard: self.params.whiteboard.as_deref(),
+            custom_fields: &self.params.custom_fields,
+        })
     }
 }
 
@@ -449,8 +462,8 @@ pub struct Parameters {
     pub version: Option<String>,
     pub whiteboard: Option<String>,
 
-    #[serde(flatten)]
-    pub custom_fields: Option<IndexMap<String, serde_json::Value>>,
+    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom_fields: IndexMap<String, serde_json::Value>,
 }
 
 impl Merge for Parameters {
@@ -539,7 +552,7 @@ struct Comment<'a> {
 
 /// Internal bug update request parameters.
 #[skip_serializing_none]
-#[derive(Serialize, Default)]
+#[derive(Serialize)]
 struct RequestParameters<'a> {
     ids: &'a [String],
     alias: Option<SetChanges<&'a String>>,
@@ -571,8 +584,8 @@ struct RequestParameters<'a> {
     version: Option<&'a str>,
     whiteboard: Option<&'a str>,
 
-    #[serde(flatten)]
-    custom_fields: Option<&'a IndexMap<String, serde_json::Value>>,
+    #[serde(flatten, default, skip_serializing_if = "IndexMap::is_empty")]
+    custom_fields: &'a IndexMap<String, serde_json::Value>,
 }
 
 #[cfg(test)]
