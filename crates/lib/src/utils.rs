@@ -52,13 +52,6 @@ fn config_dir_from(override_val: Option<OsString>) -> crate::Result<Option<PathB
         .map_err(|e| Error::InvalidValue(format!("invalid config directory: {e}")))
 }
 
-/// Get the current working directory as an absolute [`PathBuf`].
-pub fn current_dir() -> crate::Result<PathBuf> {
-    PathBuf::from(".")
-        .canonicalize()
-        .map_err(|e| Error::InvalidValue(format!("invalid current working directory: {e}")))
-}
-
 /// Try to get the MIME type of a file path using the `file` utility.
 ///
 /// Note that `file` can misidentify plain text file types as various text/* subtypes depending
