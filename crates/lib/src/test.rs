@@ -229,7 +229,9 @@ fn open_pty() -> (std::os::fd::OwnedFd, std::os::fd::OwnedFd) {
     use std::os::fd::AsRawFd;
 
     use rustix::pty::{OpenptFlags, grantpt, ioctl_tiocgptpeer, openpt};
-    use rustix::termios::{Winsize, tcsetwinsize};
+    use rustix::termios::{
+        OptionalActions, OutputModes, Winsize, tcgetattr, tcsetattr, tcsetwinsize,
+    };
 
     let flags = OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC;
     let controller = openpt(flags).expect("failed to open PTY controller");
@@ -241,6 +243,11 @@ fn open_pty() -> (std::os::fd::OwnedFd, std::os::fd::OwnedFd) {
     );
 
     let user = ioctl_tiocgptpeer(&controller, flags).expect("failed to open PTY user");
+
+    // Disable ONLCR so `\n` is preserved as-is instead of being translated to `\r\n`.
+    let mut termios = tcgetattr(&user).expect("failed to get PTY termios");
+    termios.output_modes.remove(OutputModes::ONLCR);
+    tcsetattr(&user, OptionalActions::Now, &termios).expect("failed to set PTY termios");
 
     let winsize = Winsize {
         ws_row: 24,
@@ -272,43 +279,56 @@ impl TestCommandExt for assert_cmd::Command {
         use std::io::Read;
         use std::process::{Command, Output, Stdio};
 
-        let (stdout_ctrl, stdout_user) = open_pty();
-        let (stderr_ctrl, stderr_user) = open_pty();
-        let stdin_user = stdout_user.try_clone().expect("failed to clone stdin fd");
+        // Spawn the command with its stdio attached to the PTY user endpoints.
+        // Scoped so the parent drops its user FD handles immediately after spawn,
+        // allowing the controller readers to detect EOF once the child exits.
+        let (mut child, stdout_ctrl, stderr_ctrl) = {
+            let (stdout_ctrl, stdout_user) = open_pty();
+            let (stderr_ctrl, stderr_user) = open_pty();
+            let stdin_user = stdout_user.try_clone().expect("failed to clone stdin fd");
 
-        let mut child = {
             let mut cmd = Command::new(self.get_program());
             cmd.args(self.get_args());
             if let Some(dir) = self.get_current_dir() {
                 cmd.current_dir(dir);
             }
-            cmd.env_clear();
+
+            // replay all env sets and removals recorded on assert_cmd::Command
             for (key, val) in self.get_envs() {
-                if let Some(val) = val {
-                    cmd.env(key, val);
+                match val {
+                    Some(val) => {
+                        cmd.env(key, val);
+                    }
+                    None => {
+                        cmd.env_remove(key);
+                    }
                 }
             }
+
             cmd.stdin(Stdio::from(stdin_user));
             cmd.stdout(Stdio::from(stdout_user));
             cmd.stderr(Stdio::from(stderr_user));
-            cmd.spawn().expect("failed to spawn command in PTY")
+
+            let child = cmd.spawn().expect("failed to spawn command in PTY");
+            (child, stdout_ctrl, stderr_ctrl)
         };
 
+        // Drain each PTY controller concurrently on a background thread so neither buffer
+        // fills and blocks the child before `wait()`.
         let read_pty = |mut file: File| {
             std::thread::spawn(move || {
-                let mut buf = String::new();
-                match file.read_to_string(&mut buf) {
+                let mut buf = Vec::new();
+                match file.read_to_end(&mut buf) {
                     Ok(_) => {}
                     Err(e) if e.raw_os_error() == Some(5) => {} // Linux EIO on PTY close
                     Err(e) => panic!("failed to read PTY output: {e}"),
                 }
-                buf.replace("\r\n", "\n").into_bytes()
+                buf
             })
         };
 
         let stdout_handle = read_pty(File::from(stdout_ctrl));
         let stderr_handle = read_pty(File::from(stderr_ctrl));
-
         let status = child.wait().expect("failed to wait on PTY child");
         let stdout = stdout_handle.join().unwrap();
         let stderr = stderr_handle.join().unwrap();
