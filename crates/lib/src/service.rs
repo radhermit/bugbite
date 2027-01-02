@@ -502,26 +502,10 @@ macro_rules! service_builder {
                 self
             }
 
-            /// Conditionally set the user for the service.
-            pub fn maybe_user<S: AsRef<str>>(self, value: Option<S>) -> Self {
-                match value {
-                    Some(value) => self.user(value.as_ref()),
-                    None => self,
-                }
-            }
-
             /// Set the user's password for the service.
             pub fn password(mut self, value: &str) -> Self {
                 self.config.auth.password = Some(value.to_string());
                 self
-            }
-
-            /// Conditionally set the user's password for the service.
-            pub fn maybe_password<S: AsRef<str>>(self, value: Option<S>) -> Self {
-                match value {
-                    Some(value) => self.password(value.as_ref()),
-                    None => self,
-                }
             }
 
             /// Set the API key for the service.
@@ -530,40 +514,16 @@ macro_rules! service_builder {
                 self
             }
 
-            /// Conditionally set the API key for the service.
-            pub fn maybe_key<S: AsRef<str>>(self, value: Option<S>) -> Self {
-                match value {
-                    Some(value) => self.key(value.as_ref()),
-                    None => self,
-                }
-            }
-
             /// Set the shell command used to generate the API key for the service.
             pub fn key_command(mut self, value: &str) -> Self {
                 self.config.auth.key_command = Some(value.to_string());
                 self
             }
 
-            /// Conditionally set the shell command used to generate the API key for the service.
-            pub fn maybe_key_command<S: AsRef<str>>(self, value: Option<S>) -> Self {
-                match value {
-                    Some(value) => self.key_command(value.as_ref()),
-                    None => self,
-                }
-            }
-
             /// Set the shell command used to generate the user's password for the service.
             pub fn password_command(mut self, value: &str) -> Self {
                 self.config.auth.password_command = Some(value.to_string());
                 self
-            }
-
-            /// Conditionally set the shell command used to generate the user's password for the service.
-            pub fn maybe_password_command<S: AsRef<str>>(self, value: Option<S>) -> Self {
-                match value {
-                    Some(value) => self.password_command(value.as_ref()),
-                    None => self,
-                }
             }
 
             /// Populate unset authentication fields from environment variables.
