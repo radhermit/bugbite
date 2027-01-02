@@ -1,7 +1,7 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::service::bugzilla::Bugzilla;
+use bugbite::tty::TerminalWrite;
 
 mod get;
 mod tag;
@@ -15,7 +15,7 @@ pub(crate) struct Command {
 impl Command {
     pub(super) async fn run<W>(self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         self.command.run(service, f).await
     }
@@ -35,7 +35,7 @@ enum Subcommand {
 impl Subcommand {
     async fn run<W>(self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         match self {
             Self::Get(cmd) => cmd.run(service, f).await,

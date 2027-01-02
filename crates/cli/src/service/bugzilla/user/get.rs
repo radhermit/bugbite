@@ -1,9 +1,9 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::MaybeStdinVec;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::traits::RequestSend;
+use bugbite::tty::TerminalWrite;
 use clap::Args;
 
 #[derive(Args, Debug)]
@@ -39,7 +39,7 @@ pub(super) struct Command {
 impl Command {
     pub(super) async fn run<W>(&self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let ids = self.ids.iter().flatten();
         let mut request = service.user().get(ids).disabled(self.options.disabled);

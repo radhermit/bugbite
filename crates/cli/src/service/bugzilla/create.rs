@@ -1,12 +1,10 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::MaybeStdinVec;
-use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::create::*;
 use bugbite::traits::{Merge, RequestSend};
-use bugbite::utils::is_terminal;
+use bugbite::tty::TerminalWrite;
 use clap::Args;
 use itertools::Itertools;
 
@@ -198,7 +196,7 @@ pub(super) struct Command {
 impl Command {
     pub(super) async fn run<W>(self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let mut request = service.create();
 
@@ -225,8 +223,8 @@ impl Command {
 
         if !self.template.dry_run {
             let id = request.send().await?;
-            if is_terminal!(f) {
-                verbose!(f, "Created bug {id}")?;
+            if f.is_tty() {
+                writeln!(f, "Created bug {id}")?;
             } else {
                 writeln!(f, "{id}")?;
             }

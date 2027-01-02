@@ -218,6 +218,39 @@ pub trait TestCommandExt {
 
     /// Points `BUGBITE_CONNECTION` at `server` and sets default test credentials.
     fn server_with_auth(&mut self, server: &TestServer) -> &mut Self;
+
+    /// Runs the command attached to a 90x24 pseudo-terminal.
+    #[cfg(target_os = "linux")]
+    fn assert_with_tty(&mut self) -> assert_cmd::assert::Assert;
+}
+
+#[cfg(target_os = "linux")]
+fn open_pty() -> (std::os::fd::OwnedFd, std::os::fd::OwnedFd) {
+    use std::os::fd::AsRawFd;
+
+    use rustix::pty::{OpenptFlags, grantpt, ioctl_tiocgptpeer, openpt};
+    use rustix::termios::{Winsize, tcsetwinsize};
+
+    let flags = OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC;
+    let controller = openpt(flags).expect("failed to open PTY controller");
+    grantpt(&controller).expect("failed to grant PTY");
+    assert_eq!(
+        unsafe { libc::unlockpt(controller.as_raw_fd()) },
+        0,
+        "failed to unlock PTY"
+    );
+
+    let user = ioctl_tiocgptpeer(&controller, flags).expect("failed to open PTY user");
+
+    let winsize = Winsize {
+        ws_row: 24,
+        ws_col: 90,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    tcsetwinsize(&user, winsize).expect("failed to set PTY winsize");
+
+    (controller, user)
 }
 
 impl TestCommandExt for assert_cmd::Command {
@@ -231,5 +264,59 @@ impl TestCommandExt for assert_cmd::Command {
             ("BUGBITE_CONNECTION_PASSWORD", "bugbite"),
             ("BUGBITE_CONNECTION_KEY", "bugbite"),
         ])
+    }
+
+    #[cfg(target_os = "linux")]
+    fn assert_with_tty(&mut self) -> assert_cmd::assert::Assert {
+        use std::fs::File;
+        use std::io::Read;
+        use std::process::{Command, Output, Stdio};
+
+        let (stdout_ctrl, stdout_user) = open_pty();
+        let (stderr_ctrl, stderr_user) = open_pty();
+        let stdin_user = stdout_user.try_clone().expect("failed to clone stdin fd");
+
+        let mut child = {
+            let mut cmd = Command::new(self.get_program());
+            cmd.args(self.get_args());
+            if let Some(dir) = self.get_current_dir() {
+                cmd.current_dir(dir);
+            }
+            cmd.env_clear();
+            for (key, val) in self.get_envs() {
+                if let Some(val) = val {
+                    cmd.env(key, val);
+                }
+            }
+            cmd.stdin(Stdio::from(stdin_user));
+            cmd.stdout(Stdio::from(stdout_user));
+            cmd.stderr(Stdio::from(stderr_user));
+            cmd.spawn().expect("failed to spawn command in PTY")
+        };
+
+        let read_pty = |mut file: File| {
+            std::thread::spawn(move || {
+                let mut buf = String::new();
+                match file.read_to_string(&mut buf) {
+                    Ok(_) => {}
+                    Err(e) if e.raw_os_error() == Some(5) => {} // Linux EIO on PTY close
+                    Err(e) => panic!("failed to read PTY output: {e}"),
+                }
+                buf.replace("\r\n", "\n").into_bytes()
+            })
+        };
+
+        let stdout_handle = read_pty(File::from(stdout_ctrl));
+        let stderr_handle = read_pty(File::from(stderr_ctrl));
+
+        let status = child.wait().expect("failed to wait on PTY child");
+        let stdout = stdout_handle.join().unwrap();
+        let stderr = stderr_handle.join().unwrap();
+
+        assert_cmd::assert::Assert::new(Output {
+            status,
+            stdout,
+            stderr,
+        })
     }
 }

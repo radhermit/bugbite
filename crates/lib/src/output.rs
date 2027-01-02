@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::fmt;
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, Write};
 use std::sync::LazyLock;
 
 use crossterm::terminal;
@@ -11,7 +11,7 @@ use serde::Serialize;
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::traits::RenderSearch;
-use crate::utils::is_terminal;
+use crate::tty::IsTty;
 
 /// Return the terminal width in columns.
 ///
@@ -193,11 +193,11 @@ where
     I: IntoIterator<Item = &'a T>,
     S: Render<T>,
     T: 'a,
-    W: IsTerminal + Write + ?Sized,
+    W: IsTty + Write + ?Sized,
 {
     // text wrap width
     let columns = columns();
-    let width = if is_terminal!(f) && (50..=90).contains(&columns) {
+    let width = if f.is_tty() && (50..=90).contains(&columns) {
         columns
     } else {
         90

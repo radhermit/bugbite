@@ -1,8 +1,8 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::config::Config;
 use bugbite::service::github::Github;
+use bugbite::tty::TerminalWrite;
 use tracing::debug;
 
 use super::ServiceOptions;
@@ -26,7 +26,7 @@ pub(crate) struct Command {
 impl Command {
     pub(crate) async fn run<W>(self, config: &Config, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let service = self
             .service
@@ -52,7 +52,7 @@ enum Subcommand {
 impl Subcommand {
     async fn run<W>(self, service: &Github, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         match self {
             Self::Get(cmd) => cmd.run(service, f).await,

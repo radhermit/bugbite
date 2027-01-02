@@ -1,4 +1,3 @@
-use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -7,6 +6,7 @@ use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::attachment::create::*;
 use bugbite::traits::{Merge, RequestSend};
+use bugbite::tty::TerminalWrite;
 use byte_unit::Byte;
 use clap::builder::{PossibleValuesParser, TypedValueParser};
 use clap::{Args, ValueHint};
@@ -144,7 +144,7 @@ pub(super) struct Command {
 impl Command {
     pub(super) async fn run<W>(&self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let attachment_ids = service
             .attachment()

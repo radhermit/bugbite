@@ -1,5 +1,4 @@
 use std::fs;
-use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -9,6 +8,7 @@ use bugbite::output::verbose;
 use bugbite::service::bugzilla::Bugzilla;
 use bugbite::service::bugzilla::update::*;
 use bugbite::traits::{Merge, RequestSend};
+use bugbite::tty::TerminalWrite;
 use clap::{Args, ValueHint};
 use itertools::Itertools;
 use tempfile::NamedTempFile;
@@ -332,7 +332,7 @@ fn edit_comment(data: &str) -> anyhow::Result<String> {
 impl Command {
     pub(super) async fn run<W>(self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let ids = self.ids.into_iter().flatten();
         let mut request = service.update(ids);

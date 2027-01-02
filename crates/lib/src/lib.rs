@@ -14,6 +14,7 @@ pub mod test;
 pub mod time;
 pub mod tls;
 pub mod traits;
+pub mod tty;
 pub mod utils;
 pub mod version;
 

@@ -1,4 +1,3 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::Csv;
@@ -7,7 +6,7 @@ use bugbite::query::Order;
 use bugbite::service::github::Github;
 use bugbite::service::github::search::{OrderField, Parameters};
 use bugbite::traits::{Merge, RequestSend};
-use bugbite::utils::is_terminal;
+use bugbite::tty::TerminalWrite;
 use clap::Args;
 use itertools::Itertools;
 use unicode_segmentation::UnicodeSegmentation;
@@ -49,16 +48,14 @@ pub(super) struct Command {
 impl Command {
     pub(super) async fn run<W>(self, service: &Github, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let mut request = service.search();
         request.params.merge(self.params.into());
         let issues = request.send().await?;
-        let mut count = 0;
         let columns = columns();
 
         for issue in issues {
-            count += 1;
             let line = issue.search_display();
             if line.len() > columns {
                 // truncate line to the terminal width of graphemes
@@ -67,10 +64,6 @@ impl Command {
             } else {
                 writeln!(f, "{line}")?;
             }
-        }
-
-        if count > 0 && is_terminal!(f) {
-            writeln!(f, " * {count} found")?;
         }
 
         Ok(ExitCode::SUCCESS)

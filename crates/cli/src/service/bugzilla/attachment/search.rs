@@ -1,4 +1,3 @@
-use std::io::{IsTerminal, Write};
 use std::process::ExitCode;
 
 use bugbite::args::{Csv, ExistsOrValues, MaybeStdinVec};
@@ -8,6 +7,7 @@ use bugbite::service::bugzilla::attachment::search::*;
 use bugbite::service::bugzilla::search::Match;
 use bugbite::time::TimeSpanOrPoint;
 use bugbite::traits::{Merge, RequestSend};
+use bugbite::tty::TerminalWrite;
 use clap::Args;
 
 use crate::service::TemplateOptions;
@@ -135,7 +135,7 @@ pub(super) struct Command {
 impl Command {
     pub(super) async fn run<W>(self, service: &Bugzilla, f: &mut W) -> anyhow::Result<ExitCode>
     where
-        W: IsTerminal + Write,
+        W: TerminalWrite,
     {
         let mut request = service.attachment().search();
 

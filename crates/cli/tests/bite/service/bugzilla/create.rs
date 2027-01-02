@@ -67,7 +67,7 @@ async fn creation() {
         .respond(200, TEST_DATA.join("create/creation.json"))
         .await;
 
-    // default output
+    // non-interactive output
     default_cmd!()
         .server_with_auth(&server)
         .assert()
@@ -75,12 +75,11 @@ async fn creation() {
         .stderr("")
         .success();
 
-    // verbose terminal output
+    // interactive terminal output
+    #[cfg(target_os = "linux")]
     default_cmd!()
         .server_with_auth(&server)
-        .arg("-v")
-        .env("BUGBITE_IS_TERMINAL", "1")
-        .assert()
+        .assert_with_tty()
         .stdout(predicate::str::diff("Created bug 123").trim())
         .stderr("")
         .success();
