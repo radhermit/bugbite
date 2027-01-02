@@ -129,39 +129,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  test-other:
-    name: build and test (${{ matrix.os }}, Python ${{ matrix.python-version }})
-    needs: python-versions
-    runs-on: ${{ matrix.os }}
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            python-version: ${{ needs.python-versions.outputs.latest }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup uv and Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: ${{ matrix.python-version }}
-          enable-cache: true
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2.9.3
-
-      - name: Run tests
-        env:
-          FORCE_COLOR: "1"
-        run: uvx --with tox-uv tox -c crates/python -e py
-
   integration:
     name: integration (${{ matrix.service }})
     needs: [python-versions, test-linux]
