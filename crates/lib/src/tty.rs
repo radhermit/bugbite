@@ -11,7 +11,7 @@ impl<T: Write + IsTty + ?Sized> TerminalWrite for T {}
 /// Trait for output streams that can report whether they are connected to a terminal.
 ///
 /// Replaces direct [`std::io::IsTerminal`] bounds on generic writers so in-memory buffers
-/// and [`FakeTty`] wrappers can be used in tests without process-wide environment variables.
+/// can be used in tests.
 pub trait IsTty {
     /// Return `true` if this stream is connected to an interactive terminal/TTY.
     fn is_tty(&self) -> bool;
