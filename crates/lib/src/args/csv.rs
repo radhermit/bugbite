@@ -114,25 +114,6 @@ where
     }
 }
 
-impl<T, U> PartialEq<[U]> for Csv<T>
-where
-    T: fmt::Display + FromStr + PartialEq<U>,
-{
-    fn eq(&self, other: &[U]) -> bool {
-        self.0 == other
-    }
-}
-
-impl<T, U> PartialEq<Csv<U>> for [T]
-where
-    U: fmt::Display + FromStr,
-    T: PartialEq<U>,
-{
-    fn eq(&self, other: &Csv<U>) -> bool {
-        self == other.0.as_slice()
-    }
-}
-
 impl<T, U, const N: usize> PartialEq<[U; N]> for Csv<T>
 where
     T: fmt::Display + FromStr + PartialEq<U>,
@@ -171,7 +152,6 @@ mod tests {
             let csv: Csv<String> = value.parse().unwrap();
             assert_eq!(csv, parsed);
             assert_eq!(parsed, csv);
-            assert_eq!(csv, *parsed.as_slice());
             assert_eq!(csv.to_string(), display);
             assert_eq!(csv.into_inner(), parsed);
         }
@@ -185,7 +165,6 @@ mod tests {
             let csv: Csv<u64> = value.parse().unwrap();
             assert_eq!(csv, parsed);
             assert_eq!(parsed, csv);
-            assert_eq!(csv, *parsed.as_slice());
             assert_eq!(csv.to_string(), display);
             assert_eq!(csv.into_inner(), parsed);
         }

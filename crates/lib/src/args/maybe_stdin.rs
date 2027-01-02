@@ -159,12 +159,6 @@ where
     }
 }
 
-impl PartialEq<str> for MaybeStdin<String> {
-    fn eq(&self, other: &str) -> bool {
-        self.inner == other
-    }
-}
-
 impl PartialEq<&str> for MaybeStdin<String> {
     fn eq(&self, other: &&str) -> bool {
         self.inner == *other
@@ -286,24 +280,6 @@ where
     }
 }
 
-impl<T, U> PartialEq<[U]> for MaybeStdinVec<T>
-where
-    T: PartialEq<U>,
-{
-    fn eq(&self, other: &[U]) -> bool {
-        self.inner == other
-    }
-}
-
-impl<T, U> PartialEq<MaybeStdinVec<U>> for [T]
-where
-    T: PartialEq<U>,
-{
-    fn eq(&self, other: &MaybeStdinVec<U>) -> bool {
-        self == other.inner.as_slice()
-    }
-}
-
 impl<T, U, const N: usize> PartialEq<[U; N]> for MaybeStdinVec<T>
 where
     T: PartialEq<U>,
@@ -380,6 +356,7 @@ mod tests {
         assert_eq!(values, [12, 13]);
         assert_eq!([12, 13], values);
         assert_eq!(values, vec![12, 13]);
+        assert_eq!(vec![12, 13], values);
         assert_ordered_eq!(values.clone().into_iter(), [12, 13]);
         assert_ordered_eq!((&values).into_iter(), [&12, &13]);
         assert_eq!(values.into_inner(), [12, 13]);

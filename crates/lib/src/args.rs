@@ -106,25 +106,6 @@ where
     }
 }
 
-impl<T, U> PartialEq<[U]> for CsvOrStdin<T>
-where
-    T: fmt::Display + FromStr + PartialEq<U>,
-{
-    fn eq(&self, other: &[U]) -> bool {
-        self.deref() == other
-    }
-}
-
-impl<T, U> PartialEq<CsvOrStdin<U>> for [T]
-where
-    U: fmt::Display + FromStr,
-    T: PartialEq<U>,
-{
-    fn eq(&self, other: &CsvOrStdin<U>) -> bool {
-        self == other.deref()
-    }
-}
-
 impl<T, U, const N: usize> PartialEq<[U; N]> for CsvOrStdin<T>
 where
     T: fmt::Display + FromStr + PartialEq<U>,
