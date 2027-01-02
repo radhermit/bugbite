@@ -51,22 +51,50 @@ pub fn config_dir() -> crate::Result<Option<PathBuf>> {
     resolve_dir(env_var, dirs::config_dir, "config")
 }
 
-/// Try to get the MIME type of a file path using the `file` utility.
+/// Try to detect data content type using `file`, then `infer`, falling back to
+/// generic text-based vs binary data.
 ///
-/// Note that `file` can misidentify plain text file types as various text/* subtypes depending
-/// on formatting within the file.
-pub(crate) fn get_mime_type<P: AsRef<Path>>(path: P) -> crate::Result<String> {
-    let output = Command::new("file")
-        .args(["-b", "--mime-type"])
-        .arg(path.as_ref())
-        .output()?;
+/// Note that `file` can misidentify plain text file types as various `text/*` subtypes
+/// depending on formatting within the file.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidValue`] if `path` does not exist.
+pub(crate) fn get_mime_type(path: &Path, data: &[u8]) -> crate::Result<String> {
+    get_mime_type_with("file", path, data)
+}
 
-    match str::from_utf8(&output.stdout).map(|s| s.trim()) {
-        Ok(s) if !s.is_empty() => Ok(s.to_string()),
-        _ => Err(Error::InvalidValue(
-            "file command returned invalid value".to_string(),
-        )),
+/// Detect data content type using the given `file`-compatible binary, falling back to `infer`
+/// and UTF-8 inspection.
+fn get_mime_type_with(cmd: &str, path: &Path, data: &[u8]) -> crate::Result<String> {
+    if !path.exists() {
+        return Err(Error::InvalidValue(format!(
+            "nonexistent path: {}",
+            path.display()
+        )));
     }
+
+    let file_mime = Command::new(cmd)
+        .args(["-b", "-E", "--mime-type"])
+        .arg(path)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+
+    let mime = if let Some(mime) = file_mime {
+        mime
+    } else if let Some(kind) = infer::get(data) {
+        kind.mime_type().to_string()
+    } else if str::from_utf8(data).is_ok() {
+        "text/plain".to_string()
+    } else {
+        "application/octet-stream".to_string()
+    };
+
+    Ok(mime)
 }
 
 /// Return true if a given file descriptor is a terminal/tty, otherwise false.
@@ -128,5 +156,38 @@ mod tests {
 
         let non_utf8 = OsString::from_vec(vec![0xff, 0xfe]);
         assert!(resolve_dir(Some(non_utf8), || None, "test").is_err());
+    }
+
+    #[test]
+    fn get_mime_type_detection() {
+        // nonexistent file errors out
+        let missing = Path::new("/nonexistent/bugbite/test/path");
+        let err = get_mime_type(missing, b"ignored").unwrap_err();
+        assert!(matches!(err, Error::InvalidValue(msg) if msg.contains("nonexistent path")));
+
+        let manifest = Path::new(env!("CARGO_MANIFEST_PATH"));
+
+        // primary `file` command succeeds on a real file
+        let mime = get_mime_type(manifest, b"ignored").unwrap();
+        assert!(mime.starts_with("text/"), "unexpected mime: {mime}");
+
+        // missing binary -> falls back to `infer` magic bytes (PNG header)
+        let png_header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
+        assert_eq!(
+            get_mime_type_with("bugbite-file-cmd", manifest, png_header).unwrap(),
+            "image/png"
+        );
+
+        // missing binary -> falls back to valid UTF-8 (`text/plain`)
+        assert_eq!(
+            get_mime_type_with("bugbite-file-cmd", manifest, b"hello world\n").unwrap(),
+            "text/plain"
+        );
+
+        // missing binary + unknown magic + invalid UTF-8 -> `application/octet-stream`
+        assert_eq!(
+            get_mime_type_with("bugbite-file-cmd", manifest, &[0xff, 0xfe, 0xfd]).unwrap(),
+            "application/octet-stream"
+        );
     }
 }

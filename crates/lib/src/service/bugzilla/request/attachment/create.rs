@@ -18,6 +18,7 @@ use crate::Error;
 use crate::service::bugzilla::Bugzilla;
 pub use crate::service::bugzilla::objects::FlagChange;
 use crate::traits::{InjectAuth, Merge, ParseResponse, RequestSend};
+use crate::utils::get_mime_type;
 
 /// Compression variants supported by attachments.
 #[derive(
@@ -87,20 +88,6 @@ impl Compression {
                 path.display()
             ))),
         }
-    }
-}
-
-/// Try to detect data content type use `file` then via `infer, and finally falling back to
-/// generic text-based vs binary data.
-fn get_mime_type<P: AsRef<Path>>(path: P, data: &[u8]) -> String {
-    if let Ok(value) = crate::utils::get_mime_type(path) {
-        value
-    } else if let Some(kind) = infer::get(data) {
-        kind.mime_type().to_string()
-    } else if str::from_utf8(data).is_ok() {
-        "text/plain".to_string()
-    } else {
-        "application/octet-stream".to_string()
     }
 }
 
@@ -329,7 +316,7 @@ impl Attachment {
                 path.display()
             )));
         }
-        let mut mime_type = get_mime_type(&path, &data);
+        let mut mime_type = get_mime_type(&path, &data)?;
 
         // determine if a file of a given size will be auto-compressed
         let auto_compress = |bytes: usize| -> bool {
@@ -366,7 +353,7 @@ impl Attachment {
                     "failed reading compressed attachment: {file_name}: {e}"
                 ))
             })?;
-            mime_type = get_mime_type(path, &data);
+            mime_type = get_mime_type(&path, &data)?;
         }
 
         Ok(RequestAttachment {
