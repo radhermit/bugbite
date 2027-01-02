@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use itertools::Itertools;
 use serde_with::{DeserializeFromStr, SerializeDisplay};
-use winnow::combinator::{eof, opt, separated};
+use winnow::combinator::{alt, eof, separated};
 use winnow::error::{StrContext, StrContextValue};
 use winnow::prelude::*;
 use winnow::token::take_while;
@@ -16,7 +16,7 @@ use super::MaybeStdinVec;
 /// Either a boolean existence check (`true`/`false`) or a comma-separated list of values.
 #[derive(DeserializeFromStr, SerializeDisplay, Debug, PartialEq, Eq, Clone)]
 pub enum ExistsOrValues<T> {
-    /// Whether the field exists (`true` or `false`).
+    /// Whether the field exists (`true` or 'false').
     Exists(bool),
     /// One or more comma-separated field values.
     Values(Vec<T>),
@@ -34,12 +34,11 @@ impl<T> ExistsOrValues<MaybeStdinVec<T>> {
 
 impl<T> ExistsOrValues<T>
 where
-    T: FromStr,
-    T::Err: std::error::Error + Send + Sync + 'static,
+    T: FromStr<Err: std::error::Error + Send + Sync + 'static>,
 {
-    /// Parses a single comma-delimited item using [`FromStr`], preserving any underlying error cause.
+    /// Parses a single non-empty comma-delimited item using [`FromStr`].
     fn parse_item(input: &mut &str) -> ModalResult<T> {
-        take_while(0.., |c| c != ',')
+        take_while(1.., |c| c != ',')
             .try_map(T::from_str)
             .parse_next(input)
     }
@@ -47,29 +46,24 @@ where
 
 impl<T> Parse for ExistsOrValues<T>
 where
-    T: FromStr,
-    T::Err: std::error::Error + Send + Sync + 'static,
+    T: FromStr<Err: std::error::Error + Send + Sync + 'static>,
 {
     fn parse(input: &mut &str) -> ModalResult<Self> {
-        if opt(("true", eof)).parse_next(input)?.is_some() {
-            Ok(Self::Exists(true))
-        } else if opt(("false", eof)).parse_next(input)?.is_some() {
-            Ok(Self::Exists(false))
-        } else {
-            separated(1.., Self::parse_item, ',')
-                .map(Self::Values)
-                .context(StrContext::Expected(StrContextValue::Description(
-                    "boolean ('true' or 'false') or comma-separated values",
-                )))
-                .parse_next(input)
-        }
+        alt((
+            ("true", eof).map(|_| Self::Exists(true)),
+            ("false", eof).map(|_| Self::Exists(false)),
+            separated(1.., Self::parse_item, ',').map(Self::Values),
+        ))
+        .context(StrContext::Expected(StrContextValue::Description(
+            "boolean ('true' or 'false') or comma-separated values",
+        )))
+        .parse_next(input)
     }
 }
 
 impl<T> FromStr for ExistsOrValues<T>
 where
-    T: FromStr,
-    T::Err: std::error::Error + Send + Sync + 'static,
+    T: FromStr<Err: std::error::Error + Send + Sync + 'static>,
 {
     type Err = Error;
 
@@ -89,15 +83,30 @@ impl<T: fmt::Display> fmt::Display for ExistsOrValues<T> {
 }
 
 #[cfg(test)]
+impl<T> ExistsOrValues<T> {
+    fn values<I: IntoIterator<Item = T>>(items: I) -> Self {
+        Self::Values(items.into_iter().collect())
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn parse() {
-        // invalid
-        for s in ["1,abc,3", "", ","] {
+        // invalid for both numeric and string types
+        for s in ["", ",", "a,,b"] {
             assert!(ExistsOrValues::<u32>::from_str(s).is_err());
+            assert!(ExistsOrValues::<String>::from_str(s).is_err());
         }
+
+        // invalid item type for u32, valid for String
+        assert!(ExistsOrValues::<u32>::from_str("1,abc,3").is_err());
+        assert_eq!(
+            ExistsOrValues::<String>::from_str("1,abc,3").unwrap(),
+            ExistsOrValues::values(["1", "abc", "3"].map(Into::into))
+        );
 
         // Boolean existence variants
         assert_eq!(
@@ -112,17 +121,36 @@ mod tests {
         // Single and comma-separated values
         assert_eq!(
             ExistsOrValues::<u32>::from_str("42").unwrap(),
-            ExistsOrValues::Values(vec![42])
+            ExistsOrValues::values([42])
         );
         assert_eq!(
             ExistsOrValues::<u32>::from_str("1,2,3").unwrap(),
-            ExistsOrValues::Values(vec![1, 2, 3])
+            ExistsOrValues::values([1, 2, 3])
         );
 
         // Comma-separated "true,false" falls back to Values instead of partial Exists match
         assert_eq!(
             ExistsOrValues::<String>::from_str("true,false").unwrap(),
-            ExistsOrValues::Values(vec!["true".to_string(), "false".to_string()])
+            ExistsOrValues::values(["true", "false"].map(Into::into))
         );
+    }
+
+    #[test]
+    fn display() {
+        assert_eq!(ExistsOrValues::<u32>::Exists(true).to_string(), "true");
+        assert_eq!(ExistsOrValues::<u32>::Exists(false).to_string(), "false");
+        assert_eq!(ExistsOrValues::values([42]).to_string(), "42");
+        assert_eq!(ExistsOrValues::values([1, 2, 3]).to_string(), "1,2,3");
+    }
+
+    #[test]
+    fn flatten() {
+        // Exists variant passes through unchanged
+        let exists: ExistsOrValues<MaybeStdinVec<u32>> = ExistsOrValues::Exists(true);
+        assert_eq!(exists.flatten(), ExistsOrValues::Exists(true));
+
+        // Values variant flattens nested MaybeStdinVec items into a single Vec
+        let values: ExistsOrValues<MaybeStdinVec<u32>> = "1,2,3".parse().unwrap();
+        assert_eq!(values.flatten(), ExistsOrValues::values([1, 2, 3]));
     }
 }
