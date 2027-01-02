@@ -21,8 +21,6 @@ pub mod bugzilla;
 pub mod github;
 pub mod redmine;
 
-static USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
-
 /// Supported service variants
 #[derive(
     AsRefStr,
@@ -246,7 +244,11 @@ impl ClientParameters {
             .hickory_dns(true)
             .pool_max_idle_per_host(self.concurrent.unwrap_or(3))
             .timeout(Duration::from_secs_f64(self.timeout.unwrap_or(30.0)))
-            .user_agent(USER_AGENT);
+            .user_agent(concat!(
+                env!("CARGO_PKG_NAME"),
+                "/",
+                env!("CARGO_PKG_VERSION")
+            ));
 
         // configure proxy
         match &self.proxy {
